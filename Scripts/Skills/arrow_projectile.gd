@@ -9,13 +9,38 @@ var direction: Vector3 = Vector3.ZERO
 var atk_elements: Array = ["netral"]
 var distance_traveled: float = 0.0
 
+@onready var sweep: ShapeCast3D = $Sweep
+
 func _ready():
 	body_entered.connect(_on_body_entered)
 	area_entered.connect(_on_area_entered)
+	for player in get_tree().get_nodes_in_group("Player"):
+		if player is CollisionObject3D:
+			sweep.add_exception(player)
 
-func _physics_process(delta):
-	var step = direction * speed * delta
-	position += step
+func _physics_process(delta: float) -> void:
+	if is_queued_for_deletion():
+		return
+	var step := (direction * speed * delta).limit_length(maxf(0.0, max_distance - distance_traveled))
+	# Sweep the full travel step so a fast arrow cannot skip a narrow hurtbox.
+	sweep.target_position = sweep.to_local(sweep.global_position + step)
+	sweep.force_shapecast_update()
+	var target: Node
+	for i in sweep.get_collision_count():
+		var collider := sweep.get_collider(i) as Node
+		if not collider:
+			continue
+		if collider is StaticBody3D or collider is GridMap or collider is CSGShape3D:
+			queue_free()
+			return
+		if collider is EnemyHurtbox:
+			target = collider.enemy
+		elif collider.is_in_group("Enemy"):
+			target = collider
+	if is_instance_valid(target):
+		_deal_damage(target)
+		return
+	global_position += step
 	distance_traveled += step.length()
 	
 	if distance_traveled >= max_distance:
@@ -33,13 +58,17 @@ func _on_area_entered(area):
 		_deal_damage(parent)
 
 func _deal_damage(enemy_node):
-	if enemy_node.has_method("take_damage"):
-		enemy_node.take_damage(damage, global_position, atk_elements)
+	if not is_queued_for_deletion() and enemy_node.has_method("take_damage"):
+		queue_free()
+		var hurtbox := enemy_node.get_node_or_null("Hurtbox") as EnemyHurtbox
+		if hurtbox:
+			if not hurtbox.receive_hit(damage, global_position, atk_elements):
+				return
+		else:
+			enemy_node.take_damage(damage, global_position, atk_elements)
 		
 		var players = get_tree().get_nodes_in_group("Player")
 		if players.size() > 0:
 			var player = players[0]
 			if player.has_method("apply_camera_shake"):
 				player.apply_camera_shake(2.0, 0.1)
-					
-		queue_free()

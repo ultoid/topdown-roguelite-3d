@@ -7,6 +7,24 @@ class_name ItemData
 @export_enum("common", "rare", "epic", "legendary", "mythic") var rarity: String = "common"
 @export var price: int = 0
 
+@export_group("RPG Maker Data")
+@export var item_type: String = "regular"
+@export var scope: String = "one_ally"
+@export var occasion: String = "always"
+@export var consumable: bool = true
+@export var speed: int = 0
+@export var success_rate: float = 100.0
+@export var repeats: int = 1
+@export var hit_type: String = "certain"
+@export var damage_type: String = "none"
+@export var damage_formula: String = ""
+@export var damage_element: String = "netral"
+@export var variance: int = 20
+@export var critical_enabled: bool = false
+@export var effects: Array[Dictionary] = []
+@export var traits: Array[Dictionary] = []
+@export_multiline var note: String = ""
+
 @export_group("Consumable Effect")
 @export_enum("None", "heal_hp", "heal_mp", "heal_ep", "unlock_recipe") var effect_type: String = "None"
 @export var effect_amount: int = 0
@@ -34,8 +52,8 @@ class_name ItemData
 @export var bonus_max_mp: int = 0
 
 @export_group("Elemental Attributes")
-@export_enum("netral", "api", "air", "tanah", "udara", "listrik", "es", "besi", "suara", "cahaya", "kegelapan") var weapon_element: String = "netral"
-@export_enum("netral", "api", "air", "tanah", "udara", "listrik", "es", "besi", "suara", "cahaya", "kegelapan") var defense_element: String = "netral"
+@export var weapon_element: String = "netral"
+@export var defense_element: String = "netral"
 
 @export_group("Elemental Resistances (%)")
 @export var resist_api: float = 0.0

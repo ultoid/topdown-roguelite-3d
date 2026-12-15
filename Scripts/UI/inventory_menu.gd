@@ -26,6 +26,15 @@ var hbox_tabs: HBoxContainer
 
 func _ready():
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	if grid:
+		var scroll = ScrollContainer.new()
+		scroll.name = "InventoryScroll"
+		scroll.position = grid.position
+		scroll.size = Vector2(700, 320)
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		grid.get_parent().add_child(scroll)
+		grid.reparent(scroll)
+		grid.position = Vector2.ZERO
 	
 	if btn_close:
 		btn_close.pressed.connect(_close_menu)
@@ -137,7 +146,7 @@ func _refresh_inventory():
 			elif current_filter_tab == "Key Item" and type == "key_item":
 				filtered_items.append(item)
 				
-	for i in range(24): # 3 rows of 8
+	for i in range(maxi(24, filtered_items.size())):
 		var btn = Button.new()
 		btn.custom_minimum_size = Vector2(80, 80)
 		
@@ -378,10 +387,10 @@ func _on_popup_pressed(id: int):
 				if hud:
 					hud._update_hp_mp_ep()
 		else:
-			if player_ref and player_ref.has_method("_use_quick_item"):
+			if player_ref and player_ref.player_input:
 				var old = Global.quick_items[0]
 				Global.quick_items[0] = current_selected_item
-				player_ref._use_quick_item(0)
+				player_ref.player_input._use_quick_item(0)
 				Global.quick_items[0] = old
 			
 	elif id == 3: # Buang

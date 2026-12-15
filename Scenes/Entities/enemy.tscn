@@ -2,32 +2,52 @@
 
 [ext_resource type="Script" uid="uid://c7ywbt3wd18lq" path="res://Scripts/Enemy/enemy.gd" id="1_4gyqm"]
 [ext_resource type="PackedScene" uid="uid://cwxo62rhd3kl0" path="res://Assets/Models/Enemy/enemy.glb" id="2_p0l6d"]
+[ext_resource type="Script" path="res://Scripts/Enemy/enemy_hurtbox.gd" id="3_hurtbox"]
+[ext_resource type="Script" path="res://Scripts/System/character_editor_preview.gd" id="4_preview"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_enemy"]
-radius = 1.1518555
-height = 2.533423
+radius = 0.48
+height = 1.9
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_hurtbox"]
-radius = 1.1445313
-height = 2.5783691
+radius = 0.42
+height = 1.12
 
-[node name="enemy" type="CharacterBody3D" unique_id=616051225]
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_torso"]
+radius = 0.47
+height = 1.06
+
+[node name="enemy" type="CharacterBody3D" unique_id=616051225 node_paths=PackedStringArray("animation_player")]
 script = ExtResource("1_4gyqm")
+animation_player = NodePath("Visuals/enemy_model/AnimationPlayer")
 
 [node name="Visuals" type="Node3D" parent="." unique_id=1709922463]
 transform = Transform3D(5.667, 0, 0, 0, 5.667, 0, 0, 0, 5.667, 0, 0, 0)
+script = ExtResource("4_preview")
+animation_player_path = NodePath("enemy_model/AnimationPlayer")
+idle_animation = &"anim0"
+face_player_in_range = true
 
 [node name="enemy_model" parent="Visuals" unique_id=1074280930 instance=ExtResource("2_p0l6d")]
-transform = Transform3D(1.84224, 0, 0, 0, 1.84224, 0, 0, 0, 1.84224, 0.001, 0, 0)
+transform = Transform3D(-1.84224, 0, 0, 0, 1.84224, 0, 0, 0, -1.84224, 0.001, 0, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1371727893]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0071609, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
 shape = SubResource("CapsuleShape3D_enemy")
 
-[node name="Hurtbox" type="Area3D" parent="." unique_id=860811388]
+[node name="Hurtbox" type="Area3D" parent="." unique_id=860811388 node_paths=PackedStringArray("torso", "skeleton")]
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("3_hurtbox")
+torso = NodePath("Torso")
+skeleton = NodePath("../Visuals/enemy_model/Armature/Skeleton3D")
+torso_bone = &"mune"
+torso_height_offset = 0.24
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox" unique_id=2008819098]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9696778, 0)
+position = Vector3(0, 0.56, 0)
 shape = SubResource("CapsuleShape3D_hurtbox")
 
-[connection signal="body_entered" from="Hurtbox" to="." method="_on_hurtbox_body_entered"]
+[node name="Torso" type="CollisionShape3D" parent="Hurtbox"]
+position = Vector3(0, 1.22, 0)
+shape = SubResource("CapsuleShape3D_torso")

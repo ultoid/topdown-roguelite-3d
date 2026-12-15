@@ -8,19 +8,19 @@ var max_exp: int = 10
 var current_health: float = -1.0
 var current_mana: float = -1.0
 var current_energy: float = -1.0
+var controls_open: bool = false
+var debug_cheats_enabled: bool = false
+var sprint_toggle_enabled: bool = false
 
 # Class Job System
-var current_class: String = ""
+var current_class: String = "fighter"
+var stat_points: int = 0
 var class_levels: Dictionary = {"fighter": 1, "apprentice": 1, "scout": 1}
 var class_exp: Dictionary = {"fighter": 0, "apprentice": 0, "scout": 0}
 var class_max_exp: Dictionary = {"fighter": 10, "apprentice": 10, "scout": 10}
 var class_skill_points: Dictionary = {"fighter": 0, "apprentice": 0, "scout": 0}
 
-const CLASS_BASE_STATS = {
-	"fighter": {"str": 9, "agi": 3, "vit": 6, "int": 1, "dex": 1, "luk": 5},
-	"apprentice": {"str": 1, "agi": 2, "vit": 2, "int": 9, "dex": 6, "luk": 5},
-	"scout": {"str": 4, "agi": 8, "vit": 2, "int": 1, "dex": 5, "luk": 5}
-}
+var CLASS_BASE_STATS: Dictionary = {}
 
 # Stats Tambahan (didapat dari stat points saat level up)
 var perm_stat_str: int = 0
@@ -73,7 +73,7 @@ var customization: Dictionary = {
 
 var quick_items = ["", "", "", ""] # item_id slot 1 to 4
 
-var unlocked_skills: Dictionary = {} # ID skill : level
+var unlocked_skills: Dictionary = {"dash": 1, "heavy": 1} # ID skill : level
 var quick_skills = ["", "", "", "", "", "", "", ""] # skill slot 1 to 8
 
 var unlocked_recipes: Array = [""]
@@ -89,9 +89,13 @@ var CRAFTING_RECIPES: Dictionary = {}
 
 
 func _ready():
+	var database = load("res://Data/game_database.tres")
+	CLASS_BASE_STATS = database.class_base_stats.duplicate(true)
+	ELEMENT_MULTIPLIERS = database.element_multipliers.duplicate(true)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_setup_inputs()
-	_debug_setup_fighter()
+	var controls = preload("res://Scripts/System/control_settings.gd").new()
+	add_child(controls)
 
 func _debug_setup_apprentice():
 	# === DEBUG: Apprentice Level 40 ===
@@ -306,18 +310,7 @@ func reset_dungeon_run():
 	# Koin, level, exp, dan perm_stats TIDAK direset!
 	pass
 
-const ELEMENT_MULTIPLIERS = {
-	"api": {"api": 0.5, "air": 0.5, "tanah": 2.0, "es": 2.0, "besi": 2.0},
-	"air": {"api": 2.0, "air": 0.5, "tanah": 0.5},
-	"tanah": {"api": 0.5, "tanah": 0.5, "udara": 2.0, "listrik": 2.0},
-	"udara": {"air": 2.0, "tanah": 0.0, "udara": 0.5},
-	"listrik": {"air": 2.0, "tanah": 0.0, "listrik": 0.5, "es": 0.0, "besi": 2.0},
-	"es": {"api": 0.5, "listrik": 2.0, "es": 0.5, "suara": 0.5},
-	"besi": {"api": 0.5, "listrik": 0.5, "besi": 0.5, "suara": 2.0},
-	"suara": {"es": 2.0, "besi": 0.0, "suara": 0.5},
-	"cahaya": {"cahaya": 0.5, "kegelapan": 2.0},
-	"kegelapan": {"cahaya": 2.0, "kegelapan": 0.5}
-}
+var ELEMENT_MULTIPLIERS: Dictionary = {}
 
 func get_element_multiplier(atk_elements: Array, def_element: String) -> float:
 	if atk_elements.is_empty():

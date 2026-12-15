@@ -11,8 +11,8 @@ config_version=5
 [application]
 
 config/name="topdownaction_3D"
-run/main_scene="uid://cxxcwf77ptnv6"
-config/features=PackedStringArray("4.6", "Forward Plus")
+run/main_scene="uid://bcvt2bjn0ien8"
+config/features=PackedStringArray("4.8", "C#", "Forward Plus")
 config/icon="res://Assets/icon.svg"
 
 [autoload]
@@ -28,9 +28,13 @@ PlayerHUD="*res://Scenes/UI/player_hud.tscn"
 window/size/viewport_width=1280
 window/size/viewport_height=720
 
+[dotnet]
+
+project/assembly_name="topdownaction_3D"
+
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/animation_combiner/plugin.cfg", "res://addons/synty_color_tool/plugin.cfg", "res://addons/terrain_3d/plugin.cfg")
+enabled=PackedStringArray("res://addons/animation_combiner/plugin.cfg", "res://addons/synty_color_tool/plugin.cfg", "res://addons/terrain_3d/plugin.cfg", "res://addons/godot_mcp/plugin.cfg", "res://addons/database_manager/plugin.cfg")
 
 [gui]
 

@@ -37,6 +37,7 @@ func _on_area_entered(area):
 		_deal_damage(parent)
 
 func _deal_damage(enemy_node):
+	if is_queued_for_deletion(): return
 	if is_piercing and enemy_node in hit_enemies: return
 	
 	if enemy_node.has_method("take_damage"):
@@ -50,7 +51,14 @@ func _deal_damage(enemy_node):
 			var hit_factor = clamp(1.0 - (perp_dist / max_dist), 0.3, 1.0)
 			final_damage = int(damage * hit_factor)
 			
-		enemy_node.take_damage(final_damage, Vector3.ZERO, atk_elements)
+		if not is_piercing:
+			queue_free()
+		var hurtbox := enemy_node.get_node_or_null("Hurtbox") as EnemyHurtbox
+		if hurtbox:
+			if not hurtbox.receive_hit(final_damage, Vector3.ZERO, atk_elements):
+				return
+		else:
+			enemy_node.take_damage(final_damage, Vector3.ZERO, atk_elements)
 		
 		# Terapkan custom knockback 0.5 meter (velocity 2.449 dengan friksi 6.0)
 		if "knockback_velocity" in enemy_node:
@@ -67,6 +75,3 @@ func _deal_damage(enemy_node):
 					player.apply_camera_shake(6.0, 0.2)
 				else:
 					player.apply_camera_shake(2.0, 0.1)
-					
-		if not is_piercing:
-			queue_free()

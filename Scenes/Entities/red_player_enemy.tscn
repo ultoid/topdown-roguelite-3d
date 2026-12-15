@@ -9,14 +9,20 @@ radius = 0.47851563
 height = 1.9069824
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_hurtbox"]
-radius = 0.7470703
-height = 1.894104
+radius = 0.42
+height = 1.12
 
-[node name="red_player_enemy" type="CharacterBody3D" unique_id=612183066]
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_torso"]
+radius = 0.47
+height = 1.06
+
+[node name="red_player_enemy" type="CharacterBody3D" unique_id=612183066 node_paths=PackedStringArray("animation_player")]
 script = ExtResource("1_4gyqm")
 max_health = 100
 damage = 15
 chase_radius = 10.0
+lose_interest_radius = 12.0
+animation_player = NodePath("Visuals/enemy/AnimationPlayer")
 
 [node name="Visuals" type="Node3D" parent="." unique_id=1197783884]
 transform = Transform3D(5.667, 0, 0, 0, 5.667, 0, 0, 0, 5.667, 0, 0, 0)
@@ -25,16 +31,22 @@ transform = Transform3D(5.667, 0, 0, 0, 5.667, 0, 0, 0, 5.667, 0, 0, 0)
 transform = Transform3D(1.8422446, 0, 0, 0, 1.8422446, 0, 0, 0, 1.8422446, 0.001, 0, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=667609792]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.91378784, 0.21049488)
+position = Vector3(0, 0.9534912, 0)
 shape = SubResource("CapsuleShape3D_enemy")
 
-[node name="Hurtbox" type="Area3D" parent="." unique_id=2026798835]
-collision_layer = 8
+[node name="Hurtbox" type="Area3D" parent="." unique_id=2026798835 node_paths=PackedStringArray("torso", "skeleton")]
+collision_layer = 4
 collision_mask = 0
 script = ExtResource("3_8gbt6")
+torso = NodePath("Torso")
+skeleton = NodePath("../Visuals/enemy/Armature/Skeleton3D")
+torso_bone = &"mune"
+torso_height_offset = 0.24
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox" unique_id=1227541942]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.84398997, 0)
+position = Vector3(0, 0.56, 0)
 shape = SubResource("CapsuleShape3D_hurtbox")
 
-[connection signal="body_entered" from="Hurtbox" to="." method="_on_hurtbox_body_entered"]
+[node name="Torso" type="CollisionShape3D" parent="Hurtbox"]
+position = Vector3(0, 1.22, 0)
+shape = SubResource("CapsuleShape3D_torso")

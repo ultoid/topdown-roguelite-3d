@@ -11,7 +11,8 @@ func _ready():
 	if not Engine.is_editor_hint():
 		return
 		
-	load_btn.pressed.connect(_on_load_pressed)
+	if not load_btn.pressed.is_connected(_on_load_pressed):
+		load_btn.pressed.connect(_on_load_pressed)
 
 func _on_load_pressed():
 	# Munculkan popup OS untuk memastikan tombol benar-benar bereaksi

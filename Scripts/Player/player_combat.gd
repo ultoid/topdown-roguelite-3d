@@ -7,6 +7,17 @@ const COMBO_TIMEOUT: float = 1.0
 # Sequence counter untuk mencegah timer dari serangan lama mengaktifkan hitbox serangan baru
 var _attack_seq: int = 0
 
+func cancel_attack():
+	_attack_seq += 1
+	if player.player_input and player.player_input.has_method("clear_attack_buffer"):
+		player.player_input.clear_attack_buffer()
+	player.is_attacking = false
+	player.is_charge_attacking = false
+	player.attack_lunge_timer = 0.0
+	player.charge_lunge_timer = 0.0
+	if player.sword_hitbox_area and player.sword_hitbox_area.has_method("deactivate"):
+		player.sword_hitbox_area.deactivate()
+
 @onready var player: CharacterBody3D = get_parent()
 
 func _execute_skill(skill_id: String, data: Dictionary, t_pos: Vector3, indicator: Node = null):
@@ -96,6 +107,8 @@ func _use_skill(slot_index: int):
 	if data.is_empty(): return
 	
 	var cur_lvl = Global.unlocked_skills.get(skill_id, 0)
+	if cur_lvl <= 0 or (skill_id not in ["dash", "heavy"] and data.get("class_owner", "").to_lower() != Global.current_class.to_lower()):
+		return
 	var mp_cost = skill_db.get_skill_val(skill_id, "mp_costs", cur_lvl)
 	var ep_cost = skill_db.get_skill_val(skill_id, "ep_costs", cur_lvl)
 	
@@ -443,12 +456,17 @@ func attack(is_charge: bool):
 			base_state_name = "Attack"
 	var base_dur = player.base_attack_duration
 	if is_charge:
-		if w_type == "long_sword" or w_type == "rune":
+		if w_type == "None" or w_type == "":
+			base_dur = 1.0
+			should_lunge = false
+		elif w_type == "long_sword" or w_type == "rune":
 			base_dur = 1.2
 		elif w_type == "sword":
 			base_dur = 2.3333
 	elif not is_charge:
-		if "Attack1" in target_state:
+		if w_type == "None" or w_type == "":
+			base_dur = 0.55
+		elif "Attack1" in target_state:
 			base_dur = 0.5
 		elif "Attack2" in target_state:
 			if w_type == "rune": base_dur = 0.5
@@ -460,7 +478,9 @@ func attack(is_charge: bool):
 	var actual_len = player._get_state_length(target_state, base_dur)
 	player.current_anim_speed_ratio = actual_len / base_dur
 	
-	if player.animation_tree:
+	if player.animation_player:
+		player.animation_player.speed_scale = 1.0
+	if player.animation_tree and player.animation_tree.tree_root is AnimationNodeBlendTree and player.animation_tree.tree_root.has_node("AttackTimeScale"):
 		player.animation_tree.set("parameters/AttackTimeScale/scale", player.current_attack_speed * player.current_anim_speed_ratio)
 	
 	player.play_anim(base_state_name)
@@ -468,10 +488,12 @@ func attack(is_charge: bool):
 	var current_attack_duration = base_dur / player.current_attack_speed
 	# Jika user belum menambahkan Method Track di AnimationPlayer, ini akan memanggil hitbox secara otomatis.
 	var seq = _attack_seq
-	get_tree().create_timer(current_attack_duration * 0.3).timeout.connect(func():
+	var hit_start = 0.37 if is_charge and w_type in ["None", ""] else 0.3
+	var hit_end = 0.62 if is_charge and w_type in ["None", ""] else 0.8
+	get_tree().create_timer(current_attack_duration * hit_start).timeout.connect(func():
 		if _attack_seq == seq: player.activate_weapon_hitbox()
 	)
-	get_tree().create_timer(current_attack_duration * 0.8).timeout.connect(func():
+	get_tree().create_timer(current_attack_duration * hit_end).timeout.connect(func():
 		if _attack_seq == seq: player.deactivate_weapon_hitbox()
 	)
 
@@ -890,11 +912,13 @@ func _fire_projectile(type: String, is_charge: bool, charge_time: float = 0.0):
 
 
 func take_damage(amount: int, knockback_source: Vector3 = Vector3.ZERO, attack_element: String = "netral", kb_force: float = 200.0):
-	if player.is_dead or player.is_dashing or player.is_invincible: return
+	var roll_progress = 1.0 - clamp(player.dash_timer / max(player.dash_duration / max(player.global_movement_scale, 0.001), 0.001), 0.0, 1.0)
+	if player.is_dead or player.is_invincible or (player.is_dashing and roll_progress >= 0.15 and roll_progress <= 0.8): return
 	
 	# Reset combo saat terkena hit
 	player.combo_step = 1
-	player.is_attacking = false # Batalkan serangan jika sedang memukul
+	if player.is_attacking:
+		cancel_attack()
 	
 	player.apply_camera_shake(5.0, 0.15)
 	
@@ -958,25 +982,8 @@ func take_damage(amount: int, knockback_source: Vector3 = Vector3.ZERO, attack_e
 		var current_scene = get_tree().current_scene
 		if current_scene:
 			Global.spawn_hit_spark(player.global_position + Vector3(0, 1.0, 0), current_scene)
-	if player.state_machine and not player.is_dead and not player.is_dashing:
-		var target_state = player.get_anim_state("Damaged")
-		if player.animation_tree:
-			var root = player.animation_tree.tree_root
-			var sm = root
-			if root is AnimationNodeBlendTree and root.has_node("BaseStateMachine"): sm = root.get_node("BaseStateMachine")
-			if sm is AnimationNodeStateMachine and sm.has_node(target_state):
-				player.state_machine.travel(target_state)
-				player.is_damaged = true
-				var dmg_len = player._get_state_length(target_state, 0.5)
-				
-				# Ensure max duration is 0.5 seconds
-				if dmg_len > 0.5:
-					player.damage_speed_scale = dmg_len / 0.5
-					dmg_len = 0.5
-				else:
-					player.damage_speed_scale = 1.0
-					
-				get_tree().create_timer(dmg_len).timeout.connect(func(): player.is_damaged = false)
+	if player.hit_reaction and final_damage > 0 and player.current_health > 0:
+		player.hit_reaction.play(knockback_source, player.last_direction)
 				
 	await get_tree().create_timer(0.1).timeout
 	player.modulate = Color(1, 1, 1)

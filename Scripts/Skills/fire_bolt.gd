@@ -47,6 +47,7 @@ func _on_area_entered(area):
 	if parent: _apply_damage(parent)
 
 func _apply_damage(body):
+	if is_queued_for_deletion(): return
 	if body.is_in_group("Enemy"):
 		if body.has_method("take_damage"):
 			body.take_damage(damage, global_position, elements)

@@ -2,8 +2,32 @@ extends Node
 class_name PlayerInput
 
 @onready var player: CharacterBody3D = get_parent()
+const ATTACK_BUFFER_SECONDS := 0.2
+var buffered_attack: InputEvent = null
+var attack_buffer_remaining := 0.0
+
+func clear_attack_buffer():
+	buffered_attack = null
+	attack_buffer_remaining = 0.0
+
+func _process(delta):
+	if buffered_attack == null:
+		return
+	attack_buffer_remaining -= delta
+	if attack_buffer_remaining <= 0.0 or player.is_dead or player.is_dashing or player.is_damaged:
+		buffered_attack = null
+		return
+	if not player.is_attacking and not player.is_casting and not player.is_jumping and not player.is_animating_skill and not player.is_spinning:
+		var event = buffered_attack
+		buffered_attack = null
+		_unhandled_input(event)
 
 func _unhandled_input(event):
+	if event.is_action_pressed("basic_attack") and player.is_attacking and not player.is_targeting and not player.is_farming_targeting:
+		buffered_attack = event.duplicate()
+		attack_buffer_remaining = ATTACK_BUFFER_SECONDS
+		get_viewport().set_input_as_handled()
+		return
 	if player.is_farming_targeting:
 		if event.is_action_pressed("basic_attack"):
 			player._confirm_farming()
@@ -112,7 +136,7 @@ func _end_targeting(confirm: bool):
 
 
 func _unhandled_key_input(event):
-	if event.pressed and not event.echo:
+	if Global.debug_cheats_enabled and event.pressed and not event.echo:
 		if event.physical_keycode == KEY_F1:
 			print("DEBUG: Level Up +1")
 			player.level_up()
@@ -177,11 +201,13 @@ func _use_quick_item(slot_index: int):
 		return
 	var item_id = Global.quick_items[slot_index]
 	if item_id != "" and Global.inventory.get(item_id, 0) > 0:
+		var item_data = ItemDB.get_item(item_id)
+		if item_data.get("type", "") != "consumable" or item_data.get("effect_type", "") not in ["heal_hp", "heal_mp", "heal_ep", "unlock_recipe"]:
+			return
 		var heal_amt = 50
 		var effect_type = "heal_hp"
 		
 		if get_node_or_null("/root/ItemDB"):
-			var item_data = ItemDB.get_item(item_id)
 			if item_data.has("effect_amount"):
 				heal_amt = item_data["effect_amount"]
 			if item_data.has("effect_type"):

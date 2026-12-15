@@ -1,249 +1,409 @@
 extends CharacterBody3D
-var modulate: Color = Color(1, 1, 1) # Dummy for 3D
 
-signal health_changed(current, maximum)
+signal health_changed(current: int, maximum: int)
 signal boss_died
 
-@export var speed: float = 0.6
-@export var max_health: int = 200
-@export var damage: int = 15
+enum State { GROUND, SWING, JUMP_WINDUP, AIRBORNE, LANDING }
+
+const GRAVITY := 24.0
+const WALK_PACE := 1.45
+const JUMP_RANGE := 6.6
+const LANDING_CLEARANCE_SPEED := 3.2
+const COIN := preload("res://Scenes/Items/coin.tscn")
+const EXP_GEM := preload("res://Scenes/Items/exp_gem.tscn")
+const HitReaction := preload("res://Scripts/System/hit_reaction.gd")
+
+@export var boss_name := "Bovian"
+@export var speed := WALK_PACE
+@export var max_health := 200
+@export var damage := 15
 @export_enum("netral", "api", "air", "tanah", "udara", "listrik", "es", "besi", "suara", "cahaya", "kegelapan") var element: String = "netral"
-@export var chase_radius: float = 8.0
-@export var boss_name: String = "The Skeleton King"
+@export var chase_radius := 8.0
+@export var melee_range := 3.0
+@export var slam_radius := 2.25
+@export var show_reward_shop := true
 
+var modulate := Color.WHITE # StatusEffectManager expects a modulate property.
 var current_health: int
-var hp_bar: ProgressBar = null
-var knockback_velocity: Vector3 = Vector3.ZERO
+var is_dead := false
+var hit_reaction: HitReaction
+var state := State.GROUND
+var player: CharacterBody3D
+var status_manager: StatusEffectManager
 
-var is_chasing: bool = false
-var shoot_timer: float = 0.0
-var state: String = "CHASE" # CHASE atau SHOOT
+var spawn_position: Vector3
+var chasing := false
+var knockback_velocity := Vector3.ZERO
+var attack_cooldown := 0.0
+var jump_cooldown := 0.0
+var jump_target := Vector3.ZERO
+var jump_speed := 0.0
+var jump_contacts: Array[CharacterBody3D] = []
+var swing_hit_time := 0.0
+var takeoff_time := 0.0
+var landing_time := 0.0
 
-var player: Node3D
+@onready var visuals: Node3D = $Visuals
+@onready var animation_player: AnimationPlayer = $Visuals/Bovian/AnimationPlayer
+@onready var landing_zone: Node3D = $LandingZone
+@onready var body_shape: CollisionShape3D = $CollisionShape3D
 
-@onready var sprite = $MeshInstance3D
-@onready var projectile_scene = preload("res://Scenes/Skills/enemy_projectile.tscn")
-
-var status_manager: StatusEffectManager = null
-
-func _ready():
+func _ready() -> void:
 	status_manager = StatusEffectManager.new()
 	add_child(status_manager)
 	status_manager.setup(self)
-	
 	current_health = max_health
-	
-	var sub_viewport = SubViewport.new()
-	sub_viewport.size = Vector2(120, 18) # Sedikit lebih besar
-	sub_viewport.transparent_bg = true
-	sub_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	
-	hp_bar = ProgressBar.new()
-	hp_bar.min_value = 0
-	hp_bar.max_value = max_health
-	hp_bar.value = current_health
-	hp_bar.show_percentage = false
-	hp_bar.custom_minimum_size = Vector2(120, 18)
-	
-	var sb_bg = StyleBoxFlat.new()
-	sb_bg.bg_color = Color(0.1, 0.1, 0.1, 0.8)
-	var sb_fg = StyleBoxFlat.new()
-	sb_fg.bg_color = Color(0.8, 0.1, 0.1, 1.0) # Merah darah
-	hp_bar.add_theme_stylebox_override("background", sb_bg)
-	hp_bar.add_theme_stylebox_override("fill", sb_fg)
-	
-	sub_viewport.add_child(hp_bar)
-	add_child(sub_viewport)
-	
-	var hp_sprite = Sprite3D.new()
-	hp_sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	hp_sprite.position = Vector3(0, 3.5, 0) # Posisi lebih tinggi untuk bos
-	hp_sprite.texture = sub_viewport.get_texture()
-	hp_sprite.no_depth_test = true
-	hp_sprite.pixel_size = 0.015 # Skala lebih besar
-	add_child(hp_sprite)
-	
+	player = get_tree().get_first_node_in_group("Player") as CharacterBody3D
+	spawn_position = global_position
 	add_to_group("Enemy")
 	add_to_group("Boss")
-	
-	var players = get_tree().get_nodes_in_group("Player")
-	if players.size() > 0:
-		player = players[0]
-		
-	_update_hud()
 
-func _update_hud():
-	emit_signal("health_changed", current_health, max_health)
+	swing_hit_time = animation_player.get_animation(&"attack").get_marker_time(&"hit")
+	var jump := animation_player.get_animation(&"jump")
+	takeoff_time = jump.get_marker_time(&"takeoff")
+	landing_time = jump.get_marker_time(&"land")
+	landing_zone.scale = Vector3(slam_radius, 1.0, slam_radius)
+	animation_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	animation_player.play(&"idle")
+	animation_player.advance(0.0)
+	hit_reaction = HitReaction.new()
+	hit_reaction.torso_bone = &"hara"
+	hit_reaction.head_bone = &"kubi"
+	hit_reaction.hand_bone = &"R_tekubi"
+	hit_reaction.weapon_bone = &"f064_w"
+	hit_reaction.strength = 0.19
+	hit_reaction.duration = 0.28
+	$Visuals/Bovian/Skeleton3D.add_child(hit_reaction)
+	health_changed.emit(current_health, max_health)
 
-func _physics_process(delta):
-	if knockback_velocity != Vector3.ZERO:
-		velocity = knockback_velocity
-		knockback_velocity = knockback_velocity.lerp(Vector3.ZERO, 0.1)
-		if knockback_velocity.length() < 0.1:
-			knockback_velocity = Vector3.ZERO
-		move_and_slide()
+func _exit_tree() -> void:
+	for body in jump_contacts:
+		if is_instance_valid(body):
+			body.remove_collision_exception_with(self)
+
+func _physics_process(delta: float) -> void:
+	if is_dead:
 		return
-		
-	if player and not player.is_dead:
-		var dist = global_position.distance_to(player.global_position)
-		
-		if dist <= chase_radius:
-			is_chasing = true
-		elif dist > chase_radius + 2.0:
-			is_chasing = false
-			
-		if is_chasing:
-			shoot_timer -= delta
-			
-			if state == "CHASE":
-				var dir = (player.global_position - global_position).normalized()
-				if status_manager: dir = status_manager.get_override_movement(dir)
-				
-				var move_speed = speed
-				if status_manager: move_speed *= status_manager.get_speed_multiplier()
-				
-				velocity = dir * move_speed
-				if velocity != Vector3.ZERO:
-					var target_angle = atan2(-velocity.z, velocity.x)
-					sprite.rotation.y = lerp_angle(sprite.rotation.y, target_angle - PI/2.0, 10.0 * delta)
-					
-				# Berhenti dan tembak setiap 4 detik
-				if shoot_timer <= 0:
-					if not status_manager or status_manager.can_attack():
-						state = "SHOOT"
-						velocity = Vector3.ZERO
-						var atk_mult = 1.0
-						if status_manager: atk_mult = status_manager.get_attack_speed_multiplier()
-						shoot_timer = 1.0 / atk_mult # Waktu diam saat menembak
-						call_deferred("shoot_bullet_hell")
-			
-			elif state == "SHOOT":
-				# Diam di tempat selama 1 detik (animasi menembak)
-				velocity = Vector3.ZERO
-				if shoot_timer <= 0:
-					state = "CHASE"
-					var atk_mult = 1.0
-					if status_manager: atk_mult = status_manager.get_attack_speed_multiplier()
-					shoot_timer = 4.0 / atk_mult # Kembali mengejar selama 4 detik
-		else:
-			velocity = Vector3.ZERO
-			
-		if status_manager and not status_manager.can_move():
-			velocity = Vector3.ZERO
-				
+	if not is_instance_valid(player):
+		player = get_tree().get_first_node_in_group("Player") as CharacterBody3D
+	attack_cooldown = maxf(0.0, attack_cooldown - delta)
+	jump_cooldown = maxf(0.0, jump_cooldown - delta)
+	var has_target: bool = is_instance_valid(player) and not player.is_dead
+	var can_move := status_manager.can_move()
+	var can_attack := has_target and status_manager.can_attack()
+	if (state == State.SWING or state == State.JUMP_WINDUP) and (not can_attack or not can_move):
+		_return_to_ground()
+
+	velocity.x = 0.0
+	velocity.z = 0.0
+	var clearing_contact := state != State.AIRBORNE and _clear_jump_contacts(delta)
+	var pushed := state == State.GROUND and not knockback_velocity.is_zero_approx()
+	if not clearing_contact:
+		if pushed:
+			_set_horizontal_motion(knockback_velocity)
+			knockback_velocity = knockback_velocity.move_toward(Vector3.ZERO, 3.0 * delta)
+		elif state == State.GROUND and can_move and is_on_floor():
+			_update_ground_motion(has_target, can_attack)
+		elif state == State.AIRBORNE:
+			var remaining := jump_target - global_position
+			remaining.y = 0.0
+			_set_horizontal_motion(remaining.limit_length(jump_speed * delta) / delta)
+
+	if is_on_floor() and state != State.AIRBORNE:
+		velocity.y = 0.0
+	else:
+		velocity.y -= GRAVITY * delta
 	move_and_slide()
+	_advance_animation(delta, can_move and not pushed)
 
-func shoot_bullet_hell():
-	if not projectile_scene: return
-	print("Boss mengeluarkan Bullet Hell 8 Arah!")
-	
-	var num_bullets = 8
-	for i in range(num_bullets):
-		var angle = (PI * 2 / num_bullets) * i
-		var dir = Vector3(cos(angle), 0, sin(angle))
-		
-		var proj = projectile_scene.instantiate()
-		proj.global_position = global_position
-		proj.direction = dir
-		proj.z_index = 5
-		get_tree().current_scene.call_deferred("add_child", proj)
+func _update_ground_motion(has_target: bool, can_attack: bool) -> void:
+	if has_target:
+		var offset := player.global_position - global_position
+		var aggro_range := chase_radius * (0.2 if status_manager.has_effect("blind") else 1.0)
+		if player.get("status_manager") and player.status_manager.has_effect("shadow_walk"):
+			chasing = false
+		else:
+			chasing = offset.length() <= aggro_range + (2.0 if chasing else 0.0)
+		if chasing:
+			var forward := Vector3(offset.x, 0.0, offset.z).normalized()
+			var distance := Vector2(offset.x, offset.z).length()
+			_face(forward)
+			if distance <= melee_range and absf(offset.y) <= 1.3:
+				if attack_cooldown <= 0.0 and can_attack:
+					state = State.SWING
+					attack_cooldown = 1.35 / status_manager.get_attack_speed_multiplier()
+					_play_action(&"attack")
+			elif can_attack and jump_cooldown <= 0.0 and distance <= JUMP_RANGE and _mark_jump_target():
+				state = State.JUMP_WINDUP
+				jump_cooldown = 4.2 / status_manager.get_attack_speed_multiplier()
+				_play_action(&"jump")
+			else:
+				_walk(forward)
+			return
 
-func _on_hurtbox_body_entered(body):
-	if body.is_in_group("Player") and body.has_method("take_damage"):
-		body.take_damage(damage, global_position, element)
-		knockback_velocity = (global_position - body.global_position).normalized() * 3.0
+	chasing = false
+	var home := spawn_position - global_position
+	home.y = 0.0
+	if home.length_squared() > 0.16:
+		_walk(home.normalized())
 
-func take_damage(amount: int, knockback_source: Vector3 = Vector3.ZERO, atk_elements: Array = ["netral"]):
-	var multiplier = 1.0
-	if get_node_or_null("/root/Global"):
-		multiplier = Global.get_element_multiplier(atk_elements, element)
-		
-	var final_damage = int(amount * multiplier)
-	
-	if final_damage <= 0 and multiplier == 0.0:
+func _walk(direction: Vector3) -> void:
+	var motion := status_manager.get_override_movement(direction)
+	_set_horizontal_motion(motion * speed * status_manager.get_speed_multiplier())
+	_face(Vector3(motion.x, 0.0, motion.z))
+
+func _face(direction: Vector3) -> void:
+	if not direction.is_zero_approx():
+		visuals.look_at(visuals.global_position + direction, Vector3.UP)
+
+func _set_horizontal_motion(motion: Vector3) -> void:
+	velocity.x = motion.x
+	velocity.z = motion.z
+
+func _mark_jump_target() -> bool:
+	var target := player.global_position
+	var floor_hit := _find_jump_floor(target, 3.0, _jump_characters())
+	if floor_hit.is_empty():
+		return false
+	jump_target = floor_hit.position
+	if absf(jump_target.y - global_position.y) > 1.25:
+		return false
+	landing_zone.global_position = jump_target + Vector3.UP * 0.025
+	landing_zone.show()
+	return true
+
+func _play_action(clip: StringName) -> void:
+	animation_player.speed_scale = 1.0
+	animation_player.play(clip, 0.12)
+	animation_player.advance(0.0)
+
+func _launch_jump() -> void:
+	for body in _jump_characters():
+		_ignore_jump_contact(body)
+	var travel := jump_target - global_position
+	var duration := landing_time - takeoff_time
+	jump_speed = Vector2(travel.x, travel.z).length() / duration
+	# Offset the first gravity step so the ballistic arc reaches the landing marker.
+	var physics_step := 1.0 / Engine.physics_ticks_per_second
+	velocity.y = 0.5 * GRAVITY * (duration + physics_step) + travel.y / duration
+	state = State.AIRBORNE
+
+func _jump_characters() -> Array[CharacterBody3D]:
+	var characters: Array[CharacterBody3D] = []
+	for node in get_tree().get_nodes_in_group("Player") + get_tree().get_nodes_in_group("Enemy"):
+		if node is CharacterBody3D and node != self:
+			characters.append(node)
+	return characters
+
+func _find_jump_floor(at: Vector3, depth: float, characters: Array[CharacterBody3D]) -> Dictionary:
+	var exclude: Array[RID] = [get_rid()]
+	for character in characters:
+		exclude.append(character.get_rid())
+	var ray := PhysicsRayQueryParameters3D.create(
+		at + Vector3.UP * 0.4, at - Vector3.UP * depth, collision_mask, exclude
+	)
+	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+	if not hit.is_empty() and not hit.collider is CharacterBody3D and hit.normal.y >= cos(floor_max_angle):
+		return hit
+	return {}
+
+func _ignore_jump_contact(body: CharacterBody3D) -> void:
+	if body in jump_contacts:
+		return
+	jump_contacts.append(body)
+	add_collision_exception_with(body)
+	body.add_collision_exception_with(self)
+
+func _clear_jump_contacts(delta: float) -> bool:
+	if jump_contacts.is_empty():
+		return false
+
+	# Delay solid contact until the bodies have separated after the slam.
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = body_shape.shape
+	query.transform = body_shape.global_transform
+	query.collision_mask = collision_mask
+	query.exclude = [get_rid()]
+	query.margin = safe_margin + 0.035
+	var overlaps := get_world_3d().direct_space_state.intersect_shape(query)
+	var touching: Array[CharacterBody3D] = []
+	for contact in overlaps:
+		var body := contact.collider as CharacterBody3D
+		if body and body in jump_contacts and body not in touching:
+			touching.append(body)
+	for i in range(jump_contacts.size() - 1, -1, -1):
+		var body := jump_contacts[i]
+		if is_instance_valid(body) and body in touching:
+			continue
+		if is_instance_valid(body):
+			remove_collision_exception_with(body)
+			body.remove_collision_exception_with(self)
+		jump_contacts.remove_at(i)
+	if touching.is_empty():
+		return false
+
+	var direction := Vector3.ZERO
+	for body in touching:
+		direction += global_position - body.global_position
+	direction.y = 0.0
+	if direction.length_squared() < 0.01:
+		direction = visuals.global_basis.z
+	direction = direction.normalized()
+	var step := LANDING_CLEARANCE_SPEED * delta
+	var lateral := direction.cross(Vector3.UP)
+	for candidate: Vector3 in [direction, lateral, -lateral, -direction]:
+		if not test_move(global_transform, candidate * step) and not _find_jump_floor(
+			global_position + candidate * step, 0.4, touching
+		).is_empty():
+			_set_horizontal_motion(candidate * LANDING_CLEARANCE_SPEED)
+			break
+	return true
+
+func _land() -> void:
+	state = State.LANDING
+	attack_cooldown = maxf(attack_cooldown, 0.95)
+	_set_horizontal_motion(Vector3.ZERO)
+	animation_player.seek(landing_time, true)
+	if is_instance_valid(player):
+		var warned_offset := player.global_position - jump_target
+		if Vector2(warned_offset.x, warned_offset.z).length_squared() <= slam_radius * slam_radius:
+			_hit_player(global_position, slam_radius, 0.9, roundi(damage * 1.5))
+
+func _return_to_ground() -> void:
+	state = State.GROUND
+	landing_zone.hide()
+	_play_action(&"idle")
+
+func _advance_animation(delta: float, can_walk: bool) -> void:
+	match state:
+		State.GROUND:
+			var motion := get_real_velocity()
+			var pace := Vector2(motion.x, motion.z).length()
+			var walking := can_walk and pace > 0.08 and Vector2(velocity.x, velocity.z).length_squared() > 0.0025
+			var clip := &"walk" if walking else &"idle"
+			if animation_player.assigned_animation != clip:
+				animation_player.play(clip, 0.14)
+			animation_player.speed_scale = pace / WALK_PACE if walking else 1.0
+			animation_player.advance(delta)
+		State.SWING:
+			var time := animation_player.current_animation_position
+			animation_player.advance(delta)
+			if time < swing_hit_time and time + delta >= swing_hit_time:
+				_hit_player(global_position, melee_range, 1.3, damage, -visuals.global_basis.z)
+			if not animation_player.is_playing():
+				_return_to_ground()
+		State.JUMP_WINDUP:
+			animation_player.advance(delta)
+			if animation_player.current_animation_position >= takeoff_time:
+				_launch_jump()
+		State.AIRBORNE:
+			if is_on_floor():
+				for i in get_slide_collision_count():
+					var collision := get_slide_collision(i)
+					var body := collision.get_collider() as CharacterBody3D
+					if body and collision.get_normal().dot(Vector3.UP) >= cos(floor_max_angle):
+						_ignore_jump_contact(body)
+						return
+				_land()
+			else:
+				var remaining := landing_time - 0.035 - animation_player.current_animation_position
+				animation_player.advance(clampf(remaining, 0.0, delta))
+		State.LANDING:
+			animation_player.advance(delta)
+			if not animation_player.is_playing():
+				_return_to_ground()
+			elif animation_player.current_animation_position >= landing_time + 0.18:
+				landing_zone.hide()
+
+func _hit_player(center: Vector3, reach: float, height: float, amount: int, forward := Vector3.ZERO) -> void:
+	if not is_instance_valid(player) or player.is_dead:
+		return
+	var offset := player.global_position - center
+	var horizontal := Vector3(offset.x, 0.0, offset.z)
+	if absf(offset.y) > height or horizontal.length_squared() > reach * reach:
+		return
+	if not forward.is_zero_approx() and not horizontal.is_zero_approx() and forward.dot(horizontal.normalized()) < 0.7:
+		return
+	var ray := PhysicsRayQueryParameters3D.create(
+		center + Vector3.UP * 0.8, player.global_position + Vector3.UP * 0.8, collision_mask, [get_rid(), player.get_rid()]
+	)
+	if get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+		player.take_damage(amount, center, element)
+
+func take_damage(amount: int, knockback_source: Vector3 = Vector3.ZERO, atk_elements: Array = ["netral"], _kb_force: float = 3.464) -> void:
+	if is_dead:
+		return
+	var multiplier := Global.get_element_multiplier(atk_elements, element)
+	if is_zero_approx(multiplier):
 		spawn_damage_text("Immune!", Color(0.8, 0.8, 0.8))
 		return
-		
-	if status_manager:
-		final_damage = int(final_damage * status_manager.get_damage_taken_multiplier())
-		if status_manager.has_effect("hex"):
-			var hex_data = status_manager.get_effect_data("hex")
-			var mdef_red = hex_data.get("mdef_reduction", 0)
-			final_damage += int(final_damage * (mdef_red / 100.0))
-		status_manager.handle_damage_taken()
-		
-	current_health -= final_damage
-	if is_instance_valid(hp_bar):
-		hp_bar.value = current_health
-	_update_hud()
-	
-	var dmg_color = Color(1, 0.84, 0) # Emas untuk boss default
-	if multiplier > 1.0: dmg_color = Color(1, 0.5, 0.2) # Orange (Super Effective)
-	elif multiplier < 1.0: dmg_color = Color(0.6, 0.6, 0.6) # Abu-abu (Resisted)
-	
+
+	var final_damage := int(amount * multiplier)
+	final_damage = int(final_damage * status_manager.get_damage_taken_multiplier())
+	if status_manager.has_effect("hex"):
+		var reduction: float = status_manager.get_effect_data("hex").get("mdef_reduction", 0)
+		final_damage += int(final_damage * reduction / 100.0)
+	status_manager.handle_damage_taken()
+
+	current_health = maxi(0, current_health - final_damage)
+	is_dead = current_health == 0
+	health_changed.emit(current_health, max_health)
+	var text_color := Color(1.0, 0.84, 0.0)
 	if atk_elements.has("CRITICAL"):
-		dmg_color = Color(1, 0.1, 0.1) # Merah terang untuk kritikal
-	
-	spawn_damage_text(final_damage, dmg_color)
-	
-	if knockback_source != Vector3.ZERO:
-		var knockback_direction = (global_position - knockback_source).normalized()
-		knockback_velocity = knockback_direction * 0.5 # Boss susah dipantulkan
-	
-	modulate = Color(1, 0, 0)
-	await get_tree().create_timer(0.1).timeout
-	modulate = Color(1, 0.5, 0.5) # Kembali ke warna aslinya
-	
-	if current_health <= 0:
-		var hud = get_tree().current_scene.get_node_or_null("BossHUD")
+		text_color = Color(1.0, 0.1, 0.1)
+	elif multiplier > 1.0:
+		text_color = Color(1.0, 0.5, 0.2)
+	elif multiplier < 1.0:
+		text_color = Color(0.6, 0.6, 0.6)
+	spawn_damage_text(final_damage, text_color)
+	if is_dead:
+		landing_zone.hide()
+		_finish_defeat.call_deferred()
+	else:
+		if final_damage > 0:
+			hit_reaction.play(knockback_source, -visuals.global_basis.z)
+		Global.flash_red_3d(self)
+		if state == State.GROUND and knockback_source != Vector3.ZERO:
+			var away := global_position - knockback_source
+			knockback_velocity = Vector3(away.x, 0.0, away.z).normalized() * 0.5
+
+func _finish_defeat() -> void:
+	var level := get_tree().current_scene
+	if level:
+		var hud := level.get_node_or_null("BossHUD")
 		if hud:
 			hud.queue_free()
-			
-		if player and not player.is_dead:
+		for i in 5:
+			_drop_reward(COIN, level)
+		for i in 3:
+			_drop_reward(EXP_GEM, level)
+		if is_instance_valid(player) and not player.is_dead:
 			player.enemies_killed += 1
-			
-		# Panggil UI Hadiah Boss (Buff Shop)
-		var buff_shop_scene = load("res://Scenes/UI/buff_shop_menu.tscn")
-		if buff_shop_scene:
-			var shop = buff_shop_scene.instantiate()
-			# Tambahkan ke parent tertinggi agar tidak ikut hancur saat boss queue_free
-			get_tree().current_scene.add_child(shop)
-			shop.setup(player)
-			
-		emit_signal("boss_died")
-		drop_loot()
-		queue_free()
+			if show_reward_shop:
+				var shop: CanvasLayer = load("res://Scenes/UI/buff_shop_menu.tscn").instantiate()
+				level.add_child(shop)
+				shop.setup(player)
+	boss_died.emit()
+	queue_free()
 
-func drop_loot():
-	if not is_inside_tree(): return
-	# Boss menjatuhkan banyak hadiah
-	for i in range(5):
-		var coin_scene = load("res://Scenes/Items/coin.tscn")
-		if coin_scene:
-			var coin = coin_scene.instantiate()
-			coin.global_position = global_position + Vector3(randf_range(-20, 20), 0, randf_range(-20, 20))
-			get_tree().current_scene.call_deferred("add_child", coin)
-			
-	for i in range(3):
-		var exp_scene = load("res://Scenes/Items/exp_gem.tscn")
-		if exp_scene:
-			var exp_gem = exp_scene.instantiate()
-			exp_gem.global_position = global_position + Vector3(randf_range(-20, 20), 0, randf_range(-20, 20))
-			get_tree().current_scene.call_deferred("add_child", exp_gem)
+func _drop_reward(scene: PackedScene, level: Node) -> void:
+	var reward := scene.instantiate() as Node3D
+	level.add_child(reward)
+	reward.global_position = global_position + Vector3(randf_range(-1.45, 1.45), 0.0, randf_range(-1.45, 1.45))
 
-func spawn_damage_text(text_val: Variant, color: Color):
-	if not is_inside_tree(): return
-	var label = Label3D.new()
+func spawn_damage_text(value: Variant, color: Color) -> void:
+	var level := get_tree().current_scene
+	if not level:
+		return
+	var label := Label3D.new()
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.no_depth_test = true
 	label.pixel_size = 0.05
-	label.text = str(text_val)
+	label.text = str(value)
 	label.modulate = color
-	label.global_position = global_position + Vector3(randf_range(-20, 20), 0, -40)
-	
-	get_tree().current_scene.add_child(label)
-	
-	var tween = label.create_tween()
-	tween.tween_property(label, "global_position", label.global_position + Vector3(0, 0, -40), 0.6).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-	tween.parallel().tween_property(label, "modulate:a", 0.0, 0.6).set_ease(Tween.EASE_IN)
-	tween.tween_callback(label.queue_free)
+	level.add_child(label)
+	label.global_position = global_position + Vector3(0.0, 3.1, 0.0)
+	var tween := label.create_tween().set_parallel()
+	tween.tween_property(label, "position:y", label.position.y + 1.5, 0.6).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tween.tween_property(label, "modulate:a", 0.0, 0.6)
+	tween.chain().tween_callback(label.queue_free)

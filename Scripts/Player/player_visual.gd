@@ -11,14 +11,16 @@ func _ready() -> void:
 func merge_all_hair_bones() -> void:
 	var gen_skeleton := get_node_or_null("SK_BaseModel/GeneralSkeleton") as Skeleton3D
 	if not is_instance_valid(gen_skeleton):
+		gen_skeleton = get_node_or_null("base_model/GeneralSkeleton") as Skeleton3D
+	if not is_instance_valid(gen_skeleton):
 		push_warning("PlayerVisual: GeneralSkeleton tidak ditemukan!")
 		return
 
 	print("PlayerVisual: Memulai merge bones...")
 
 	var containers := [
-		get_node_or_null("SK_BaseModel/GeneralSkeleton/Base_Hair"),
-		get_node_or_null("SK_BaseModel/GeneralSkeleton/Cust_Beard"),
+		gen_skeleton.get_node_or_null("Base_Hair"),
+		gen_skeleton.get_node_or_null("Cust_Beard"),
 	]
 
 	for container in containers:

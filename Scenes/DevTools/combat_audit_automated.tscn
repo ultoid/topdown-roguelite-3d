@@ -1,0 +1,7 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/DevTools/combat_audit_arena.tscn" id="1_arena"]
+[ext_resource type="Script" path="res://DevTools/combat_audit_runner.gd" id="2_runner"]
+
+[node name="CombatAuditAutomated" instance=ExtResource("1_arena")]
+script = ExtResource("2_runner")

@@ -39,6 +39,7 @@ name = "Ground037_1K-PNG_Color"
 albedo_texture = ExtResource("1_yrx5r")
 normal_texture = SubResource("ImageTexture_qdt7u")
 uv_scale = 0.5
+resource_name = "Ground037_1K-PNG_Color"
 
 [sub_resource type="Image" id="Image_cdhbf"]
 data = {
@@ -58,6 +59,7 @@ id = 1
 albedo_texture = ExtResource("2_cdhbf")
 normal_texture = SubResource("ImageTexture_en07k")
 uv_scale = 0.5
+resource_name = "Ground103_1K-PNG_Color"
 
 [sub_resource type="Image" id="Image_sqpyw"]
 data = {
@@ -77,6 +79,7 @@ id = 2
 albedo_texture = ExtResource("3_sqpyw")
 normal_texture = SubResource("ImageTexture_h2wdt")
 uv_scale = 0.5
+resource_name = "Rock030_1K-PNG_Color"
 
 [resource]
 mesh_list = Array[Terrain3DMeshAsset]([SubResource("Terrain3DMeshAsset_xqril")])

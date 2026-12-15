@@ -261,6 +261,10 @@ func _refresh_skills():
 	skill_buttons.clear()
 		
 	var all_skills = POSITIONS.keys()
+	for skill_id in SkillDB.skills:
+		if skill_id not in all_skills:
+			all_skills.append(skill_id)
+	tree_container.custom_minimum_size.y = maxf(800.0, 150.0 + 100.0 * (all_skills.size() - POSITIONS.size()))
 	
 	for skill_id in all_skills:
 		var data = SkillDB.get_skill(skill_id)
@@ -286,7 +290,7 @@ func _refresh_skills():
 				
 		var btn = Button.new()
 		btn.custom_minimum_size = Vector2(150, 60)
-		btn.position = POSITIONS[skill_id]
+		btn.position = POSITIONS.get(skill_id, Vector2(1050, 50 + 100 * (all_skills.find(skill_id) - POSITIONS.size())))
 		
 		if cur_lvl > 0:
 			if cur_lvl > base_lvl:
@@ -329,12 +333,20 @@ func _refresh_skills():
 		min_btn.text = "-"
 		min_btn.position = btn.position + Vector2(155, 30)
 		min_btn.size = Vector2(25, 25)
-		min_btn.disabled = (cur_lvl <= base_lvl)
+		min_btn.disabled = (cur_lvl <= base_lvl or not _can_reduce_skill(skill_id, cur_lvl - 1))
 		min_btn.pressed.connect(_on_minus_pressed.bind(skill_id))
 		tree_container.add_child(min_btn)
 		
 	tree_container.buttons = skill_buttons
 	tree_container.queue_redraw()
+
+func _can_reduce_skill(skill_id: String, next_level: int) -> bool:
+	for other_id in temp_unlocked_skills:
+		if temp_unlocked_skills[other_id] <= 0: continue
+		var other = SkillDB.get_skill(other_id)
+		if other.get("prerequisite_skill", "") == skill_id and next_level < other.get("prerequisite_level", 1):
+			return false
+	return true
 
 func _on_plus_pressed(skill_id: String):
 	is_edit_phase = true

@@ -15,6 +15,9 @@ func _ready():
 
 func _on_class_selected(cls: String):
 	if get_node_or_null("/root/Global"):
+		if Global.current_class == cls:
+			_close_menu()
+			return
 		Global.current_class = cls
 		for i in range(8):
 			Global.quick_skills[i] = ""
@@ -43,6 +46,8 @@ func _on_class_selected(cls: String):
 			var p = players[0]
 			if p.has_method("recalculate_stats"):
 				p.recalculate_stats()
+			if p.has_method("update_equipped_weapon"):
+				p.update_equipped_weapon()
 				
 		var hud = get_node_or_null("/root/PlayerHUD")
 		if hud:

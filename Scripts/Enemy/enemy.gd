@@ -5,10 +5,11 @@ var modulate: Color = Color(1, 1, 1) # Dummy for 3D
 @export var max_health: int = 50
 @export var damage: int = 10
 @export_enum("netral", "api", "air", "tanah", "udara", "listrik", "es", "besi", "suara", "cahaya", "kegelapan") var element: String = "netral"
-@export var exp_reward: int = 10
+@export var exp_reward: int = 1
 
-@export var chase_radius: float = 1.5
-@export var lose_interest_radius: float = 2.5
+@export var chase_radius: float = 4.0
+@export var lose_interest_radius: float = 5.0
+@export var animation_player: AnimationPlayer
 var is_chasing: bool = false
 
 var current_health: int
@@ -17,16 +18,47 @@ var knockback_velocity: Vector3 = Vector3.ZERO
 var attack_cooldown: float = 1.5
 var spawn_position: Vector3 = Vector3.ZERO
 var attack_state: String = "idle"
-var lunge_timer: float = 0.0
+var attack_time: float = 0.0
+var retreat_time: float = 0.0
 var lunge_direction: Vector3 = Vector3.ZERO
 var status_manager: StatusEffectManager = null
 var hp_bar: ProgressBar = null
 
 const GRAVITY: float = 20.0
+const ATTACK_RANGE := 2.0
+const ATTACK_REACH := 0.8
+# The swing in anim1 extends forward between 0.33 and 0.40 seconds.
+const LUNGE_START := 0.12
+const HIT_TIME := 0.35
+const ATTACK_END := 0.6
+const WALK := preload("res://Assets/Models/Enemy/goblin_walk.tres")
+const WALK_SPEED := 1.0
+const HitReaction := preload("res://Scripts/System/hit_reaction.gd")
+
+var player_radius := 0.5
+var hit_reaction: HitReaction
 
 @onready var hurtbox = get_node_or_null("Hurtbox")
+@onready var visuals := get_node_or_null("Visuals") as Node3D
 
 func _ready():
+	if animation_player:
+		var idle: Animation = animation_player.get_animation(&"anim0").duplicate()
+		idle.loop_mode = Animation.LOOP_LINEAR
+		var locomotion := AnimationLibrary.new()
+		locomotion.add_animation(&"idle", idle)
+		locomotion.add_animation(&"walk", WALK)
+		animation_player.add_animation_library(&"locomotion", locomotion)
+		animation_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_PHYSICS
+		animation_player.play(&"locomotion/idle")
+		animation_player.advance(0.0)
+
+	if hurtbox is EnemyHurtbox and hurtbox.skeleton:
+		hit_reaction = HitReaction.new()
+		hit_reaction.torso_bone = &"hara"
+		hit_reaction.head_bone = &"atama"
+		hurtbox.skeleton.add_child(hit_reaction)
+
 	status_manager = StatusEffectManager.new()
 	add_child(status_manager)
 	status_manager.setup(self)
@@ -69,128 +101,157 @@ func _ready():
 	var players = get_tree().get_nodes_in_group("Player")
 	if players.size() > 0:
 		player = players[0]
+		var collider := player.get_node_or_null("CollisionShape3D") as CollisionShape3D
+		if collider and collider.shape is CapsuleShape3D:
+			var basis := collider.global_basis
+			player_radius = collider.shape.radius * maxf(basis.x.length(), basis.z.length())
 
-func _physics_process(delta):
-	if attack_cooldown > 0:
-		attack_cooldown -= delta
-		
-	# Prioritaskan gerakan pantulan (knockback) jika sedang terpental
-	if knockback_velocity != Vector3.ZERO:
+func _physics_process(delta: float) -> void:
+	attack_cooldown = maxf(0.0, attack_cooldown - delta)
+	var pushed := knockback_velocity != Vector3.ZERO
+	var can_move := not status_manager or status_manager.can_move()
+	var hit_this_frame := false
+	if pushed:
 		velocity = knockback_velocity
-		# Kurangi kecepatan pantulan seiring waktu (efek gesekan)
 		knockback_velocity = knockback_velocity.move_toward(Vector3.ZERO, 6.0 * delta)
 	else:
-		if status_manager and not status_manager.can_move():
-			velocity = Vector3.ZERO
-		else:
-			if player:
-				var distance = global_position.distance_to(player.global_position)
-				var actual_chase_radius = chase_radius
-				if status_manager and status_manager.has_effect("blind"):
-					actual_chase_radius = chase_radius * 0.2
-				if player.get("status_manager") and player.status_manager.has_effect("shadow_walk"):
-					actual_chase_radius = -1.0
-					is_chasing = false
-					
-				# Logika Aggro (Sensor Jarak)
-				if not is_chasing and distance <= actual_chase_radius:
-					is_chasing = true
-				elif is_chasing and distance >= lose_interest_radius:
-					is_chasing = false
-					
-				if attack_state == "idle":
-					var direction = Vector3.ZERO
-					var is_moving = false
-					
-					if is_chasing:
-						if distance > 2.0:
-							direction = (player.global_position - global_position).normalized()
-							is_moving = true
-						elif distance <= 2.0:
-							is_moving = false
-							# In range to attack!
-							if attack_cooldown <= 0.0 and (not status_manager or status_manager.can_attack()):
-								attack_state = "lunging"
-								lunge_timer = 0.25
-								# Arah lunge persis menuju player (abaikan Y)
-								lunge_direction = (player.global_position - global_position)
-								lunge_direction.y = 0
-								lunge_direction = lunge_direction.normalized()
-					else:
-						var dist_to_spawn = global_position.distance_to(spawn_position)
-						if dist_to_spawn > 5.0:
-							direction = (spawn_position - global_position).normalized()
-							is_moving = true
-					
-					if is_moving:
-						if status_manager: direction = status_manager.get_override_movement(direction)
-						var move_speed = speed
-						if status_manager: move_speed *= status_manager.get_speed_multiplier()
-						if not is_chasing: move_speed *= 0.8
-						velocity = direction * move_speed
-						# Hadapkan musuh ke arah gerakan
-						var look_target = global_position + Vector3(direction.x, 0, direction.z)
-						if look_target.distance_to(global_position) > 0.01:
-							var visuals = get_node_or_null("Visuals")
-							if visuals:
-								visuals.look_at(look_target, Vector3.UP)
-								visuals.rotation.x = 0
-								visuals.rotation.z = 0
-					else:
-						velocity = Vector3.ZERO
-						# Tetap menatap player jika diam dan mengejar
-						if is_chasing:
-							var look_target = global_position + Vector3(player.global_position.x - global_position.x, 0, player.global_position.z - global_position.z)
-							if look_target.distance_to(global_position) > 0.01:
-								var visuals = get_node_or_null("Visuals")
-								if visuals:
-									visuals.look_at(look_target, Vector3.UP)
-									visuals.rotation.x = 0
-									visuals.rotation.z = 0
-									
-				elif attack_state == "lunging":
-					var move_speed = speed * 5.0
-					if status_manager: move_speed *= status_manager.get_speed_multiplier()
-					velocity = lunge_direction * move_speed
-					
-					lunge_timer -= delta
-					
-					var current_dist = global_position.distance_to(player.global_position)
-					if current_dist <= 1.2 and not player.is_dead:
-						player.take_damage(damage, global_position, element)
-						attack_state = "returning"
-						lunge_timer = 1.0
-						velocity = Vector3.ZERO
-					elif lunge_timer <= 0:
-						attack_state = "returning"
-						lunge_timer = 1.0 # Timeout saat kembali mundur
-				
-				elif attack_state == "returning":
-					var dir_away = (global_position - player.global_position)
-					dir_away.y = 0
-					dir_away = dir_away.normalized()
-					
-					var move_speed = speed * 2.5
-					if status_manager: move_speed *= status_manager.get_speed_multiplier()
-					velocity = dir_away * move_speed
-					
-					lunge_timer -= delta
-					if distance >= 2.0 or lunge_timer <= 0:
-						attack_state = "idle"
-						var atk_speed_mult = 1.0
-						if status_manager: atk_speed_mult = status_manager.get_attack_speed_multiplier()
-						attack_cooldown = 1.0 / atk_speed_mult
-						velocity = Vector3.ZERO
-						
-	# Terapkan gravitasi agar musuh tetap di atas lantai/terrain
+		velocity.x = 0.0
+		velocity.z = 0.0
+		if can_move and is_instance_valid(player) and not player.is_dead:
+			hit_this_frame = _update_combat_movement(delta)
+		elif attack_state == "lunging":
+			_start_retreat()
+
 	if not is_on_floor():
 		velocity.y -= GRAVITY * delta
 	else:
 		velocity.y = 0.0
-		
 	move_and_slide()
 
+	if hit_this_frame:
+		var to_player := player.global_position - global_position
+		var direction := Vector3(to_player.x, 0.0, to_player.z)
+		if to_player.length() <= ATTACK_REACH + player_radius and (
+			direction.is_zero_approx() or lunge_direction.dot(direction.normalized()) >= 0.5
+		) and _has_clear_swing():
+			player.take_damage(damage, global_position, element)
+
+	_update_animation(can_move and not pushed)
+
+func _has_clear_swing() -> bool:
+	# Check the swing at torso height and ignore the two combatants' own bodies.
+	var height := Vector3.UP * 0.8
+	var ray := PhysicsRayQueryParameters3D.create(
+		global_position + height, player.global_position + height, 1,
+		[get_rid(), player.get_rid()]
+	)
+	return get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+
+func _update_combat_movement(delta: float) -> bool:
+	var to_player := player.global_position - global_position
+	var distance := to_player.length()
+	var player_direction := Vector3(to_player.x, 0.0, to_player.z).normalized()
+	var actual_chase_radius := chase_radius
+	if status_manager and status_manager.has_effect("blind"):
+		actual_chase_radius *= 0.2
+	if player.get("status_manager") and player.status_manager.has_effect("shadow_walk"):
+		is_chasing = false
+	elif is_chasing:
+		is_chasing = distance < lose_interest_radius
+	else:
+		is_chasing = distance <= actual_chase_radius
+
+	var move_speed := speed
+	var can_attack := not status_manager or status_manager.can_attack()
+	if status_manager:
+		move_speed *= status_manager.get_speed_multiplier()
+
+	match attack_state:
+		"lunging":
+			if not can_attack:
+				_start_retreat()
+				return false
+
+			var previous_time := attack_time
+			attack_time += delta
+			# Move only during the lunge. The clip holds its recovery before retreat.
+			var lunge_step := minf(attack_time, HIT_TIME) - maxf(previous_time, LUNGE_START)
+			if lunge_step > 0.0 and distance > ATTACK_REACH + player_radius:
+				_set_horizontal_velocity(lunge_direction * move_speed * 5.0 * lunge_step / delta)
+			if attack_time >= ATTACK_END:
+				_start_retreat()
+			return previous_time < HIT_TIME and attack_time >= HIT_TIME
+
+		"returning":
+			retreat_time -= delta
+			if distance >= ATTACK_RANGE or retreat_time <= 0.0:
+				attack_state = "idle"
+				var attack_speed := status_manager.get_attack_speed_multiplier() if status_manager else 1.0
+				attack_cooldown = maxf(attack_cooldown, 1.0 / attack_speed)
+			else:
+				_set_horizontal_velocity(-player_direction * move_speed * 2.5)
+
+		"idle":
+			if is_chasing and distance <= ATTACK_RANGE:
+				_face_direction(player_direction)
+				if attack_cooldown <= 0.0 and can_attack:
+					attack_state = "lunging"
+					attack_time = 0.0
+					lunge_direction = player_direction
+			else:
+				var direction := player_direction
+				if not is_chasing:
+					var to_spawn := spawn_position - global_position
+					if to_spawn.length() <= 5.0:
+						return false
+					direction = Vector3(to_spawn.x, 0.0, to_spawn.z).normalized()
+					move_speed *= 0.8
+				if status_manager:
+					direction = status_manager.get_override_movement(direction)
+				_set_horizontal_velocity(direction * move_speed)
+				_face_direction(direction)
+
+	return false
+
+func _set_horizontal_velocity(motion: Vector3) -> void:
+	velocity.x = motion.x
+	velocity.z = motion.z
+
+func _face_direction(direction: Vector3) -> void:
+	if visuals and Vector2(direction.x, direction.z).length_squared() > 0.0001:
+		visuals.look_at(visuals.global_position + Vector3(direction.x, 0.0, direction.z), Vector3.UP)
+
+func _start_retreat() -> void:
+	attack_state = "returning"
+	retreat_time = 1.0
+
+func _update_animation(can_walk: bool) -> void:
+	if not animation_player:
+		return
+
+	var clip := &"locomotion/idle"
+	var playback_speed := 1.0
+	if attack_state == "lunging":
+		clip = &"anim1"
+	elif can_walk and Vector2(velocity.x, velocity.z).length_squared() > 0.0025:
+		var motion := get_real_velocity()
+		var ground_speed := Vector2(motion.x, motion.z).length()
+		if ground_speed > 0.05:
+			clip = &"locomotion/walk"
+			playback_speed = ground_speed / WALK_SPEED
+			if visuals and motion.dot(-visuals.global_basis.z) < 0.0:
+				playback_speed = -playback_speed
+
+	if animation_player.assigned_animation != clip or not animation_player.is_playing():
+		var blend := 0.06 if clip == &"anim1" else 0.12
+		animation_player.speed_scale = 1.0
+		animation_player.play(clip, blend, 1.0, playback_speed < 0.0)
+	animation_player.speed_scale = playback_speed
+
 func take_damage(amount: int, knockback_source: Vector3 = Vector3.ZERO, atk_elements: Array = ["netral"], kb_force: float = 3.464):
+	if current_health <= 0 or is_queued_for_deletion():
+		return
+
 	var multiplier = 1.0
 	if get_node_or_null("/root/Global"):
 		multiplier = Global.get_element_multiplier(atk_elements, element)
@@ -221,12 +282,13 @@ func take_damage(amount: int, knockback_source: Vector3 = Vector3.ZERO, atk_elem
 		dmg_color = Color(1, 0.1, 0.1) # Merah terang untuk kritikal
 	
 	spawn_damage_text(final_damage, dmg_color)
+	if hit_reaction and final_damage > 0 and current_health > 0:
+		hit_reaction.play(knockback_source, -visuals.global_basis.z)
 	
 	# Hambat musuh menyerang (Interrupt / Stun ringan)
 	attack_cooldown = 5.0
 	if attack_state == "lunging":
-		attack_state = "returning"
-		lunge_timer = 1.0
+		_start_retreat()
 		velocity = Vector3.ZERO
 	
 	# Kalkulasi efek pantulan (Knockback)
@@ -260,10 +322,9 @@ func drop_loot():
 			coin.position = global_position
 			get_tree().current_scene.call_deferred("add_child", coin)
 			
-	# Drop EXP (Pasti drop 1 EXP)
-	var exp_scene = load("res://Scenes/Items/exp_gem.tscn")
-	if exp_scene:
-		var exp_gem = exp_scene.instantiate()
+	if exp_reward > 0:
+		var exp_gem = preload("res://Scenes/Items/exp_gem.tscn").instantiate()
+		exp_gem.amount = exp_reward
 		exp_gem.position = global_position
 		get_tree().current_scene.call_deferred("add_child", exp_gem)
 

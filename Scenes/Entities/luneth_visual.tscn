@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Assets/Models/Player/Luneth/model.scn" id="1_model"]
+[ext_resource type="AnimationLibrary" path="res://Assets/Models/Player/Luneth/gameplay_animations.res" id="2_animations"]
+[ext_resource type="Script" path="res://Scripts/Player/sword_hitbox.gd" id="3_hitbox"]
+[ext_resource type="Script" path="res://Scripts/System/character_editor_preview.gd" id="4_preview"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_hand"]
+radius = 0.017
+
+[sub_resource type="Animation" id="Animation_reset"]
+length = 0.001
+tracks/0/type = "position_3d"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1, 0, 0, 0)
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_reset"]
+_data = {
+&"RESET": SubResource("Animation_reset")
+}
+
+[node name="visual_player" type="Node3D"]
+script = ExtResource("4_preview")
+animation_player_path = NodePath("AnimationPlayer")
+
+[node name="base_model" type="Node3D" parent="."]
+scale = Vector3(13, 13, 13)
+
+[node name="GeneralSkeleton" parent="base_model" instance=ExtResource("1_model")]
+unique_name_in_owner = true
+
+[node name="HandAttachment" type="BoneAttachment3D" parent="base_model/GeneralSkeleton"]
+bone_name = "RightHand"
+
+[node name="RightHandHitBox" type="Area3D" parent="base_model/GeneralSkeleton/HandAttachment"]
+collision_layer = 0
+collision_mask = 5
+script = ExtResource("3_hitbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="base_model/GeneralSkeleton/HandAttachment/RightHandHitBox"]
+shape = SubResource("SphereShape3D_hand")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries/ = SubResource("AnimationLibrary_reset")
+libraries/base = ExtResource("2_animations")

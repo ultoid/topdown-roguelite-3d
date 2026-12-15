@@ -1,4 +1,6 @@
 extends CharacterBody3D
+const HitReaction := preload("res://Scripts/System/hit_reaction.gd")
+
 @onready var player_combat = get_node_or_null("PlayerCombat")
 @onready var player_stats = get_node_or_null("PlayerStats")
 @onready var player_life_skill = get_node_or_null("PlayerLifeSkill")
@@ -85,7 +87,7 @@ var stat_dex: int = 1
 var stat_points: int = 0
 
 var is_damaged: bool = false
-var damage_speed_scale: float = 1.0
+var hit_reaction: HitReaction
 
 # Derived stats
 var physical_attack: int = 10
@@ -182,7 +184,7 @@ var is_running_from_double_tap: bool = false
 
 var is_jumping: bool = false
 var jump_timer: float = 0.0
-var jump_duration: float = 0.5
+var jump_duration: float = 0.8
 var jump_height: float = 15.0
 var base_y_offset: float = 0.0
 var jump_cooldown: float = 0.0
@@ -396,6 +398,11 @@ func _ready():
 		
 	update_equipped_weapon()
 	update_visual_equipment()
+	if general_skeleton:
+		hit_reaction = HitReaction.new()
+		hit_reaction.torso_bone = &"Chest"
+		hit_reaction.head_bone = &"Head"
+		general_skeleton.add_child(hit_reaction)
 
 	# Strip SEMUA translasi dari tulang Hips/Root di semua animasi.
 	# - X/Z: agar mesh tidak drift dari CollisionShape (in-place animation)
@@ -452,6 +459,7 @@ func _ready():
 		level = Global.level
 		current_exp = Global.current_exp
 		max_exp = Global.max_exp
+		stat_points = Global.stat_points
 		stat_str = Global.perm_stat_str
 		stat_vit = Global.perm_stat_vit
 		stat_int = Global.perm_stat_int
@@ -483,6 +491,7 @@ func _ready():
 	call_deferred("emit_signal", "exp_changed", current_exp, max_exp, level)
 func _exit_tree():
 	if get_node_or_null("/root/Global"):
+		Global.stat_points = stat_points
 		Global.current_health = current_health
 		Global.current_mana = current_mana
 		Global.current_energy = current_energy
@@ -532,6 +541,14 @@ func attack_finished():
 func _get_state_length(state_name: String, fallback: float) -> float:
 	return player_combat._get_state_length(state_name, fallback)
 
+func _animation_state_available(machine: AnimationNodeStateMachine, state: String) -> bool:
+	if not machine or not machine.has_node(state):
+		return false
+	var node = machine.get_node(state)
+	if node is AnimationNodeAnimation:
+		return animation_player != null and animation_player.has_animation(node.animation)
+	return true
+
 func get_anim_state(base_state: String) -> String:
 	var item_db = get_node_or_null("/root/ItemDB")
 	var w_type = "None"
@@ -548,16 +565,16 @@ func get_anim_state(base_state: String) -> String:
 		var root = animation_tree.tree_root
 		var sm_to_check = root
 		if root is AnimationNodeBlendTree:
-			if root.has_node("UpperStateMachine") and root.get_node("UpperStateMachine").has_node(specific_state):
+			if root.has_node("UpperStateMachine") and _animation_state_available(root.get_node("UpperStateMachine"), specific_state):
 				return specific_state
 			if root.has_node("BaseStateMachine"):
 				sm_to_check = root.get_node("BaseStateMachine")
 		if sm_to_check is AnimationNodeStateMachine:
-			if sm_to_check.has_node(specific_state):
+			if _animation_state_available(sm_to_check, specific_state):
 				return specific_state
 				
 			var lower_state = specific_state.to_lower()
-			if sm_to_check.has_node(lower_state):
+			if _animation_state_available(sm_to_check, lower_state):
 				return lower_state
 	
 	return base_state
@@ -603,11 +620,15 @@ func play_anim(base_state: String):
 			if not sm_node and root is AnimationNodeStateMachine: sm_node = root
 			
 			if sm_node and sm_node is AnimationNodeStateMachine:
-				if not sm_node.has_node(specific_state):
-					if sm_node.has_node(specific_state.to_lower()):
+				if not _animation_state_available(sm_node, specific_state):
+					if _animation_state_available(sm_node, specific_state.to_lower()):
 						target_base = specific_state.to_lower()
-					elif sm_node.has_node(base_state):
+					elif _animation_state_available(sm_node, base_state):
 						target_base = base_state
+					elif _animation_state_available(sm_node, "Idle"):
+						target_base = "Idle"
+					else:
+						return
 			
 			# Gunakan start() untuk Attack agar animasi dipaksa reset dari awal.
 			# travel() bisa gagal jika state machine sedang mid-transition (penyebab animasi hilang saat spam klik).
@@ -633,15 +654,18 @@ func play_anim(base_state: String):
 			var root = animation_tree.tree_root
 			var sm_node = root.get_node("UpperStateMachine") if root is AnimationNodeBlendTree and root.has_node("UpperStateMachine") else null
 			if sm_node and sm_node is AnimationNodeStateMachine:
-				if not sm_node.has_node(specific_state):
-					if sm_node.has_node(specific_state.to_lower()):
+				if not _animation_state_available(sm_node, specific_state):
+					if _animation_state_available(sm_node, specific_state.to_lower()):
 						target_upper = specific_state.to_lower()
-					elif sm_node.has_node(w_type.replace("_", "") + "_Idle"):
+					elif _animation_state_available(sm_node, w_type.replace("_", "") + "_Idle"):
 						target_upper = w_type.replace("_", "") + "_Idle"
-					elif sm_node.has_node(w_type.replace("_", "") + "_idle"):
+					elif _animation_state_available(sm_node, w_type.replace("_", "") + "_idle"):
 						target_upper = w_type.replace("_", "") + "_idle"
-					elif sm_node.has_node(base_state):
+					elif _animation_state_available(sm_node, base_state):
 						target_upper = base_state
+					else:
+						animation_tree.set("parameters/Blend2/blend_amount", 0.0)
+						return
 						
 			if upper_state_machine.get_current_node() != target_upper:
 				if "Idle" in target_upper or "idle" in target_upper:
@@ -682,6 +706,7 @@ func level_up():
 	current_exp -= max_exp
 	max_exp = int(max_exp * 1.5)
 	stat_points += 1
+	Global.stat_points = stat_points
 	spawn_floating_text("LEVEL UP!", Color(1.0, 1.0, 0.0))
 	
 	if get_node_or_null("/root/Global"):
@@ -896,7 +921,18 @@ func _process(delta: float):
 func _physics_process(delta: float):
 	if is_instance_valid(_cam3d):
 		var target_cam_pos = global_position + _cam_offset
-		_cam3d.global_position = _cam3d.global_position.lerp(target_cam_pos, _cam_follow_speed * delta)
+		var camera_focus = global_position + Vector3.UP * 1.2
+		var excluded: Array[RID] = [get_rid()]
+		for enemy in get_tree().get_nodes_in_group("Enemy"):
+			if enemy is CollisionObject3D: excluded.append(enemy.get_rid())
+		var query = PhysicsRayQueryParameters3D.create(camera_focus, target_cam_pos, 1, excluded)
+		var obstruction = get_world_3d().direct_space_state.intersect_ray(query)
+		if not obstruction.is_empty():
+			var away = (target_cam_pos - camera_focus).normalized()
+			target_cam_pos = obstruction.position - away * 0.25
+			_cam3d.global_position = target_cam_pos
+		else:
+			_cam3d.global_position = _cam3d.global_position.lerp(target_cam_pos, clamp(_cam_follow_speed * delta, 0.0, 1.0))
 
 
 func _update_head_look_at(delta: float):
@@ -956,7 +992,8 @@ func get_enemy_under_mouse() -> Node3D:
 	var ray_dir = camera.project_ray_normal(mouse_pos)
 	
 	var space_state = get_world_3d().direct_space_state
-	var query = PhysicsRayQueryParameters3D.create(ray_origin, ray_origin + ray_dir * 1000.0)
+	var excluded: Array[RID] = [get_rid()]
+	var query = PhysicsRayQueryParameters3D.create(ray_origin, ray_origin + ray_dir * 1000.0, 5, excluded)
 	query.collide_with_areas = true
 	
 	var max_iter = 5
@@ -971,7 +1008,8 @@ func get_enemy_under_mouse() -> Node3D:
 				
 			# Abaikan player dan semua hitbox/area milik player
 			if collider == self or is_ancestor_of(collider) or collider.is_in_group("Player"):
-				query.exclude.append(collider.get_rid())
+				excluded.append(collider.get_rid())
+				query.exclude = excluded
 				max_iter -= 1
 				continue
 				

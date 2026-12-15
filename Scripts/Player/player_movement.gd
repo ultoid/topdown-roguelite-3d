@@ -5,6 +5,23 @@ class_name PlayerMovement
 
 var fall_start_y: float = 0.0
 var was_on_floor: bool = true
+var sprint_toggled: bool = false
+var sprint_exhausted: bool = false
+
+func _get_camera_relative_input() -> Vector3:
+	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	if input == Vector2.ZERO:
+		return Vector3.ZERO
+	var camera := get_viewport().get_camera_3d()
+	if not camera:
+		return Vector3(input.x, 0.0, input.y)
+	var right := camera.global_basis.x
+	var back := camera.global_basis.z
+	right.y = 0.0
+	back.y = 0.0
+	if right.length_squared() < 0.0001 or back.length_squared() < 0.0001:
+		return Vector3(input.x, 0.0, input.y)
+	return (right.normalized() * input.x + back.normalized() * input.y).limit_length(1.0)
 
 func _physics_process(delta):
 	var current_y_velocity = player.velocity.y
@@ -132,7 +149,12 @@ func _physics_process(delta):
 		if Input.is_action_pressed(key):
 			is_any_move_pressed = true
 			
-	if is_any_move_pressed and Input.is_action_pressed("run") and not player.is_spinning and player.magic_charge_timer == 0.0:
+	if Global.sprint_toggle_enabled and Input.is_action_just_pressed("run"):
+		sprint_toggled = not sprint_toggled
+	if not Global.sprint_toggle_enabled:
+		sprint_toggled = false
+	var sprint_requested = sprint_toggled if Global.sprint_toggle_enabled else Input.is_action_pressed("run")
+	if is_any_move_pressed and sprint_requested and not sprint_exhausted and player.current_energy > 0 and not player.is_spinning and player.magic_charge_timer == 0.0:
 		player.is_running_from_double_tap = true
 	else:
 		player.is_running_from_double_tap = false
@@ -140,13 +162,22 @@ func _physics_process(delta):
 	# --- DIRECTIONAL DASH ---
 	# Trigger: Spasi ditekan (jump)
 	var should_trigger_dash = Input.is_action_just_pressed("jump")
+	if should_trigger_dash and _get_camera_relative_input() == Vector3.ZERO:
+		should_trigger_dash = false
+		if not player.is_jumping and player.is_on_floor() and not player.is_dashing and not player.is_attacking and not player.is_casting and not player.is_animating_skill and not player.is_spinning and (not player.status_manager or player.status_manager.can_move()):
+			player.is_jumping = true
+			player.jump_timer = player.jump_duration
+			player.velocity = Vector3(0.0, ProjectSettings.get_setting("physics/3d/default_gravity") * player.jump_duration * 0.5, 0.0)
+			current_y_velocity = player.velocity.y
+			if player.animation_player: player.animation_player.speed_scale = 1.0
+			if player.state_machine: player.state_machine.start("Jump", true)
 
 	if should_trigger_dash:
 		# player.is_casting diizinkan jika itu state aim/charge ranged (player.magic_charge_timer > 0)
 		# bukan casting skill biasa (player.magic_charge_timer == 0)
 		var casting_blocks_dash = player.is_casting and player.magic_charge_timer == 0.0
 		# player.is_attacking boleh diinterupsi oleh dash (kombinasi klik + arah + Shift)
-		if not player.is_dashing and not casting_blocks_dash and not player.is_animating_skill and not player.is_spinning:
+		if not player.is_dashing and not player.is_jumping and not casting_blocks_dash and not player.is_animating_skill and not player.is_spinning:
 			if player.current_dash_cooldown <= 0:
 				if player.status_manager and not player.status_manager.can_move():
 					var effect_name = player.status_manager.get_movement_restriction_name()
@@ -154,7 +185,7 @@ func _physics_process(delta):
 				elif player.current_energy >= 10.0:
 					# Cancel animasi player.attack jika sedang player.attack saat dash
 					if player.is_attacking:
-						player.is_attacking = false
+						player.player_combat.cancel_attack()
 						# if player.sword_hitbox:
 						# 	player.sword_hitbox.set_deferred("disabled", true)
 					# Cancel aim/charge jika sedang aim saat dash
@@ -166,15 +197,15 @@ func _physics_process(delta):
 					player.current_energy -= 10.0
 					player.emit_signal("energy_changed", player.current_energy, player.max_energy)
 					player.is_dashing = true
+					if player.animation_player: player.animation_player.speed_scale = 1.0
 					player.play_anim("Dash")
+					if player.state_machine: player.state_machine.start("Dash", true)
 					player.dash_timer = player.dash_duration / player.global_movement_scale
 					
 					var cd_reduction = player.stat_agi * 0.03
 					player.current_dash_cooldown = max(0.5, player.dash_cooldown - cd_reduction)
 					# Hitung arah dash dari input saat ini
-					var input_x = Input.get_action_strength("move_right") - Input.get_action_strength("move_left")
-					var input_z = Input.get_action_strength("move_down") - Input.get_action_strength("move_up")
-					var dir = Vector3(input_x, 0, input_z).normalized()
+					var dir = _get_camera_relative_input().normalized()
 					# Jika tidak ada tombol arah -> dash ke arah hadap karakter
 					if dir == Vector3.ZERO:
 						dir = player.last_direction
@@ -182,11 +213,9 @@ func _physics_process(delta):
 						dir = Vector3(0, 0, 1) # Fallback
 					# Karakter menghadap ke arah dash
 					player.last_direction = dir
+					if player.sprite:
+						player.sprite.rotation.y = atan2(-dir.z, dir.x) + PI / 2.0
 					player.velocity = dir * player.dash_speed
-					var enemies = get_tree().get_nodes_in_group("Enemy")
-					for e in enemies:
-						if is_instance_valid(e) and e is CollisionObject3D:
-							player.add_collision_exception_with(e)
 				else:
 					player.spawn_floating_text("EP Tidak Cukup!", Color(1, 0.5, 0))
 			else:
@@ -221,10 +250,6 @@ func _physics_process(delta):
 				player.animation_player.speed_scale = 1.0
 			if player.state_machine:
 				player.state_machine.start("Idle", true)
-			var enemies = get_tree().get_nodes_in_group("Enemy")
-			for e in enemies:
-				if is_instance_valid(e) and e is CollisionObject3D:
-					player.remove_collision_exception_with(e)
 		return
 
 
@@ -244,15 +269,14 @@ func _physics_process(delta):
 		
 	if player.is_jumping:
 		player.jump_timer -= delta
-		if player.sprite:
-			var progress = 1.0 - (player.jump_timer / player.jump_duration)
-			player.sprite.position.y = player.base_y_offset - sin(progress * PI) * player.jump_height
-			
-		player.move_and_slide() # Still sliding based on player.velocity
+		player.velocity.x = 0.0
+		player.velocity.z = 0.0
+		player.velocity.y = current_y_velocity
+		player.move_and_slide()
 		
-		if player.jump_timer <= 0:
+		if player.jump_timer <= 0 and player.is_on_floor():
 			player.is_jumping = false
-			if player.sprite: player.sprite.position.y = player.base_y_offset
+			player.play_anim("Idle")
 		return
 
 	if player.knockback_velocity != Vector3.ZERO:
@@ -262,9 +286,7 @@ func _physics_process(delta):
 		player.move_and_slide()
 		return
 		
-	var raw_input = Vector3(
-		Input.get_action_strength("move_right") - Input.get_action_strength("move_left"), 0, Input.get_action_strength("move_down") - Input.get_action_strength("move_up")
-	)
+	var raw_input = _get_camera_relative_input()
 	
 	if is_instance_valid(player.locked_target):
 		# Batal HANYA JIKA player menekan tombol gerakan BARU. 
@@ -275,11 +297,15 @@ func _physics_process(delta):
 			var t_pos = player.locked_target.global_position
 			var dist = player.global_position.distance_to(t_pos)
 			var attack_range = 1.5
-			if is_instance_valid(player.sword_hitbox_area) and "manual_hit_radius" in player.sword_hitbox_area:
-				attack_range = player.sword_hitbox_area.manual_hit_radius
+			var hitbox: Area3D = player.sword_hitbox_area
+			if is_instance_valid(hitbox) and "manual_hit_radius" in hitbox:
+				attack_range = hitbox.manual_hit_radius
 			if attack_range <= 0.0: attack_range = 1.5
-			
-			if dist <= attack_range:
+			var can_reach: bool = dist <= attack_range
+			if is_instance_valid(hitbox) and hitbox.has_method("can_reach_target"):
+				can_reach = hitbox.can_reach_target(player.locked_target, player)
+
+			if can_reach:
 				# Sudah dalam jarak, saatnya menyerang!
 				var dir = (t_pos - player.global_position)
 				dir.y = 0
@@ -330,8 +356,6 @@ func _physics_process(delta):
 	
 	if player.is_damaged:
 		input_direction = Vector3.ZERO
-		if player.animation_tree and player.damage_speed_scale > 1.0:
-			player.animation_tree.advance(delta * (player.damage_speed_scale - 1.0))
 	
 	if player.status_manager:
 		if not player.status_manager.can_move() or player.is_animating_skill:
@@ -488,9 +512,13 @@ func _process(delta):
 			
 	if is_running_now and player.current_energy > 0:
 		player.current_energy -= 1.0 * delta # Mengurangi 1 EP per detik
-		if player.current_energy < 0: player.current_energy = 0
+		if player.current_energy <= 0:
+			player.current_energy = 0
+			sprint_exhausted = true
 		player.emit_signal("energy_changed", player.current_energy, player.max_energy)
-	elif not player.is_running_from_double_tap and player.current_energy < player.max_energy:
+	elif not is_running_now and player.current_energy < player.max_energy:
 		player.current_energy += player.energy_regen * delta
 		if player.current_energy > player.max_energy: player.current_energy = player.max_energy
+		if player.current_energy >= player.max_energy * 0.2:
+			sprint_exhausted = false
 		player.emit_signal("energy_changed", player.current_energy, player.max_energy)

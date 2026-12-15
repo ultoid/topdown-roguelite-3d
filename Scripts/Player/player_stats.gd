@@ -55,12 +55,12 @@ func recalculate_stats():
 	var t_agi = base_stats["agi"] + player.stat_agi + bonuses["agi"]
 	var t_dex = base_stats["dex"] + player.stat_dex + bonuses["dex"]
 	
-	var wp_level = Global.unlocked_skills.get("weapon_mastery", 0) if get_node_or_null("/root/Global") else 0
+	var wp_level = Global.unlocked_skills.get("weapon_mastery", 0) if cls == "fighter" and get_node_or_null("/root/Global") else 0
 	var wp_bonus = SkillDB.get_skill_val("weapon_mastery", "damages", wp_level) if wp_level > 0 and get_node_or_null("/root/SkillDB") else 0
-	var vit_level = Global.unlocked_skills.get("vitality_mastery", 0) if get_node_or_null("/root/Global") else 0
+	var vit_level = Global.unlocked_skills.get("vitality_mastery", 0) if cls == "fighter" and get_node_or_null("/root/Global") else 0
 	var vit_bonus = SkillDB.get_skill_val("vitality_mastery", "damages", vit_level) if vit_level > 0 and get_node_or_null("/root/SkillDB") else 0
 
-	var el_mastery_lvl = Global.unlocked_skills.get("elemental_mastery", 0) if get_node_or_null("/root/Global") else 0
+	var el_mastery_lvl = Global.unlocked_skills.get("elemental_mastery", 0) if cls == "apprentice" and get_node_or_null("/root/Global") else 0
 	var el_mp_bonus = SkillDB.get_skill_val("elemental_mastery", "mp_costs", el_mastery_lvl) if el_mastery_lvl > 0 and get_node_or_null("/root/SkillDB") else 0
 	var el_dmg_bonus = SkillDB.get_skill_val("elemental_mastery", "damages", el_mastery_lvl) if el_mastery_lvl > 0 and get_node_or_null("/root/SkillDB") else 0
 	player.elemental_mastery_bonus_pct = float(el_dmg_bonus) / 100.0
@@ -76,6 +76,9 @@ func recalculate_stats():
 		player.current_health += (player.max_health - old_max_hp)
 	if player.max_mana > old_max_mp:
 		player.current_mana += (player.max_mana - old_max_mp)
+	player.current_health = min(player.current_health, player.max_health)
+	player.current_mana = min(player.current_mana, player.max_mana)
+	player.current_energy = min(player.current_energy, player.max_energy)
 		
 	player.walk_speed = (10.0 * 1000.0 / 3600.0) + (t_agi * 0.04) + (bonuses.get("aspd", 0) * 0.02)
 	player.run_speed = player.walk_speed * 2.0
@@ -173,7 +176,7 @@ func _recalculate_elemental_stats():
 func _process(delta):
 	if player.is_dead: return
 	player.survival_time += delta
-	var sm_lvl = Global.unlocked_skills.get("spell_mastery", 0) if get_node_or_null("/root/Global") else 0
+	var sm_lvl = Global.unlocked_skills.get("spell_mastery", 0) if get_node_or_null("/root/Global") and Global.current_class == "apprentice" else 0
 	if sm_lvl > 0 and player.current_mana < player.max_mana:
 		player.mana_regen_accumulator += float(sm_lvl) * delta
 		if player.mana_regen_accumulator >= 1.0:

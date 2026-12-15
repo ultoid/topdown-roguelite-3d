@@ -1,33 +1,88 @@
 [gd_scene format=3 uid="uid://bxjtp36h3cxcg"]
 
 [ext_resource type="Script" path="res://Scripts/Enemy/boss_enemy.gd" id="1_boss"]
-[ext_resource type="PackedScene" uid="uid://cwxo62rhd3kl0" path="res://Assets/Models/Enemy/enemy.glb" id="2_p0l6d"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Enemy/Bovian/visual.scn" id="2_bovian"]
+[ext_resource type="Script" path="res://Scripts/Enemy/enemy_hurtbox.gd" id="3_hurtbox"]
+[ext_resource type="Script" path="res://Scripts/System/character_editor_preview.gd" id="4_preview"]
 
-[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_enemy"]
-radius = 0.768554
-height = 4.7459
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.8
+height = 2.85
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_hurtbox"]
-radius = 0.938476
-height = 3.46884
+radius = 0.67
+height = 1.68
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_torso"]
+radius = 0.72
+height = 1.68
+
+[sub_resource type="StandardMaterial3D" id="Material_landing_fill"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.25, 0.05, 0.28)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_landing_fill"]
+material = SubResource("Material_landing_fill")
+top_radius = 1.0
+bottom_radius = 1.0
+height = 0.012
+radial_segments = 48
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="Material_landing_edge"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.51, 0.18, 0.92)
+
+[sub_resource type="TorusMesh" id="TorusMesh_landing_edge"]
+material = SubResource("Material_landing_edge")
+inner_radius = 0.966
+outer_radius = 1.0
+rings = 48
+ring_segments = 8
 
 [node name="BossEnemy" type="CharacterBody3D"]
 script = ExtResource("1_boss")
 
 [node name="Visuals" type="Node3D" parent="."]
-transform = Transform3D(11.334, 0, 0, 0, 11.334, 0, 0, 0, 11.334, 0, 0, 0)
+script = ExtResource("4_preview")
+animation_player_path = NodePath("Bovian/AnimationPlayer")
+idle_animation = &"idle"
+face_player_in_range = true
 
-[node name="enemy_model" parent="Visuals" instance=ExtResource("2_p0l6d")]
-transform = Transform3D(1.84224, 0, 0, 0, 1.84224, 0, 0, 0, 1.84224, 0.001, 0, 0)
+[node name="Bovian" parent="Visuals" instance=ExtResource("2_bovian")]
+transform = Transform3D(-10, 0, 0, 0, 10, 0, 0, 0, -10, 0, 0, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.37294, 0)
-shape = SubResource("CapsuleShape3D_enemy")
+position = Vector3(0, 1.425, 0)
+shape = SubResource("CapsuleShape3D_body")
 
-[node name="Hurtbox" type="Area3D" parent="."]
+[node name="Hurtbox" type="Area3D" parent="." node_paths=PackedStringArray("torso", "skeleton")]
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("3_hurtbox")
+torso = NodePath("Torso")
+skeleton = NodePath("../Visuals/Bovian/Skeleton3D")
+torso_bone = &"mune"
+torso_height_offset = 0.18
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.63442, 0)
+position = Vector3(0, 0.84, 0)
 shape = SubResource("CapsuleShape3D_hurtbox")
 
-[connection signal="body_entered" from="Hurtbox" to="." method="_on_hurtbox_body_entered"]
+[node name="Torso" type="CollisionShape3D" parent="Hurtbox"]
+position = Vector3(0, 2.0, 0)
+shape = SubResource("CapsuleShape3D_torso")
+
+[node name="LandingZone" type="Node3D" parent="."]
+top_level = true
+visible = false
+
+[node name="Fill" type="MeshInstance3D" parent="LandingZone"]
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_landing_fill")
+
+[node name="Edge" type="MeshInstance3D" parent="LandingZone"]
+cast_shadow = 0
+mesh = SubResource("TorusMesh_landing_edge")

@@ -1,13 +1,23 @@
 [gd_scene format=3 uid="uid://dfpc87wkevgk"]
 
 [ext_resource type="Script" path="res://Scripts/Enemy/ranged_enemy.gd" id="1_ranged"]
-[ext_resource type="PackedScene" uid="uid://cwxo62rhd3kl0" path="res://Assets/Models/Enemy/enemy.glb" id="2_p0l6d"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Enemy/Leprechaun/visual.scn" id="2_leprechaun"]
+[ext_resource type="Script" path="res://Scripts/Enemy/enemy_hurtbox.gd" id="3_hurtbox"]
+[ext_resource type="Script" path="res://Scripts/System/character_editor_preview.gd" id="4_preview"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_enemy"]
-radius = 0.384277
-height = 2.37295
+radius = 0.36
+height = 1.56
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_hurtbox"]
+radius = 0.30
+height = 0.8
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_torso"]
+radius = 0.45
+height = 1.08
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_contact"]
 radius = 0.469238
 height = 1.73442
 
@@ -15,19 +25,40 @@ height = 1.73442
 script = ExtResource("1_ranged")
 
 [node name="Visuals" type="Node3D" parent="."]
-transform = Transform3D(5.667, 0, 0, 0, 5.667, 0, 0, 0, 5.667, 0, 0, 0)
+script = ExtResource("4_preview")
+animation_player_path = NodePath("Leprechaun/AnimationPlayer")
+idle_animation = &"idle"
+face_player_in_range = true
 
-[node name="enemy_model" parent="Visuals" instance=ExtResource("2_p0l6d")]
-transform = Transform3D(1.84224, 0, 0, 0, 1.84224, 0, 0, 0, 1.84224, 0.001, 0, 0)
+[node name="Leprechaun" parent="Visuals" instance=ExtResource("2_leprechaun")]
+transform = Transform3D(-12, 0, 0, 0, 12, 0, 0, 0, -12, 0, 0, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.18647, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, 0)
 shape = SubResource("CapsuleShape3D_enemy")
 
-[node name="Hurtbox" type="Area3D" parent="."]
+[node name="Hurtbox" type="Area3D" parent="." node_paths=PackedStringArray("torso", "skeleton")]
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("3_hurtbox")
+torso = NodePath("Torso")
+skeleton = NodePath("../Visuals/Leprechaun/Skeleton3D")
+torso_bone = &"mune"
+torso_height_offset = 0.36
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.817212, 0)
+position = Vector3(0, 0.4, 0)
 shape = SubResource("CapsuleShape3D_hurtbox")
 
-[connection signal="body_entered" from="Hurtbox" to="." method="_on_hurtbox_body_entered"]
+[node name="Torso" type="CollisionShape3D" parent="Hurtbox"]
+position = Vector3(0, 0.96, 0)
+shape = SubResource("CapsuleShape3D_torso")
+
+[node name="ContactHitbox" type="Area3D" parent="."]
+collision_layer = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ContactHitbox"]
+position = Vector3(0, 0.86721, 0)
+shape = SubResource("CapsuleShape3D_contact")
+
+[connection signal="body_entered" from="ContactHitbox" to="." method="_on_contact_hitbox_body_entered"]

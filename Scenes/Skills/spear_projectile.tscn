@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Enemy/spear_projectile.gd" id="1_projectile"]
+[ext_resource type="ArrayMesh" path="res://Assets/Models/Enemy/Leprechaun/spear.res" id="2_spear"]
+
+[node name="SpearProjectile" type="Node3D"]
+script = ExtResource("1_projectile")
+
+[node name="Spear" type="MeshInstance3D" parent="."]
+transform = Transform3D(12, 0, 0, 0, 12, 0, 0, 0, 12, 0, 0, 0)
+mesh = ExtResource("2_spear")

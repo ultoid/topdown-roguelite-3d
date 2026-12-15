@@ -472,6 +472,7 @@ func _confirm_stats():
 	player.stat_agi = temp_stats["AGI"]
 	player.stat_dex = temp_stats["DEX"]
 	player.stat_points = temp_points
+	Global.stat_points = temp_points
 	
 	player.recalculate_stats()
 	_update_ui()

@@ -16,142 +16,155 @@ func _ready():
 	if is_instance_valid(debug_sphere):
 		debug_sphere.visible = false
 
-func _physics_process(delta):
+func _physics_process(_delta: float) -> void:
 	if is_active:
-		# Polling berlanjut di setiap frame selama animasi berlangsung
-		# Ini menjamin tabrakan terdeteksi meskipun pedang berteleportasi
-		for body in get_overlapping_bodies():
-			_on_body_entered(body)
-		for area in get_overlapping_areas():
-			_on_area_entered(area)
-			
-		# [BULLETPROOF FALLBACK] Bypass physics engine dengan pengecekan jarak manual
-		if manual_hit_radius > 0.0:
-			# Gunakan posisi PLAYER (bukan tulang/bone) sebagai pusat jangkauan serangan
-			var player_node = get_tree().get_first_node_in_group("Player")
-			if not is_instance_valid(player_node):
-				return
-			var enemies = get_tree().get_nodes_in_group("Enemy")
-			for e in enemies:
-				if is_instance_valid(e):
-					var p1 = player_node.global_position
-					var p2 = e.global_position
-					p1.y = 0
-					p2.y = 0
-					if p1.distance_to(p2) <= manual_hit_radius: 
-						_deal_damage(e)
+		_check_hits()
 
-func clear_hit_list():
-	hit_enemies.clear()
-	is_active = true
-	
-	# Tampilkan bola merah debug saat hitbox aktif
-	var debug_sphere = get_node_or_null("DebugSphere")
-	if is_instance_valid(debug_sphere):
-		debug_sphere.visible = true
-		
-	if is_instance_valid(debug_radius_mesh):
-		debug_radius_mesh.visible = true
-		if debug_radius_mesh.material_override:
-			debug_radius_mesh.material_override.albedo_color = Color(1.0, 0.0, 0.0, 0.35)
-		
-	# Secara proaktif cek musuh yang sudah ada di dalam jangkauan
-	# (karena jika mereka sudah di dalam, signal body_entered tidak akan terpicu lagi)
+func _check_hits() -> void:
+	if manual_hit_radius > 0.0:
+		for enemy_node in get_tree().get_nodes_in_group("Enemy"):
+			_deal_damage(enemy_node)
+		return
 	for body in get_overlapping_bodies():
 		_on_body_entered(body)
 	for area in get_overlapping_areas():
 		_on_area_entered(area)
 
-func deactivate():
+func clear_hit_list() -> void:
+	hit_enemies.clear()
+	is_active = true
+
+	# Tampilkan bola merah debug saat hitbox aktif
+	var debug_sphere = get_node_or_null("DebugSphere")
+	if is_instance_valid(debug_sphere):
+		debug_sphere.visible = true
+	if is_instance_valid(debug_radius_mesh):
+		debug_radius_mesh.visible = false
+		if debug_radius_mesh.material_override:
+			debug_radius_mesh.material_override.albedo_color = Color(1.0, 0.0, 0.0, 0.35)
+
+	# Periksa juga saat jendela hit dibuka, termasuk target yang sudah ada dalam jangkauan.
+	_check_hits()
+
+func deactivate() -> void:
 	is_active = false
-	
+
 	# Sembunyikan bola merah debug saat hitbox tidak aktif
 	var debug_sphere = get_node_or_null("DebugSphere")
 	if is_instance_valid(debug_sphere):
 		debug_sphere.visible = false
-		
 	if is_instance_valid(debug_radius_mesh):
-		debug_radius_mesh.visible = true
+		debug_radius_mesh.visible = false
 		if debug_radius_mesh.material_override:
 			debug_radius_mesh.material_override.albedo_color = Color(1.0, 1.0, 1.0, 0.2)
 
-func _on_body_entered(body):
-	if not is_active: return
-	if body.is_in_group("Enemy"):
+func _on_body_entered(body: Node3D) -> void:
+	if is_active and manual_hit_radius <= 0.0 and body.is_in_group("Enemy"):
 		_deal_damage(body)
 
-func _on_area_entered(area):
-	if not is_active: return
-	var parent = area.get_parent()
-	if parent and parent.is_in_group("Enemy"):
-		_deal_damage(parent)
+func _on_area_entered(area: Area3D) -> void:
+	if is_active and manual_hit_radius <= 0.0 and area is EnemyHurtbox and is_instance_valid(area.enemy):
+		_deal_damage(area.enemy)
 
-func _deal_damage(enemy_node):
-	print("[DEBUG] _deal_damage ENTER for: ", enemy_node.name)
-	if enemy_node in hit_enemies:
-		print("[DEBUG] Enemy already hit: ", enemy_node.name)
+func can_reach_target(target: Node3D, attacker: CharacterBody3D, reach := -1.0) -> bool:
+	if reach < 0.0:
+		var weapon_type := ""
+		var weapon: String = Global.equipment.get("main_weapon", "")
+		var item_db := get_node_or_null("/root/ItemDB")
+		if not weapon.is_empty() and item_db:
+			var data = item_db.get_item(weapon)
+			if data:
+				weapon_type = data.get("weapon_type", "")
+		reach = _weapon_hit_radius(weapon_type)
+		if reach <= 0.0:
+			reach = 1.5
+	var offset := target.global_position - attacker.global_position
+	var forward := Vector3(offset.x, 0.0, offset.z).normalized()
+	return _has_clear_contact(target, attacker, forward, reach)
+
+func _has_clear_contact(target: Node3D, attacker: CharacterBody3D, forward: Vector3, reach: float) -> bool:
+	var origin := attacker.global_position + Vector3.UP
+	var contacts := EnemyHurtbox.melee_contacts(target, origin, forward, reach)
+	if contacts.is_empty():
+		return false
+
+	# Bodies belonging to other enemies cannot shield the target from a melee swing.
+	var excluded: Array[RID] = [attacker.get_rid()]
+	for enemy_node in get_tree().get_nodes_in_group("Enemy"):
+		if enemy_node is CollisionObject3D:
+			excluded.append(enemy_node.get_rid())
+	var ray := PhysicsRayQueryParameters3D.create(origin, origin, 1, excluded)
+	for contact in contacts:
+		if origin.is_equal_approx(contact):
+			return true
+		ray.to = contact
+		if get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+			return true
+	return false
+
+func _deal_damage(enemy_node: Node3D) -> void:
+	if not is_instance_valid(enemy_node) or enemy_node in hit_enemies or not enemy_node.has_method("take_damage"):
 		return
-		
+	if enemy_node.get("is_dead") or enemy_node.is_queued_for_deletion():
+		return
+	var attacker := get_tree().get_first_node_in_group("Player") as CharacterBody3D
+	if not attacker:
+		return
+	var aim: Vector3 = attacker.last_direction
+	var forward := Vector3(aim.x, 0.0, aim.z).normalized()
+	var reach := manual_hit_radius if manual_hit_radius > 0.0 else INF
+	if not _has_clear_contact(enemy_node, attacker, forward, reach):
+		return
 	hit_enemies.append(enemy_node)
-	
-	# Safe player resolution
-	var player = get_tree().get_first_node_in_group("Player")
-	
-	if enemy_node.has_method("take_damage"):
-		var current_damage = 10
-		var atk_elements = ["netral"]
-		
-		if player:
-			if "current_attack_damage" in player:
-				current_damage = player.current_attack_damage
-			if "atk_elements" in player:
-				atk_elements = player.atk_elements.duplicate()
-			if "status_manager" in player and player.status_manager:
-				var override = player.status_manager.get_override_element()
-				if override != "":
-					atk_elements = [override]
-					
-		var kb_force = 3.464
-		if player:
-			var item_db = player.get_node_or_null("/root/ItemDB")
-			if item_db and Global.equipment.get("main_weapon", "") != "":
-				var w_data = item_db.get_item(Global.equipment["main_weapon"])
-				if w_data and w_data.get("weapon_type", "") == "long_sword":
-					if player.get("combo_step") == 1: # Karena urutan rotasinya 2 -> 3 -> 1
-						kb_force = 6.0
-					else:
-						kb_force = 3.0
-					
-		print("[DEBUG] SUCCESS: Calling take_damage(", current_damage, ") on ", enemy_node.name)
-		var passed_elements = atk_elements.duplicate()
-		if player and player.get("is_current_attack_critical"):
-			passed_elements.append("CRITICAL")
-			
-		var hurtbox = enemy_node.get_node_or_null("Hurtbox")
-		if hurtbox and hurtbox.has_method("receive_hit"):
-			hurtbox.receive_hit(current_damage, global_position, passed_elements, kb_force)
-		else:
-			enemy_node.take_damage(current_damage, global_position, passed_elements, kb_force)
-		
-		if player and player.has_method("apply_camera_shake"):
-			if player.get("is_charge_attacking"):
-				player.apply_camera_shake(8.0, 0.2)
-			else:
-				player.apply_camera_shake(3.0, 0.1)
+
+	var current_damage: int = attacker.current_attack_damage if "current_attack_damage" in attacker else 10
+	var elements: Array = attacker.atk_elements.duplicate() if "atk_elements" in attacker else ["netral"]
+	if attacker.get("status_manager"):
+		var override: String = attacker.status_manager.get_override_element()
+		if not override.is_empty():
+			elements = [override]
+	if attacker.get("is_current_attack_critical"):
+		elements.append("CRITICAL")
+
+	var weapon: String = Global.equipment.get("main_weapon", "")
+	var item_db := get_node_or_null("/root/ItemDB")
+	var kb_force := 3.464
+	if weapon.is_empty() and attacker.is_charge_attacking:
+		kb_force = 5.0
+	elif not weapon.is_empty() and item_db:
+		var data = item_db.get_item(weapon)
+		if data and data.get("weapon_type", "") == "long_sword":
+			# Kombo pertama long sword punya knockback lebih besar.
+			kb_force = 6.0 if attacker.get("combo_step") == 1 else 3.0
+
+	var source := attacker.global_position + Vector3.UP
+	var hurtbox := enemy_node.get_node_or_null("Hurtbox") as EnemyHurtbox
+	if hurtbox:
+		if not hurtbox.receive_hit(current_damage, source, elements, kb_force):
+			return
 	else:
-		print("[DEBUG] FAILED: enemy_node has no take_damage method!")
+		enemy_node.take_damage(current_damage, source, elements, kb_force)
+
+	if attacker.has_method("apply_camera_shake"):
+		if attacker.get("is_charge_attacking"):
+			var shake := 10.0 if weapon.is_empty() else 8.0
+			attacker.apply_camera_shake(shake, 0.2)
+		else:
+			attacker.apply_camera_shake(3.0, 0.1)
 
 func set_radius_by_weapon(w_type: String):
-	match w_type:
-		"sword":      manual_hit_radius = 1.8
-		"long_sword": manual_hit_radius = 2.5
-		"dagger":     manual_hit_radius = 1.4
-		"lance":      manual_hit_radius = 3.0
-		"gloves":     manual_hit_radius = 1.2
-		"rune":       manual_hit_radius = 0.0  # Rune pakai projectile
-		_:            manual_hit_radius = 1.5  # Default
-		
+	manual_hit_radius = _weapon_hit_radius(w_type)
 	_update_debug_radius()
+
+func _weapon_hit_radius(w_type: String) -> float:
+	match w_type:
+		"sword": return 1.8
+		"long_sword": return 2.5
+		"dagger": return 1.4
+		"lance": return 3.0
+		"gloves": return 1.2
+		"rune": return 0.0 # Rune pakai projectile
+		_: return 1.5
 
 func _update_debug_radius():
 	if manual_hit_radius <= 0.0:
@@ -179,4 +192,4 @@ func _update_debug_radius():
 	# Update radius
 	debug_radius_mesh.mesh.top_radius = manual_hit_radius
 	debug_radius_mesh.mesh.bottom_radius = manual_hit_radius
-	debug_radius_mesh.visible = true
+	debug_radius_mesh.visible = false

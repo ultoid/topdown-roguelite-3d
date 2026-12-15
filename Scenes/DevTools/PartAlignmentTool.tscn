@@ -1,17 +1,13 @@
 [gd_scene format=3 uid="uid://jdl5sp2cswea"]
 
 [ext_resource type="PackedScene" uid="uid://c6teg26na3vpc" path="res://Scenes/visual_player.tscn" id="1_visual"]
-[ext_resource type="Animation" uid="uid://d2e7fx3rt4dse" path="res://Assets/Models/_Old Animations/idle.res" id="2_idle"]
-[ext_resource type="Animation" uid="uid://c4ydapfilqp65" path="res://Assets/Models/_Old Animations/staff_idle2.res" id="2_rldqm"]
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_vlsfl"]
 _data = {
-&"Take 001": ExtResource("2_rldqm")
 }
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_dev"]
 _data = {
-&"idle": ExtResource("2_idle")
 }
 
 [node name="PartAlignmentTool" type="Node3D" unique_id=1983940305]

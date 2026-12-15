@@ -1,3 +1,15 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
+
+# Local tools and generated analysis
+/.codex/
+/.venv-graphify/
+/Godot_v4.8-stable_mono_win64/
+/graphify-out/
+
+# Editor backups and temporary saves
+*.tmp
+*.TMP
+*.blend1
+addons/terrain_3d/bin/~*
