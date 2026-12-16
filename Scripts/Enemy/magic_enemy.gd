@@ -11,6 +11,7 @@ extends CharacterBody3D
 
 const CAST_DURATION := 0.45
 const RELEASE_PHASE := 0.4
+const Defeat := preload("res://Scripts/Enemy/enemy_defeat.gd")
 
 var current_health: int
 var is_dead := false
@@ -136,7 +137,7 @@ func take_damage(amount: int, source: Vector3 = Vector3.ZERO, elements: Array = 
  status_manager.handle_damage_taken()
  current_health -= final_damage
  health_display.show_damage(current_health, max_health)
- _damage_text(str(final_damage), Color.WHITE)
+ _damage_text(str(final_damage), Color(1, 0.1, 0.1) if "CRITICAL" in elements else Color.WHITE)
  cast_timer = 0.0
  if animation_player: animation_player.speed_scale = 1.0
  _play_idle()
@@ -148,7 +149,7 @@ func take_damage(amount: int, source: Vector3 = Vector3.ZERO, elements: Array = 
   is_dead = true
   if is_instance_valid(player) and not player.is_dead: player.enemies_killed += 1
   _drop_loot()
-  queue_free()
+  Defeat.play(self, visuals, animation_player, health_display, status_manager, source)
 
 func _drop_loot() -> void:
  var level := get_tree().current_scene

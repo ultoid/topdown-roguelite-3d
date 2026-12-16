@@ -63,30 +63,46 @@ Tahap 2 selesai untuk skenario Fighter tangan kosong melawan Goblin melee, berda
 
 ## 4. Audit stat yang dipakai dalam loop
 
-**Pembaruan:** Audit awal di bawah adalah catatan historis, bukan tanda seluruh masalah selesai. Proyektil Witch kini memakai magic defense; serangan fisik tetap memakai physical defense. Critical chance dibatasi 0–100%, sesuai peluang efektif sebelumnya. HIT/accuracy dan FLEE belum aktif. Defense musuh dan jalur damage skill masih perlu ditentukan dan diuji; musuh saat ini tidak memiliki stat defense umum.
+**Status dasar selesai.** Cakupan tahap ini meliputi stat, basic dan heavy attack, serta defense pada tiga playstyle.
 
-- [x] Cocokkan nilai yang ditampilkan menu dengan nilai yang dipakai saat combat, termasuk bonus equipment dan class. (Diverifikasi via `player_stats.gd`: `recalculate_stats()` menggabungkan base_stats + stat_points + equipment bonuses)
-- [x] Uji minimal STR terhadap physical attack, VIT terhadap HP/defense, dan AGI terhadap Energy/kecepatan. Catat nilai sebelum dan sesudah perubahan. (Formulas diverifikasi: `max_health = 50 + t_vit*10`, `max_energy = 50 + t_str*10`, `walk_speed = base + t_agi*0.04`, `physical_attack = 10 + t_str*2` / `10 + t_dex*2` untuk bow)
-- [x] Audit INT, DEX, dan LUK pada jalur serangan atau skill yang relevan. (INT → `max_mana = 20 + t_int*5`, `magic_attack = 10 + t_int*2`; DEX → `physical_attack` bow/crossbow, `casting_speed`, `critical_damage_multiplier = 1.5 + t_dex*0.01`; LUK → `critical_chance = t_luk*1.0`)
-- [x] Tentukan aturan damage fisik dan magic, lalu pastikan defense yang sesuai digunakan. (MASALAH DITEMUKAN: `magic_defense` dihitung di `player_stats.gd` L73 tetapi TIDAK dipakai di `player_combat.gd` `take_damage()` L969 — hanya `physical_defense` yang dikurangi untuk semua jenis damage. Skill damage juga memanggil `take_damage` langsung tanpa pengurangan defense musuh.)
-- [x] Putuskan apakah HIT/accuracy dan FLEE memang diperlukan untuk desain combat. (MASALAH DITEMUKAN: `accuracy` dihitung L110 tetapi TIDAK digunakan dalam formula damage (README L82). `FLEE` dihitung dalam `get_equipment_bonuses()` L33 tetapi tidak terlihat dipakai di mana pun. Rekomendasi: implementasikan atau sembunyikan dari UI agar tidak menjanjikan efek yang tidak ada.)
-- [x] Periksa nilai ekstrem dan pembatas yang diperlukan, misalnya critical chance dan damage minimum. (`take_damage()` L970: minimum damage = 1. Critical chance tidak memiliki cap/upper bound. Perlu aturan pembatas sebelum mengubah rumus.)
+- [x] Samakan perhitungan stat menu karakter dan combat. Preview memakai rumus yang sama untuk ATK, MATK, HP, MP, defense, ASPD, dan critical, termasuk bonus equipment dan passive. Preview Dash.Cd mengikuti pengurangan dari poin AGI yang dialokasikan.
+- [x] Uji pengaruh STR, VIT, AGI, INT, DEX, dan LUK pada statistik ketiga playstyle. Pengujian mencakup equipment, passive, preview alokasi sebelum konfirmasi, dan batas critical 0–100%. `Scenes/DevTools/core_loop_audit.tscn` memeriksa kenaikan ATK longbow sebesar 2 per poin DEX melalui menu.
+- [x] Catat damage serta waktu serangan pertama untuk Fighter dengan pedang, Scout dengan longbow, dan Apprentice dengan staff.
+- [x] Uji pemilihan defense pemain. Pada audit Witch, serangan sebesar 12 mengurangi 4 HP saat magic defense bernilai 8. Serangan fisik sebesar 12 mengurangi 12 HP saat physical defense bernilai 0.
+- [x] Terapkan critical pada basic attack pedang, longbow, dan staff dengan peluang dari LUK dan pengali dari DEX. Uji peluang 0% dan 100% pada ketiga senjata.
+- [x] Untuk loop saat ini, pertahankan hit berdasarkan arah, jarak, hitbox, dan penghalang, serta hindaran lewat timing roll. HIT/accuracy dan FLEE disimpan untuk evaluasi desain berikutnya.
+- [x] Uji defense persentase pada satu dummy dengan pengurangan fisik 10% dan sihir 20%. Jalur uji mencakup basic longbow, basic staff, Mana Blast, dan Fire Bolt.
+- [x] Uji defense pada satu Goblin melee acak per dungeon run. Goblin terpilih memakai 10% physical defense dan 20% magic defense serta ditandai tint merah tipis.
+- [x] Playtest dungeon mengonfirmasi Goblin merah menerima damage lebih rendah dari pedang, longbow, dan staff.
+- [x] Aktifkan critical untuk heavy attack ketiga senjata. Longbow menghitung charge maksimal 2× sebelum critical, dan Mana Blast menggulir critical sekali per target.
 
-## Temuan Tahap 4 yang perlu ditindaklanjuti
+Penerapan critical pada hit skill langsung masuk ke pengembangan skill berikutnya.
 
-| # | Masalah | Lokasi | Rekomendasi |
-|---|---------|--------|-------------|
-| 1 | `magic_defense` tidak dipakai saat menerima damage | `player_combat.gd:969` | Terapkan magic_defense untuk damage bertipe magic, atau hapus perhitungannya |
-| 2 | `accuracy` tidak digunakan dalam formula damage | `player_stats.gd:110` | Implementasikan pengecekan akurasi atau sembunyikan dari UI |
-| 3 | `FLEE` dihitung tapi tidak ada pemakaian | `player_stats.gd:10,33` | Implementasikan escape/evasion atau sembunyikan dari UI |
-| 4 | Skill damage melewati pengurangan defense musuh | `COMBAT_AUDIT.md:11` | Standarkan jalur damage (skill vs basic attack) melalui `receive_hit`/`take_damage` bersama |
-| 5 | Critical chance tanpa cap | `player_stats.gd:104` | Tambahkan batas maksimal (mis. 75–90%) |
+### Baseline tiga playstyle
 
-## Selesai jika
+Uji headless pada 60 tick/detik dengan class awal, senjata Practice, dan target netral yang diam sejauh 2 m. Setiap percobaan memakai satu klik kiri. Waktu siap dihitung dari klik sampai pemain bisa menyerang lagi.
 
-Setiap stat yang ditampilkan untuk skenario ini punya efek yang sesuai deskripsi, atau diberi status belum aktif secara jelas. Masalah #1–5 di atas perlu diperbaiki sebelum Tahap 5.
+| Class dan senjata | Damage normal | Damage saat Critical 100% | Klik sampai kena | Klik sampai siap lagi |
+| --- | ---: | ---: | ---: | ---: |
+| Fighter · pedang satu tangan | 38 | 57 | 0,35 dtk | 0,60 dtk |
+| Scout · longbow | 30 | 46 | 0,63 dtk | 0,95 dtk |
+| Apprentice · staff | 28 | 43 | 0,28 dtk | 0,48 dtk |
 
-**Selesai jika:** setiap stat yang ditampilkan untuk skenario ini punya efek yang sesuai deskripsi, atau diberi status belum aktif secara jelas.
+### Uji damage berulang
+
+Basic attack selama 6 detik pada dummy yang diam, dengan level awal dan Critical disetel ke 0% agar hasil dapat dibandingkan. Jarak diukur dari posisi awal. Input serangan diulang setelah pemulihan dan pengujian tidak memberi perintah mendekati target. Longbow berjangkauan 15 m dan staff 10 m.
+
+| Playstyle | DPS pada 2 m | DPS pada 8 m | DPS pada 12 m |
+| --- | ---: | ---: | ---: |
+| Fighter · pedang | 63,3 | 0 | 0 |
+| Scout · longbow | 30,0 | 30,0 | 30,0 |
+| Apprentice · staff | 56,0 | 56,0 | 0 |
+
+Uji pertahanan pada dummy yang sama menghasilkan basic longbow 30 → 27, basic staff 28 → 22, dan Mana Blast 42 → 33. Pada Critical 100%, Mana Blast menghasilkan 65 sebelum defense dan 52 setelah 20% magic defense. Fire Bolt memakai jalur hurtbox yang sama, sehingga pengurangan sihir diterapkan sekali. Konfigurasi yang sama dipasang pada satu Goblin melee acak di dungeon. Hit skill langsung dan hit lewat hurtbox memakai perhitungan defense yang sama. Aqua Blast memverifikasi jalur skill langsung pada audit. Damage berkala dari status mengikuti aturan statusnya.
+
+Pengujian dapat dijalankan lewat `godot --headless --fixed-fps 60 res://Scenes/DevTools/stage4_combat_audit.tscn`.
+
+**Kriteria selesai** mencakup stat yang sesuai deskripsi atau diberi status yang jelas, serta aturan damage fisik, sihir, critical, dan defense yang telah diputuskan dan diuji untuk combat dasar.
 
 ## 5. Pastikan state bertahan sesuai kebutuhan
 
@@ -109,9 +125,8 @@ Setiap stat yang ditampilkan untuk skenario ini punya efek yang sesuai deskripsi
 
 ## Kelanjutan setelah pengembangan senjata
 
-- Pedang satu tangan dan longbow sudah memiliki serangan yang dapat dimainkan; Witch menyediakan musuh magic untuk menguji magic defense pemain.
-- **Pekerjaan berikutnya: implementasikan magic/sihir untuk pemain.** Tentukan serangan awal, animasi, biaya MP, target, dan damage, lalu uji alurnya.
-- Setelah magic pemain tersedia, lanjutkan temuan Tahap 4. HIT/accuracy dan FLEE belum aktif; aturan defense musuh dan damage skill masih perlu diputuskan dan diuji.
+- Pedang satu tangan, longbow, dan staff sudah punya basic dan heavy attack yang dapat dimainkan. Witch menyediakan serangan magic untuk menguji defense pemain.
+- Audit Tahap 4 sudah mencakup sinkronisasi stat menu dan baseline tiga playstyle. Critical basic dan heavy sudah aktif pada ketiga playstyle. Playtest Goblin dengan defense selesai. Critical pada hit skill langsung dijadwalkan saat pengembangan skill.
 - Tahap 5 tentang progresi antar-run dan save/load belum diputuskan atau selesai.
 
 ## Urutan kerja

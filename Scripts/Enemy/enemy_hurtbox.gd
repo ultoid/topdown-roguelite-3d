@@ -4,10 +4,14 @@ class_name EnemyHurtbox
 const MELEE_HALF_ANGLE := deg_to_rad(70.0)
 const MELEE_HEIGHT_TOLERANCE := 0.6
 
+enum DamageType { PHYSICAL, MAGIC }
+
 @export var torso: CollisionShape3D
 @export var skeleton: Skeleton3D
 @export var torso_bone: StringName
 @export var torso_height_offset := 0.0
+@export_range(0.0, 1.0) var physical_damage_reduction := 0.0
+@export_range(0.0, 1.0) var magic_damage_reduction := 0.0
 
 var is_active: bool = true
 var damage_multiplier: float = 1.0
@@ -111,12 +115,21 @@ static func _contact_at_height(center: Vector3, radius: float, spine: float, ori
 
 ## Panggil ini sebagai pengganti langsung take_damage()
 func receive_hit(damage: int, source_pos: Vector3,
-				 elements: Array = ["netral"], kb_force: float = 3.0) -> bool:
+				 elements: Array = ["netral"], kb_force: float = 3.0,
+				 damage_type: DamageType = DamageType.PHYSICAL) -> bool:
 	if not is_active or not is_instance_valid(enemy) or enemy.get("is_dead"):
 		return false
-	var final_dmg = int(damage * damage_multiplier)
+	var final_dmg := int(damage * damage_multiplier * _defense_multiplier(damage_type))
 	enemy.take_damage(final_dmg, source_pos, elements, kb_force)
 	return true
+
+static func damage_after_defense(target: Node, damage: int, damage_type: DamageType = DamageType.PHYSICAL) -> int:
+	var hurtbox := target.get_node_or_null("Hurtbox") as EnemyHurtbox
+	return int(damage * hurtbox._defense_multiplier(damage_type)) if hurtbox else damage
+
+func _defense_multiplier(damage_type: DamageType) -> float:
+	var reduction := magic_damage_reduction if damage_type == DamageType.MAGIC else physical_damage_reduction
+	return 1.0 - reduction
 
 ## Buat enemy invincible selama durasi (i-frame setelah kena hit)
 func set_invincible(duration: float):

@@ -7,6 +7,7 @@ class_name PlayerProjectile
 
 var direction: Vector3 = Vector3.ZERO
 var atk_elements: Array = ["netral"]
+var damage_type := EnemyHurtbox.DamageType.PHYSICAL
 
 var is_piercing: bool = false
 var hit_enemies: Array = []
@@ -55,7 +56,7 @@ func _deal_damage(enemy_node):
 			queue_free()
 		var hurtbox := enemy_node.get_node_or_null("Hurtbox") as EnemyHurtbox
 		if hurtbox:
-			if not hurtbox.receive_hit(final_damage, Vector3.ZERO, atk_elements):
+			if not hurtbox.receive_hit(final_damage, Vector3.ZERO, atk_elements, 3.0, damage_type):
 				return
 		else:
 			enemy_node.take_damage(final_damage, Vector3.ZERO, atk_elements)

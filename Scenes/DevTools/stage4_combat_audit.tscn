@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://DevTools/stage4_combat_audit.gd" id="1_audit"]
+[ext_resource type="PackedScene" path="res://Scenes/Entities/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://Scenes/Entities/dummy_enemy.tscn" id="3_dummy"]
+
+[sub_resource type="BoxShape3D" id="FloorShape"]
+size = Vector3(40, 1, 40)
+
+[node name="Stage4CombatAudit" type="Node3D"]
+script = ExtResource("1_audit")
+
+[node name="Floor" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.5, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("FloorShape")
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+
+[node name="DummyEnemy" parent="." instance=ExtResource("3_dummy")]

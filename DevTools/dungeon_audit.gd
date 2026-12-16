@@ -47,13 +47,41 @@ func _ready() -> void:
 	var types := {}
 	var positions := {}
 	var facings := {}
+	var buffed_goblin: Node3D
 	for enemy in dungeon.enemies:
 		types[enemy.scene_file_path] = true
 		positions[enemy.position] = true
 		facings[snappedf(enemy.get_node("Visuals").rotation.y, 0.001)] = true
+		var hurtbox := enemy.get_node_or_null("Hurtbox") as EnemyHurtbox
+		if not hurtbox or (hurtbox.physical_damage_reduction == 0.0 and hurtbox.magic_damage_reduction == 0.0):
+			continue
+		if buffed_goblin or enemy.scene_file_path != "res://Scenes/Entities/enemy.tscn":
+			_fail("Buff defense hanya boleh diberikan ke satu Goblin melee")
+			return
+		if not is_equal_approx(hurtbox.physical_damage_reduction, 0.10) or not is_equal_approx(hurtbox.magic_damage_reduction, 0.20):
+			_fail("Defense Goblin buff salah")
+			return
+		buffed_goblin = enemy
 	if types.size() != 3 or positions.size() != 12 or facings.size() < 2:
 		_fail("Jenis, posisi, atau arah awal musuh tidak sesuai")
 		return
+	if not buffed_goblin:
+		_fail("Goblin dengan buff defense tidak ditemukan")
+		return
+	var marked_mesh := buffed_goblin.get_node("Visuals").find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	var tint := marked_mesh.get_surface_override_material(0) as BaseMaterial3D
+	if not tint or not tint.emission_enabled or not is_equal_approx(tint.emission_energy_multiplier, 0.08):
+		_fail("Tint merah tipis Goblin buff tidak aktif")
+		return
+	var before_buff_hit: int = buffed_goblin.current_health
+	var buffed_hurtbox := buffed_goblin.get_node("Hurtbox") as EnemyHurtbox
+	buffed_hurtbox.receive_hit(10, Vector3.ZERO)
+	buffed_hurtbox.receive_hit(10, Vector3.ZERO, ["netral"], 3.0, EnemyHurtbox.DamageType.MAGIC)
+	if before_buff_hit - buffed_goblin.current_health != 17:
+		_fail("Defense Goblin buff tidak mengurangi damage fisik dan sihir")
+		return
+	buffed_goblin.current_health = before_buff_hit
+	print("DUNGEON DEFENSE BUFF PASS: Goblin slot ", dungeon.enemies.find(buffed_goblin))
 	var test_enemy = dungeon.enemies[0]
 	var enemy_position: Vector3 = test_enemy.position
 	if minimap._is_enemy_visible(test_enemy):
@@ -77,15 +105,47 @@ func _ready() -> void:
 	if visited.size() != dungeon.floor_tiles.size():
 		_fail("Sebagian lantai tidak terhubung")
 		return
-	for enemy in dungeon.enemies.duplicate():
+	var defeated: Array = dungeon.enemies.duplicate()
+	var kills_before: int = dungeon.player.enemies_killed
+	for enemy in defeated:
 		enemy.take_damage(10000)
+		if not enemy.is_dead or enemy.is_queued_for_deletion() or enemy.is_in_group("Enemy") or enemy.is_physics_processing() or enemy.health_display.visible:
+			_fail("Musuh tidak langsung nonaktif atau visualnya langsung dihapus")
+			return
+		enemy.take_damage(10000)
+	if dungeon.player.enemies_killed != kills_before + defeated.size():
+		_fail("Kill tidak tercatat tepat sekali per musuh")
+		return
 	await get_tree().create_timer(0.4).timeout
+	for enemy in defeated:
+		if not is_instance_valid(enemy) or enemy.collision_layer != 0 or enemy.get_node("Hurtbox").monitorable:
+			_fail("Musuh belum menonaktifkan collision saat tumbang")
+			return
+		var visuals: Node3D = enemy.get_node("Visuals")
+		var mesh := visuals.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+		if visuals.global_basis.y.normalized().dot(Vector3.UP) > 0.9 or not is_zero_approx(mesh.transparency):
+			_fail("Musuh harus tumbang sebelum mulai fade")
+			return
 	if not dungeon.boss_room_open or is_instance_valid(dungeon.boss_gate) or is_instance_valid(dungeon.boss):
 		_fail("Gerbang gagal terbuka atau boss muncul terlalu awal")
 		return
 	if not "RUANG BOSS TERBUKA" in guide.notice.text:
 		_fail("Pemberitahuan boss tidak tampil")
 		return
+	await get_tree().create_timer(0.68).timeout
+	for enemy in defeated:
+		if not is_instance_valid(enemy):
+			_fail("Musuh dihapus sebelum fade selesai")
+			return
+		var mesh := enemy.get_node("Visuals").find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+		if mesh.transparency <= 0.0 or mesh.transparency >= 1.0:
+			_fail("Fade musuh tidak berjalan bertahap")
+			return
+	await get_tree().create_timer(0.65).timeout
+	for enemy in defeated:
+		if is_instance_valid(enemy):
+			_fail("Musuh masih ada setelah fade selesai")
+			return
 	var original_camera := get_viewport().get_camera_3d()
 	dungeon.player.position = dungeon._world_tile(Vector2i(0, -8))
 	await get_tree().process_frame

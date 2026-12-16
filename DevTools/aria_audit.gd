@@ -47,6 +47,13 @@ func _ready() -> void:
   return _fail("Menu NPC tidak membuka atau menjeda game")
  if get_viewport().get_camera_3d() != menu.dialogue_camera:
   return _fail("Kamera dialog tidak aktif")
+ var face_light := menu.dialogue_camera.get_node_or_null("AriaFaceLight") as OmniLight3D
+ var aria_mesh := visual.get_node("Aria/Skeleton3D/n561") as MeshInstance3D
+ var face_target: Vector3 = aria.global_position + Vector3.UP * 1.65
+ if not face_light or (face_light.light_cull_mask & aria_mesh.layers) == 0 or (face_light.light_cull_mask & 1) != 0:
+  return _fail("Lampu dialog tidak dibatasi ke model Aria")
+ if face_light.shadow_enabled or face_light.global_position.distance_to(face_target) >= face_light.omni_range or (face_light.global_position - face_target).dot(player.global_position - aria.global_position) <= 0.0:
+  return _fail("Lampu dialog tidak menerangi wajah Aria dari depan")
  if sword.visible or Global.equipment["main_weapon"] != "practice_sword":
   return _fail("Pedang tidak tersembunyi saat dialog atau equipment berubah")
  var player_position: Vector3 = player.global_position
@@ -98,6 +105,7 @@ func _ready() -> void:
  await get_tree().process_frame
  if get_viewport().get_camera_3d() != previous_camera or player.animation_tree.process_mode != player_mode or aria.process_mode != aria_mode:
   return _fail("Kamera atau mode animasi tidak dipulihkan setelah ganti class")
+ if is_instance_valid(face_light): return _fail("Lampu dialog masih ada setelah ganti class")
  if sword.visible: return _fail("Pedang yang dilepas saat ganti class muncul kembali")
  Global.equipment["main_weapon"] = "practice_long_bow"
  player.update_equipped_weapon()
@@ -106,13 +114,16 @@ func _ready() -> void:
  player._try_interact()
  menu = get_node_or_null("AriaServices")
  if not menu: return _fail("Menu tidak dapat dibuka kembali")
+ face_light = menu.dialogue_camera.get_node("AriaFaceLight") as OmniLight3D
  if bow.visible: return _fail("Busur tidak tersembunyi saat dialog")
  menu.get_node("Panel/Margin/VBox/Options/Close").pressed.emit()
  if get_tree().paused: return _fail("Menutup menu tidak melanjutkan game")
  if get_viewport().get_camera_3d() != previous_camera: return _fail("Kamera tidak dipulihkan setelah menutup dialog")
  if not bow.visible or Global.equipment["main_weapon"] != "practice_long_bow":
   return _fail("Busur atau equipment tidak kembali setelah dialog")
- print("ARIA AUDIT PASS: camera, idle, sword and bow visibility, heal, class and close")
+ await get_tree().process_frame
+ if is_instance_valid(face_light): return _fail("Lampu dialog masih ada setelah dialog ditutup")
+ print("ARIA AUDIT PASS: camera, face light, idle, sword and bow visibility, heal, class and close")
  get_tree().quit(0)
 
 func _fail(message: String) -> void:

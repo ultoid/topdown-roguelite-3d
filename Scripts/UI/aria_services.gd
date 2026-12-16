@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+const ARIA_DIALOGUE_LIGHT_MASK := 1 << 19
+
 var player: CharacterBody3D
 var npc: Node3D
 var dialogue_camera: Camera3D
@@ -97,6 +99,19 @@ func _begin_presentation() -> void:
  dialogue_camera.global_position = camera_origin
  dialogue_camera.look_at(camera_focus, Vector3.UP)
  dialogue_camera.make_current()
+ _add_face_light(forward, right)
+
+func _add_face_light(forward: Vector3, right: Vector3) -> void:
+ # Light the front of Aria's face without changing the dungeon lighting.
+ var face_light := OmniLight3D.new()
+ face_light.name = "AriaFaceLight"
+ face_light.light_cull_mask = ARIA_DIALOGUE_LIGHT_MASK
+ face_light.light_energy = 0.9
+ face_light.light_specular = 0.0
+ face_light.shadow_enabled = false
+ face_light.omni_range = 3.2
+ dialogue_camera.add_child(face_light)
+ face_light.global_position = npc.global_position - forward * 1.25 + right * 0.45 + Vector3.UP * 1.65
 
 func _allow_during_pause(node: Node) -> void:
  if not is_instance_valid(node) or original_modes.has(node): return

@@ -8,6 +8,9 @@
 [ext_resource type="Texture2D" path="res://Assets/Models/Weapons/Longsword/w021.png" id="6_sword_texture"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Weapons/GreatBow/w081.fbx" id="7_bow"]
 [ext_resource type="Texture2D" path="res://Assets/Models/Weapons/GreatBow/w081.png" id="8_bow_texture"]
+[ext_resource type="AnimationLibrary" path="res://Assets/Models/Player/Luneth/staff_animations.tres" id="9_staff_animations"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Weapons/SageStaff/w274.fbx" id="10_staff"]
+[ext_resource type="Texture2D" path="res://Assets/Models/Weapons/SageStaff/w274.png" id="11_staff_texture"]
 
 [sub_resource type="StandardMaterial3D" id="SwordMaterial"]
 albedo_texture = ExtResource("6_sword_texture")
@@ -21,6 +24,11 @@ roughness = 0.9
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_hand"]
 radius = 0.017
+
+[sub_resource type="StandardMaterial3D" id="StaffMaterial"]
+albedo_texture = ExtResource("11_staff_texture")
+texture_filter = 0
+roughness = 0.9
 
 [sub_resource type="Animation" id="Animation_reset"]
 length = 0.001
@@ -60,6 +68,18 @@ rotation = Vector3(0, 0, -0.855211)
 [node name="w021" parent="base_model/GeneralSkeleton/HandAttachment/Slot_Weapon/Sword/Skeleton3D" index="0"]
 material_override = SubResource("SwordMaterial")
 
+[node name="Staff" parent="base_model/GeneralSkeleton/HandAttachment/Slot_Weapon" instance=ExtResource("10_staff")]
+visible = false
+position = Vector3(-0.005, 0, 0.002)
+rotation = Vector3(-1.5707964, 0, 0)
+scale = Vector3(0.85, 0.85, 0.85)
+
+[node name="w274" parent="base_model/GeneralSkeleton/HandAttachment/Slot_Weapon/Staff/Skeleton3D" index="0"]
+material_override = SubResource("StaffMaterial")
+
+[node name="StaffTip" type="Marker3D" parent="base_model/GeneralSkeleton/HandAttachment/Slot_Weapon/Staff"]
+position = Vector3(-0.0025, -0.0047, 0.0566)
+
 [node name="RightHandHitBox" type="Area3D" parent="base_model/GeneralSkeleton/HandAttachment"]
 collision_layer = 0
 collision_mask = 5
@@ -82,7 +102,9 @@ material_override = SubResource("BowMaterial")
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 libraries/ = SubResource("AnimationLibrary_reset")
 libraries/base = ExtResource("2_animations")
+libraries/staff = ExtResource("9_staff_animations")
 
 [editable path="base_model/GeneralSkeleton/HandAttachment/Slot_Weapon/Sword"]
 
 [editable path="base_model/GeneralSkeleton/LeftHandAttachment/LongBow"]
+[editable path="base_model/GeneralSkeleton/HandAttachment/Slot_Weapon/Staff"]

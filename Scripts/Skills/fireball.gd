@@ -67,7 +67,8 @@ func _deal_damage():
 	# Cek Body (Musuh biasa)
 	for body in bodies:
 		if body.is_in_group("Enemy") and body.has_method("take_damage") and not hit_enemies.has(body):
-			body.take_damage(damage, global_position, ["api"])
+			var reduced_damage := EnemyHurtbox.damage_after_defense(body, damage, EnemyHurtbox.DamageType.MAGIC)
+			body.take_damage(reduced_damage, global_position, ["api"])
 			hit_enemies.append(body)
 			has_hit = true
 			
@@ -75,7 +76,8 @@ func _deal_damage():
 	for area in areas:
 		var parent = area.get_parent()
 		if parent and parent.is_in_group("Enemy") and parent.has_method("take_damage") and not hit_enemies.has(parent):
-			parent.take_damage(damage, global_position, ["api"])
+			var reduced_damage := EnemyHurtbox.damage_after_defense(parent, damage, EnemyHurtbox.DamageType.MAGIC)
+			parent.take_damage(reduced_damage, global_position, ["api"])
 			hit_enemies.append(parent)
 			has_hit = true
 			

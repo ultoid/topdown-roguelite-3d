@@ -147,7 +147,6 @@ var is_animating_skill: bool = false
 var is_charging_magic: bool = false
 var magic_charge_timer: float = 0.0
 var magic_charge_bar: ProgressBar = null
-var magic_charge_visual: Node3D = null
 
 var is_current_attack_critical: bool = false
 var stats_manager = null
@@ -260,20 +259,18 @@ func update_equipped_weapon():
 				attachment.add_child(weapon_instance)
 
 func update_visual_equipment():
+	var equipped_weapon: String = Global.equipment.get("main_weapon", "")
+	var weapon_data = ItemDB.get_item(equipped_weapon) if not equipped_weapon.is_empty() else {}
+	var weapon_type: String = weapon_data.get("weapon_type", "")
 	var bow = find_child("LongBow", true, false)
 	if bow:
-		var weapon_id: String = Global.equipment.get("main_weapon", "")
-		var weapon_data = ItemDB.get_item(weapon_id) if not weapon_id.is_empty() else {}
-		bow.visible = weapon_data.get("weapon_type", "") == "long_bow"
+		bow.visible = weapon_type == "long_bow"
 		if not bow.visible and bow_combat:
 			bow_combat.cancel()
 	var slot_weapon = find_child("Slot_Weapon", true, false)
 	print("--- UPDATE VISUAL EQUIPMENT ---")
 	print("Found Slot_Weapon: ", slot_weapon)
 	if slot_weapon:
-		var equipped_weapon = ""
-		if get_node_or_null("/root/Global"):
-			equipped_weapon = Global.equipment.get("main_weapon", "")
 		print("Equipped weapon ID: ", equipped_weapon)
 		
 		var norm_equipped = equipped_weapon.replace("_", "")
@@ -281,9 +278,8 @@ func update_visual_equipment():
 			if child is Node3D or child is Node:
 				var norm_child = child.name.replace("_", "")
 				var is_match = (norm_child == norm_equipped)
-				if child.name == "Sword":
-					var weapon_data = ItemDB.get_item(equipped_weapon) if not equipped_weapon.is_empty() else {}
-					is_match = weapon_data.get("weapon_type", "") == "sword"
+				if child.name in [&"Sword", &"Staff"]:
+					is_match = weapon_type == child.name.to_lower()
 				print("Checking child: ", child.name, " (norm: ", norm_child, ") -> Match? ", is_match)
 				child.visible = is_match
 				
@@ -610,6 +606,8 @@ func play_anim(base_state: String):
 			left_hand_ik.stop()
 				
 	var is_full_body = "Attack" in base_state or "Skill" in base_state or base_state in ["Dash", "Jump"]
+	if w_type == "staff" and base_state in ["Idle", "Walk", "Run", "CastMagic"]:
+		is_full_body = true
 	
 	# Matikan sistem blend (pembagian tubuh atas/bawah) khusus untuk pedang 1 tangan (sword)
 	if w_type.to_lower() in ["sword", "long_bow"]:
@@ -643,7 +641,7 @@ func play_anim(base_state: String):
 			
 			# Gunakan start() untuk Attack agar animasi dipaksa reset dari awal.
 			# travel() bisa gagal jika state machine sedang mid-transition (penyebab animasi hilang saat spam klik).
-			if "Attack" in base_state or "HeavyAttack" in base_state:
+			if "Attack" in base_state or base_state == "CastMagic":
 				state_machine.start(target_base)
 			else:
 				state_machine.travel(target_base)
@@ -690,10 +688,6 @@ func play_anim(base_state: String):
 
 func _perform_spin_attack(dmg: int, is_mana_burst: bool = false):
 	player_combat._perform_spin_attack(dmg, is_mana_burst)
-func _create_charge_bar():
-	player_combat._create_charge_bar()
-func _release_magic_charge():
-	player_combat._release_magic_charge()
 func _fire_projectile(type: String, is_charge: bool, charge_time: float = 0.0):
 	player_combat._fire_projectile(type, is_charge, charge_time)
 func take_damage(amount: int, knockback_source: Vector3 = Vector3.ZERO, attack_element: String = "netral", kb_force: float = 200.0, damage_type: String = "physical"):
@@ -911,7 +905,8 @@ func _perform_spin_attack_aoe():
 					var override = status_manager.get_override_element()
 					if override != "":
 						final_atk_elements = [override]
-				e.take_damage(current_attack_damage, global_position, final_atk_elements, kb_force)
+				var reduced_damage := EnemyHurtbox.damage_after_defense(e, current_attack_damage)
+				e.take_damage(reduced_damage, global_position, final_atk_elements, kb_force)
 				
 	if has_method("apply_camera_shake"):
 		apply_camera_shake(8.0, 0.2)

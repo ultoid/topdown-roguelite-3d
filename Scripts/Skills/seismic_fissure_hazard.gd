@@ -72,7 +72,8 @@ func _physics_process(delta):
 			for body in all_targets:
 				if body.is_in_group("Enemy"):
 					if body.has_method("take_damage"):
-						body.take_damage(int(damage * 0.5), Vector3.ZERO, elements)
+						var reduced_damage := EnemyHurtbox.damage_after_defense(body, int(damage * 0.5), EnemyHurtbox.DamageType.MAGIC)
+						body.take_damage(reduced_damage, Vector3.ZERO, elements)
 					if body.get("status_manager") != null:
 						body.status_manager.apply_effect("slow", 1.0, {"amount": 0.1}) # Refresh slow (90% slow)
 
@@ -89,7 +90,8 @@ func _apply_damage(body):
 			if not body in hit_enemies:
 				hit_enemies.append(body)
 				if body.has_method("take_damage"):
-					body.take_damage(damage, Vector3.ZERO, elements)
+					var reduced_damage := EnemyHurtbox.damage_after_defense(body, damage, EnemyHurtbox.DamageType.MAGIC)
+					body.take_damage(reduced_damage, Vector3.ZERO, elements)
 				if body.get("status_manager") != null:
 					body.status_manager.apply_effect("slow", slow_duration, {"amount": 0.1})
 		else:

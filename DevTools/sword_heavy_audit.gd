@@ -79,7 +79,18 @@ func _ready() -> void:
  await get_tree().create_timer(0.5).timeout
  if player.is_attacking or player.is_charge_attacking or front.current_health != before_cancel_hp:
   return _fail("Serangan yang dibatalkan masih aktif atau memberi damage")
- print("SWORD HEAVY AUDIT PASS: animation, forward movement, area hit once, wall, EP and cancel")
+ player.global_position = Vector3.ZERO
+ player.velocity = Vector3.ZERO
+ front.global_position = Vector3(0, 0, -1.5)
+ player.critical_chance = 100.0
+ await get_tree().physics_frame
+ hp = front.current_health
+ player.attack(true)
+ player.last_direction = Vector3.FORWARD
+ await get_tree().create_timer(1.5).timeout
+ if hp - front.current_health != int(player.physical_attack * 2 * player.critical_damage_multiplier):
+  return _fail("Heavy pedang tidak memakai pengali critical")
+ print("SWORD HEAVY AUDIT PASS: animation, forward movement, area hit once, critical, wall, EP and cancel")
  get_tree().quit(0)
 
 func _fail(message: String) -> void:

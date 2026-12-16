@@ -4,8 +4,9 @@ const DRAW_DURATION := 0.70
 const AIM_SETTLE := 0.12
 const RECOIL_DURATION := 0.45
 const CHARGE_DURATION := 2.0
+const FULL_CHARGE_MULTIPLIER := 2.0
 const HEAVY_COST := 30.0
-const BOW_RANGE := 10.0
+const BOW_RANGE := 15.0
 
 enum Phase { IDLE, DRAW, AIM, RECOIL }
 var phase := Phase.IDLE
@@ -164,8 +165,13 @@ func _release() -> void:
  level.add_child(arrow)
  arrow.global_position = launch_position
  arrow.direction = aim_direction.normalized()
- arrow.damage = int(round(player.physical_attack * (1.0 + 2.0 * charge_time / CHARGE_DURATION))) if charged else player.physical_attack
  arrow.atk_elements = player.atk_elements.duplicate()
+ var damage: int = player.physical_attack
+ if charged:
+  var charge_fraction := charge_time / CHARGE_DURATION
+  var damage_multiplier := lerpf(1.0, FULL_CHARGE_MULTIPLIER, charge_fraction)
+  damage = int(round(damage * damage_multiplier))
+ arrow.damage = player.player_combat.apply_hit_critical(damage, arrow.atk_elements)
  arrow.max_distance = BOW_RANGE
  arrow.rotation.y = atan2(-arrow.direction.z, arrow.direction.x)
  if charged: player.charge_attack_cooldown = 1.0

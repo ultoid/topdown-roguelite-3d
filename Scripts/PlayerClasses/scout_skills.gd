@@ -154,7 +154,8 @@ static func execute(p: Node3D, skill_id: String, data: Dictionary, t_pos: Vector
 			if p.status_manager and p.status_manager.has_effect("shadow_walk"): p.status_manager.remove_effect("shadow_walk")
 			var dir = (target_enemy.global_position - p.global_position).normalized()
 			p.global_position = target_enemy.global_position + dir * 0.3
-			target_enemy.take_damage(dmg * 2, p.global_position, p.atk_elements)
+			var reduced_damage := EnemyHurtbox.damage_after_defense(target_enemy, dmg * 2)
+			target_enemy.take_damage(reduced_damage, p.global_position, p.atk_elements)
 			p.spawn_floating_text("Phantom Strike!", Color(0.6, 0.2, 0.8))
 			p.apply_camera_shake(8.0, 0.2)
 			
@@ -170,7 +171,8 @@ static func execute(p: Node3D, skill_id: String, data: Dictionary, t_pos: Vector
 					break
 				var offset = Vector3(randf_range(-0.4, 0.4), 0, randf_range(-0.4, 0.4))
 				p.global_position = target_enemy.global_position + offset
-				target_enemy.take_damage(int(dmg * 0.1), p.global_position, p.atk_elements)
+				var reduced_damage := EnemyHurtbox.damage_after_defense(target_enemy, int(dmg * 0.1))
+				target_enemy.take_damage(reduced_damage, p.global_position, p.atk_elements)
 				p.apply_camera_shake(3.0, 0.1)
 				await p.get_tree().create_timer(0.1).timeout
 			p.is_invincible = false

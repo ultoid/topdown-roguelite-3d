@@ -7,6 +7,10 @@ const BOSS := preload("res://Scenes/Entities/boss_enemy.tscn")
 const TILE_SIZE := 3.0
 const ROOM_SPACING := 10
 const ENEMY_COUNT := 12
+const BUFFED_GOBLIN_PHYSICAL_DEFENSE := 0.10
+const BUFFED_GOBLIN_MAGIC_DEFENSE := 0.20
+const BUFFED_GOBLIN_TINT := Color(1.0, 0.06, 0.06, 0.24)
+const BUFFED_GOBLIN_GLOW := 0.08
 const REWARD_EXP := 30
 const REWARD_COINS := 50
 const START_ROOM := Vector2i(0, 1)
@@ -50,7 +54,7 @@ func _process(_delta: float) -> void:
 		objective.visible = not is_instance_valid(hud) or not hud.visible
 		objective.text = "Ruang boss terbuka di utara"
 		return
-	enemies = enemies.filter(func(enemy): return is_instance_valid(enemy) and not enemy.is_queued_for_deletion())
+	enemies = enemies.filter(func(enemy): return is_instance_valid(enemy) and not enemy.is_dead and not enemy.is_queued_for_deletion())
 	if enemies.is_empty():
 		_open_boss_room()
 	else:
@@ -83,6 +87,7 @@ func _spawn_enemies() -> void:
 		rooms[j] = temp
 	# One enemy per room first, then fill remaining slots in randomly selected rooms.
 	var occupied := {}
+	var melee_enemies: Array[Node3D] = []
 	for i in ENEMY_COUNT:
 		var room: Vector2i = rooms[i] if i < rooms.size() else rooms[random.randi_range(0, rooms.size() - 1)]
 		var tile: Vector2i
@@ -95,11 +100,38 @@ func _spawn_enemies() -> void:
 		enemy.position = _world_tile(tile)
 		if i % 3 == 0:
 			enemy.exp_reward = 2
+			melee_enemies.append(enemy)
 		add_child(enemy)
 		var visuals := enemy.get_node_or_null("Visuals") as Node3D
 		if visuals:
 			visuals.rotation.y = random.randf_range(-PI, PI)
 		enemies.append(enemy)
+
+	if not melee_enemies.is_empty():
+		_apply_goblin_defense_buff(melee_enemies[random.randi_range(0, melee_enemies.size() - 1)])
+
+
+func _apply_goblin_defense_buff(goblin: Node3D) -> void:
+	var hurtbox := goblin.get_node("Hurtbox") as EnemyHurtbox
+	hurtbox.physical_damage_reduction = BUFFED_GOBLIN_PHYSICAL_DEFENSE
+	hurtbox.magic_damage_reduction = BUFFED_GOBLIN_MAGIC_DEFENSE
+
+	for child in goblin.get_node("Visuals").find_children("*", "MeshInstance3D", true, false):
+		var mesh := child as MeshInstance3D
+		if not mesh.mesh:
+			continue
+		for surface in mesh.mesh.get_surface_count():
+			var base_material := mesh.get_active_material(surface) as BaseMaterial3D
+			if not base_material:
+				continue
+			var marked_material := base_material.duplicate() as BaseMaterial3D
+			var tint := BUFFED_GOBLIN_TINT
+			tint.a = base_material.albedo_color.a
+			marked_material.albedo_color = base_material.albedo_color.lerp(tint, BUFFED_GOBLIN_TINT.a)
+			marked_material.emission_enabled = true
+			marked_material.emission = tint
+			marked_material.emission_energy_multiplier = BUFFED_GOBLIN_GLOW
+			mesh.set_surface_override_material(surface, marked_material)
 
 
 func debug_start_boss() -> bool:

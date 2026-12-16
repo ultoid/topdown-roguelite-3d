@@ -9,6 +9,7 @@
 [ext_resource type="Script" uid="uid://bqscbbjg42ssc" path="res://Scripts/Player/player_stats.gd" id="99_stats"]
 [ext_resource type="Script" path="res://Scripts/Player/bow_combat.gd" id="bow_combat"]
 [ext_resource type="Script" uid="uid://bgcsa623hp0xw" path="res://Scripts/Player/player_ui_manager.gd" id="99_uimanager"]
+[ext_resource type="AnimationLibrary" path="res://Assets/Models/Player/Luneth/staff_cast_animations.tres" id="staff_cast"]
 
 [sub_resource type="AnimationNodeAnimation" id="CleanIdle"]
 animation = &"base/idle"
@@ -58,10 +59,44 @@ animation = &"base/bow_aim"
 [sub_resource type="AnimationNodeAnimation" id="BowRecoil"]
 animation = &"base/bow_recoil"
 
+[sub_resource type="AnimationNodeAnimation" id="StaffIdle"]
+animation = &"staff/idle"
+
+[sub_resource type="AnimationNodeAnimation" id="StaffWalk"]
+animation = &"staff/walk"
+
+[sub_resource type="AnimationNodeAnimation" id="StaffRun"]
+animation = &"staff/run"
+
+[sub_resource type="AnimationNodeAnimation" id="StaffBasicCast"]
+animation = &"staff_cast/basic_cast"
+
+[sub_resource type="AnimationNodeAnimation" id="StaffCastMagic"]
+animation = &"staff_cast/cast_magic"
+
+[sub_resource type="AnimationNodeAnimation" id="StaffManaBlast"]
+animation = &"staff_cast/mana_blast"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="StaffHeavyStart"]
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="StaffHeavyOnCastFinished"]
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachine" id="StaffHeavyAttack"]
+states/CastMagic/node = SubResource("StaffCastMagic")
+states/CastMagic/position = Vector2(360, 100)
+states/ManaBlast/node = SubResource("StaffManaBlast")
+states/ManaBlast/position = Vector2(565, 100)
+transitions = ["Start", "CastMagic", SubResource("StaffHeavyStart"), "CastMagic", "ManaBlast", SubResource("StaffHeavyOnCastFinished")]
+
 [sub_resource type="AnimationNodeTimeScale" id="AttackTimeScale"]
 
 [sub_resource type="AnimationNodeStateMachineTransition" id="CleanTransition"]
 xfade_time = 0.15
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="StaffGaitEquip"]
 
 [sub_resource type="AnimationNodeStateMachine" id="CleanMovement"]
 states/Idle/node = SubResource("CleanIdle")
@@ -96,7 +131,19 @@ states/longbow_AttackHold/node = SubResource("BowAim")
 states/longbow_AttackHold/position = Vector2(580, 620)
 states/longbow_AttackRelease/node = SubResource("BowRecoil")
 states/longbow_AttackRelease/position = Vector2(780, 620)
-transitions = ["Start", "Idle", SubResource("CleanTransition"), "Idle", "Walk", SubResource("CleanTransition"), "Walk", "Idle", SubResource("CleanTransition"), "Walk", "Run", SubResource("CleanTransition"), "Run", "Walk", SubResource("CleanTransition"), "Idle", "Run", SubResource("CleanTransition"), "Run", "Idle", SubResource("CleanTransition"), "Attack", "Idle", SubResource("CleanTransition"), "HeavyAttack", "Idle", SubResource("CleanTransition"), "Jump", "Idle", SubResource("CleanTransition"), "Idle", "Dash", SubResource("CleanTransition"), "Walk", "Dash", SubResource("CleanTransition"), "Run", "Dash", SubResource("CleanTransition"), "Dash", "Idle", SubResource("CleanTransition"), "Idle", "sword_Idle", SubResource("CleanTransition"), "sword_Idle", "Idle", SubResource("CleanTransition"), "sword_Idle", "Walk", SubResource("CleanTransition"), "Walk", "sword_Idle", SubResource("CleanTransition"), "sword_Idle", "Run", SubResource("CleanTransition"), "Run", "sword_Idle", SubResource("CleanTransition"), "sword_Idle", "Dash", SubResource("CleanTransition"), "Dash", "sword_Idle", SubResource("CleanTransition"), "sword_Attack1", "sword_Idle", SubResource("CleanTransition"), "sword_Attack2", "sword_Idle", SubResource("CleanTransition"), "sword_Attack3", "sword_Idle", SubResource("CleanTransition"), "sword_HeavyAttack", "sword_Idle", SubResource("CleanTransition"), "Idle", "longbow_Idle", SubResource("CleanTransition"), "longbow_Idle", "Idle", SubResource("CleanTransition"), "longbow_Idle", "Walk", SubResource("CleanTransition"), "Walk", "longbow_Idle", SubResource("CleanTransition"), "longbow_Idle", "Run", SubResource("CleanTransition"), "Run", "longbow_Idle", SubResource("CleanTransition"), "longbow_Idle", "Dash", SubResource("CleanTransition"), "Dash", "longbow_Idle", SubResource("CleanTransition"), "longbow_AttackRelease", "longbow_Idle", SubResource("CleanTransition")]
+states/staff_Idle/node = SubResource("StaffIdle")
+states/staff_Idle/position = Vector2(180, 760)
+states/staff_Walk/node = SubResource("StaffWalk")
+states/staff_Walk/position = Vector2(180, 880)
+states/staff_Run/node = SubResource("StaffRun")
+states/staff_Run/position = Vector2(380, 880)
+states/staff_BasicCast/node = SubResource("StaffBasicCast")
+states/staff_BasicCast/position = Vector2(380, 760)
+states/staff_CastMagic/node = SubResource("StaffCastMagic")
+states/staff_CastMagic/position = Vector2(580, 760)
+states/staff_HeavyAttack/node = SubResource("StaffHeavyAttack")
+states/staff_HeavyAttack/position = Vector2(780, 760)
+transitions = ["Start", "Idle", SubResource("CleanTransition"), "Idle", "Walk", SubResource("CleanTransition"), "Walk", "Idle", SubResource("CleanTransition"), "Walk", "Run", SubResource("CleanTransition"), "Run", "Walk", SubResource("CleanTransition"), "Idle", "Run", SubResource("CleanTransition"), "Run", "Idle", SubResource("CleanTransition"), "Attack", "Idle", SubResource("CleanTransition"), "HeavyAttack", "Idle", SubResource("CleanTransition"), "Jump", "Idle", SubResource("CleanTransition"), "Idle", "Dash", SubResource("CleanTransition"), "Walk", "Dash", SubResource("CleanTransition"), "Run", "Dash", SubResource("CleanTransition"), "Dash", "Idle", SubResource("CleanTransition"), "Idle", "sword_Idle", SubResource("CleanTransition"), "sword_Idle", "Idle", SubResource("CleanTransition"), "sword_Idle", "Walk", SubResource("CleanTransition"), "Walk", "sword_Idle", SubResource("CleanTransition"), "sword_Idle", "Run", SubResource("CleanTransition"), "Run", "sword_Idle", SubResource("CleanTransition"), "sword_Idle", "Dash", SubResource("CleanTransition"), "Dash", "sword_Idle", SubResource("CleanTransition"), "sword_Attack1", "sword_Idle", SubResource("CleanTransition"), "sword_Attack2", "sword_Idle", SubResource("CleanTransition"), "sword_Attack3", "sword_Idle", SubResource("CleanTransition"), "sword_HeavyAttack", "sword_Idle", SubResource("CleanTransition"), "Idle", "longbow_Idle", SubResource("CleanTransition"), "longbow_Idle", "Idle", SubResource("CleanTransition"), "longbow_Idle", "Walk", SubResource("CleanTransition"), "Walk", "longbow_Idle", SubResource("CleanTransition"), "longbow_Idle", "Run", SubResource("CleanTransition"), "Run", "longbow_Idle", SubResource("CleanTransition"), "longbow_Idle", "Dash", SubResource("CleanTransition"), "Dash", "longbow_Idle", SubResource("CleanTransition"), "longbow_AttackRelease", "longbow_Idle", SubResource("CleanTransition"), "Idle", "staff_Idle", SubResource("CleanTransition"), "staff_Idle", "Idle", SubResource("CleanTransition"), "Walk", "staff_Idle", SubResource("CleanTransition"), "staff_Idle", "Walk", SubResource("CleanTransition"), "Run", "staff_Idle", SubResource("CleanTransition"), "staff_Idle", "Run", SubResource("CleanTransition"), "Dash", "staff_Idle", SubResource("CleanTransition"), "staff_Idle", "Dash", SubResource("CleanTransition"), "staff_Idle", "staff_Walk", SubResource("CleanTransition"), "staff_Walk", "staff_Idle", SubResource("CleanTransition"), "staff_Idle", "staff_Run", SubResource("CleanTransition"), "staff_Run", "staff_Idle", SubResource("CleanTransition"), "staff_Walk", "staff_Run", SubResource("CleanTransition"), "staff_Run", "staff_Walk", SubResource("CleanTransition"), "Walk", "staff_Walk", SubResource("StaffGaitEquip"), "Run", "staff_Run", SubResource("StaffGaitEquip"), "Idle", "staff_Walk", SubResource("StaffGaitEquip"), "Idle", "staff_Run", SubResource("StaffGaitEquip"), "staff_Walk", "Walk", SubResource("CleanTransition"), "staff_Run", "Run", SubResource("CleanTransition")]
 
 [sub_resource type="AnimationNodeBlendTree" id="CleanTree"]
 nodes/BaseStateMachine/node = SubResource("CleanMovement")
@@ -154,3 +201,8 @@ script = ExtResource("15_43gew")
 
 [node name="visual_player" parent="." unique_id=1410697190 instance=ExtResource("8_udx2w")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
+
+[node name="AnimationPlayer" parent="visual_player" index="1"]
+libraries/staff_cast = ExtResource("staff_cast")
+
+[editable path="visual_player"]

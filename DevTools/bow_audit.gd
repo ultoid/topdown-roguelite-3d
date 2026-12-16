@@ -13,6 +13,7 @@ func _ready() -> void:
  Global.equipment["main_weapon"] = "practice_long_bow"
  player.update_equipped_weapon()
  player.recalculate_stats()
+ player.critical_chance = 0.0
  await get_tree().create_timer(0.15).timeout
  var bow = player.find_child("LongBow", true, false)
  var sword = player.find_child("Sword", true, false)
@@ -54,6 +55,14 @@ func _ready() -> void:
  await get_tree().create_timer(0.8).timeout
  if hp - target.current_health != base_damage or player.is_attacking:
   return _fail("Basic gagal memberi satu hit: %d expected %d" % [hp - target.current_health, base_damage])
+ player.critical_chance = 100.0
+ hp = target.current_health
+ player.locked_target = target
+ if not player.bow_combat.start_basic(): return _fail("Uji critical basic tidak dimulai")
+ player.locked_target = null
+ await get_tree().create_timer(1.4).timeout
+ if hp - target.current_health != int(base_damage * player.critical_damage_multiplier):
+  return _fail("Basic tidak memakai pengali critical")
  player.charge_attack_cooldown = 0.0
  player.current_energy = player.max_energy
  player.locked_target = target
@@ -81,11 +90,13 @@ func _ready() -> void:
  if not is_equal_approx(player.bow_combat.charge_time, 2.0): return _fail("Charge tidak dibatasi pada penuh")
  Input.action_release("charge_attack")
  await get_tree().create_timer(0.8).timeout
- if hp - target.current_health != base_damage * 3:
-  return _fail("Damage charge penuh bukan 3x: %d expected %d" % [hp - target.current_health, base_damage * 3])
+ var critical_full_charge := int(base_damage * 2 * player.critical_damage_multiplier)
+ if hp - target.current_health != critical_full_charge:
+  return _fail("Damage critical charge penuh salah: %d expected %d" % [hp - target.current_health, critical_full_charge])
  if player.is_attacking or is_instance_valid(player.magic_charge_bar) or is_instance_valid(player.bow_combat.held_arrow):
   return _fail("State charge atau panah aim tidak dibersihkan")
  # Intermediate charge damage follows the bar proportion.
+ player.critical_chance = 0.0
  player.charge_attack_cooldown = 0.0
  player.current_energy = player.max_energy
  player.locked_target = target
@@ -98,7 +109,7 @@ func _ready() -> void:
   await get_tree().physics_frame
  await get_tree().create_timer(1.0).timeout
  var partial_charge: float = player.bow_combat.charge_time
- var expected_damage := int(round(base_damage * (1.0 + partial_charge)))
+ var expected_damage := int(round(base_damage * (1.0 + partial_charge / 2.0)))
  Input.action_release("charge_attack")
  await get_tree().create_timer(0.8).timeout
  if partial_charge < 0.7 or partial_charge > 1.3 or hp - target.current_health != expected_damage:
@@ -159,12 +170,15 @@ func _ready() -> void:
   await get_tree().physics_frame
  player.bow_combat._update_held_arrow()
  var expected_origin: Vector3 = player.bow_combat.held_arrow.global_position
+ player.bow_combat.charge_time = 2.0
  player.bow_combat._release()
- var projectile: Node3D = null
+ var projectile: ArrowProjectile = null
  for child in get_children():
   if child.scene_file_path == "res://Scenes/Skills/arrow_projectile.tscn": projectile = child
  if not projectile or projectile.global_position.distance_to(expected_origin) > 0.001:
   return _fail("Proyektil tidak dimulai dari panah di busur")
+ if projectile.damage != base_damage * 2 or "CRITICAL" in projectile.atk_elements:
+  return _fail("Damage charge penuh tanpa critical harus 2x")
  projectile.queue_free()
  Input.action_release("charge_attack")
  player.player_combat.cancel_attack()
@@ -181,7 +195,7 @@ func _ready() -> void:
  Global.equipment["main_weapon"] = ""
  player.update_equipped_weapon()
  if bow.visible: return _fail("Busur tetap terlihat setelah dilepas")
- print("BOW AUDIT PASS: equip, held arrow, bow origin, draw, aim movement, 3x charge and cancellation")
+ print("BOW AUDIT PASS: equip, held arrow, bow origin, draw, aim movement, 2x charge, critical and cancellation")
  get_tree().quit(0)
 
 func _fail(message: String) -> void:

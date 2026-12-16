@@ -101,7 +101,8 @@ func _deal_damage():
 		var flat_dist = Vector2(global_position.x, global_position.z).distance_to(Vector2(enemy.global_position.x, enemy.global_position.z))
 		if flat_dist <= aoe_radius and abs(global_position.y - enemy.global_position.y) < 5.0:
 			if enemy.has_method("take_damage"):
-				enemy.take_damage(damage, Vector3.ZERO, elements)
+				var reduced_damage := EnemyHurtbox.damage_after_defense(enemy, damage)
+				enemy.take_damage(reduced_damage, Vector3.ZERO, elements)
 				if enemy.get("status_manager") != null:
 					enemy.status_manager.apply_effect("chill", 2.0)
 					enemy.status_manager.apply_effect("slow", 2.0, {"amount": 0.1})

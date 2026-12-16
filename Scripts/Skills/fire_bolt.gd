@@ -49,6 +49,9 @@ func _on_area_entered(area):
 func _apply_damage(body):
 	if is_queued_for_deletion(): return
 	if body.is_in_group("Enemy"):
-		if body.has_method("take_damage"):
+		var hurtbox := body.get_node_or_null("Hurtbox") as EnemyHurtbox
+		if hurtbox:
+			hurtbox.receive_hit(damage, global_position, elements, 3.464, EnemyHurtbox.DamageType.MAGIC)
+		elif body.has_method("take_damage"):
 			body.take_damage(damage, global_position, elements)
 		queue_free()

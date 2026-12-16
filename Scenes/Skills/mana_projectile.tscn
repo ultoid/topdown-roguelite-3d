@@ -1,0 +1,103 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/Skills/player_projectile.tscn" id="1_projectile"]
+
+[sub_resource type="Shader" id="ManaCoreShader"]
+code = "shader_type spatial;
+render_mode unshaded;
+
+void fragment() {
+	float facing = max(dot(normalize(NORMAL), normalize(VIEW)), 0.0);
+	float ribbon = sin(UV.y * 19.0 + sin(UV.x * 12.5664 - TIME * 7.0) * 1.25 - TIME * 9.0);
+	float shimmer = (0.5 + ribbon * 0.5) * 0.24;
+	float center = clamp(pow(facing, 1.45) * 0.92 + shimmer, 0.0, 1.0);
+	vec3 rim_color = vec3(0.15, 0.56, 0.96);
+	vec3 core_color = vec3(0.78, 0.97, 1.0);
+	ALBEDO = mix(rim_color, core_color, center);
+}"
+
+[sub_resource type="ShaderMaterial" id="ManaCoreMaterial"]
+shader = SubResource("ManaCoreShader")
+
+[sub_resource type="SphereMesh" id="ManaCoreMesh"]
+material = SubResource("ManaCoreMaterial")
+radius = 0.16
+height = 0.32
+radial_segments = 20
+rings = 10
+
+[sub_resource type="Gradient" id="ManaGlowGradient"]
+offsets = PackedFloat32Array(0, 0.23, 0.55, 1)
+colors = PackedColorArray(1, 1, 1, 0.8, 0.8, 0.93, 1, 0.55, 0.5, 0.78, 1, 0.18, 0.23, 0.57, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="ManaGlowTexture"]
+gradient = SubResource("ManaGlowGradient")
+width = 64
+height = 64
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="ManaHaloMaterial"]
+transparency = 1
+blend_mode = 1
+depth_draw_mode = 2
+shading_mode = 0
+albedo_color = Color(0.38, 0.72, 1, 0.78)
+albedo_texture = SubResource("ManaGlowTexture")
+billboard_mode = 1
+
+[sub_resource type="QuadMesh" id="ManaHaloMesh"]
+material = SubResource("ManaHaloMaterial")
+size = Vector2(0.82, 0.82)
+
+[sub_resource type="StandardMaterial3D" id="ManaTrailMaterial"]
+transparency = 1
+blend_mode = 1
+depth_draw_mode = 2
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("ManaGlowTexture")
+billboard_mode = 3
+
+[sub_resource type="QuadMesh" id="ManaTrailMesh"]
+material = SubResource("ManaTrailMaterial")
+size = Vector2(0.48, 0.48)
+
+[sub_resource type="Gradient" id="ManaTrailFade"]
+offsets = PackedFloat32Array(0, 0.22, 0.65, 1)
+colors = PackedColorArray(0.54, 0.89, 1, 0.72, 0.37, 0.76, 1, 0.49, 0.17, 0.58, 1, 0.16, 0.10, 0.47, 1, 0)
+
+[sub_resource type="Curve" id="ManaTrailTaper"]
+_data = [Vector2(0, 0.9), 0.0, 0.0, 0, 0, Vector2(0.35, 0.75), 0.0, 0.0, 0, 0, Vector2(1, 0.15), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[node name="ManaProjectile" instance=ExtResource("1_projectile")]
+
+[node name="Visual" parent="." index="1"]
+visible = false
+
+[node name="ManaCore" type="MeshInstance3D" parent="." index="2"]
+cast_shadow = 0
+mesh = SubResource("ManaCoreMesh")
+
+[node name="ManaHalo" type="MeshInstance3D" parent="." index="3"]
+cast_shadow = 0
+mesh = SubResource("ManaHaloMesh")
+
+[node name="ManaTrail" type="CPUParticles3D" parent="." index="4"]
+cast_shadow = 0
+amount = 32
+lifetime = 0.105
+randomness = 0.07
+local_coords = false
+mesh = SubResource("ManaTrailMesh")
+direction = Vector3(0, 1, 0)
+spread = 180.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.25
+initial_velocity_max = 0.72
+scale_amount_min = 0.60
+scale_amount_max = 1.0
+scale_amount_curve = SubResource("ManaTrailTaper")
+color_ramp = SubResource("ManaTrailFade")

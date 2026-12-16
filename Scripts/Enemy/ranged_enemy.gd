@@ -14,8 +14,10 @@ const GRAVITY := 20.0
 const WALK_PACE := 0.7
 const SPEAR_PROJECTILE := preload("res://Scenes/Skills/spear_projectile.tscn")
 const HitReaction := preload("res://Scripts/System/hit_reaction.gd")
+const Defeat := preload("res://Scripts/Enemy/enemy_defeat.gd")
 
 var current_health: int
+var is_dead := false
 var hit_reaction: HitReaction
 var hp_bar: ProgressBar = null
 var health_display: Node3D
@@ -241,15 +243,16 @@ func take_damage(amount: int, knockback_source: Vector3 = Vector3.ZERO, atk_elem
 		var knockback_direction = (global_position - knockback_source).normalized()
 		knockback_velocity = knockback_direction * 2.0
 	
+	if defeated:
+		is_dead = true
+		if is_instance_valid(player) and not player.is_dead:
+			player.enemies_killed += 1
+		drop_loot()
+		Defeat.play(self, sprite, animation_player, health_display, status_manager, knockback_source)
+		return
 	modulate = Color(1, 0, 0)
 	await get_tree().create_timer(0.1).timeout
 	modulate = Color(1, 1, 1)
-	
-	if defeated:
-		if player and not player.is_dead:
-			player.enemies_killed += 1
-		drop_loot()
-		queue_free()
 
 func drop_loot():
 	if not is_inside_tree(): return

@@ -1,6 +1,8 @@
 extends Node
 class_name PlayerMovement
 
+const BowCombat := preload("res://Scripts/Player/bow_combat.gd")
+
 @onready var player: CharacterBody3D = get_parent()
 
 var fall_start_y: float = 0.0
@@ -86,64 +88,6 @@ func _physics_process(delta):
 		var w_data = item_db.get_item(Global.equipment["main_weapon"])
 		w_type = w_data.get("weapon_type", "None")
 		
-	var is_hold_weapon = w_type == "staff"
-	
-	if is_hold_weapon and not player.is_dead and not player.is_targeting and not player.is_dashing and not player.is_jumping and player.targeting_cancel_cooldown <= 0.0 and (not player.is_casting or player.magic_charge_timer > 0.0) and not player.charge_input_consumed and not player.is_animating_skill and not player.is_spinning:
-		if Input.is_action_pressed("charge_attack"):
-			if player.status_manager and not player.status_manager.can_move():
-				if Input.is_action_just_pressed("charge_attack"):
-					var effect_name = player.status_manager.get_movement_restriction_name()
-					player.spawn_floating_text("Terkena " + effect_name + "!", Color(1, 0.2, 0.2))
-			elif player.magic_charge_timer == 0.0 and not player.is_attacking and not player.is_casting:
-				if player.charge_attack_cooldown <= 0:
-					if w_type == "long_bow":
-						if player.current_energy < 15:
-							if Input.is_action_just_pressed("charge_attack"):
-								player.spawn_floating_text("EP Tidak Cukup!", Color(1, 0.5, 0))
-						else:
-							player.is_casting = true
-							player._create_charge_bar()
-							player.play_anim("AttackLoad")
-					else:
-						if player.current_mana < 30:
-							if Input.is_action_just_pressed("charge_attack"):
-								player.spawn_floating_text("MP Tidak Cukup!", Color(0.2, 0.5, 1))
-						else:
-							player.is_casting = true
-							player._create_charge_bar()
-							player.play_anim("ChargeAttackHold")
-					
-			if player.magic_charge_timer > 0.0:
-				player._update_aim_to_mouse(true)
-				player.magic_charge_timer += delta
-				if player.magic_charge_timer > 2.0: player.magic_charge_timer = 2.0
-				
-				if w_type == "long_bow":
-					var load_state = player.get_anim_state("AttackLoad")
-					var load_len = player._get_state_length(load_state, 0.2)
-					if player.magic_charge_timer >= load_len:
-						var hold_state = player.get_anim_state("AttackHold")
-						if player.state_machine and player.state_machine.get_current_node() != hold_state:
-							player.play_anim("AttackHold")
-							
-				if is_instance_valid(player.magic_charge_bar):
-					player.magic_charge_bar.value = player.magic_charge_timer
-					
-				if is_instance_valid(player.magic_charge_visual):
-					# Tumbuh dari skala 1x hingga 2.5x saat charge penuh (2.0 detik)
-					var scale_factor = 1.0 + (player.magic_charge_timer / 2.0) * 1.5
-					player.magic_charge_visual.scale = Vector3(scale_factor, scale_factor, scale_factor)
-
-		else:
-			if player.magic_charge_timer > 0.0:
-				player._release_magic_charge()
-	elif player.magic_charge_timer > 0.0:
-		player.magic_charge_timer = 0.0
-		player.is_casting = false
-		if is_instance_valid(player.magic_charge_bar):
-			player.magic_charge_bar.queue_free()
-	
-
 	# Handle Run (Hold Shift + Direction)
 	var move_keys = ["move_up", "move_down", "move_left", "move_right"]
 	var is_any_move_pressed = false
@@ -204,8 +148,7 @@ func _physics_process(delta):
 					if player.state_machine: player.state_machine.start("Dash", true)
 					player.dash_timer = player.dash_duration / player.global_movement_scale
 					
-					var cd_reduction = player.stat_agi * 0.03
-					player.current_dash_cooldown = max(0.5, player.dash_cooldown - cd_reduction)
+					player.current_dash_cooldown = player.player_stats.get_dash_cooldown(player.stat_agi)
 					# Hitung arah dash dari input saat ini
 					var dir = _get_camera_relative_input().normalized()
 					# Jika tidak ada tombol arah -> dash ke arah hadap karakter
@@ -307,9 +250,10 @@ func _physics_process(delta):
 			if is_instance_valid(hitbox) and hitbox.has_method("can_reach_target"):
 				can_reach = hitbox.can_reach_target(player.locked_target, player)
 
-			if w_type == "long_bow":
+			if w_type == "long_bow" or w_type == "staff":
 				var ray := PhysicsRayQueryParameters3D.create(player.global_position + Vector3.UP, t_pos + Vector3.UP, 1, [player.get_rid(), player.locked_target.get_rid()])
-				can_reach = dist <= 10.0 and player.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+				var ranged_reach := PlayerCombat.STAFF_BASIC_RANGE if w_type == "staff" else BowCombat.BOW_RANGE
+				can_reach = dist <= ranged_reach and player.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 			elif dist <= 3.0 and w_type in ["None", "", "sword"]:
 				var ray := PhysicsRayQueryParameters3D.create(player.global_position + Vector3.UP, t_pos + Vector3.UP, 1, [player.get_rid(), player.locked_target.get_rid()])
 				can_reach = player.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
@@ -323,6 +267,8 @@ func _physics_process(delta):
 				if not player.is_attacking and not player.is_casting and not player.is_dashing and not player.is_jumping and not player.is_damaged:
 					if w_type == "long_bow":
 						player.bow_combat.start_basic()
+					elif w_type == "staff":
+						player.player_combat.start_staff_basic()
 					else:
 						player.attack(false)
 					current_y_velocity = player.velocity.y
@@ -484,6 +430,9 @@ func _physics_process(delta):
 			var effect_name = player.status_manager.get_movement_restriction_name()
 			player.spawn_floating_text("Terkena " + effect_name + "!", Color(1, 0.2, 0.2))
 		elif player.charge_attack_cooldown <= 0:
+			if w_type == "staff":
+				player.player_combat.start_staff_heavy()
+				return
 			var is_tap_weapon = w_type in ["long_sword", "sword", "gloves", "lance", "rune", "crossbow", "dagger"]
 			if is_tap_weapon or w_type == "None":
 				var can_cast = false

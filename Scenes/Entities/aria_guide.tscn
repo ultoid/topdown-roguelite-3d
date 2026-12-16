@@ -35,6 +35,7 @@ position = Vector3(0, 0.22, 0)
 rotation = Vector3(0, 3.1415927, 0)
 scale = Vector3(12, 12, 12)
 [node name="n561" parent="Visuals/Aria/Skeleton3D" index="0"]
+layers = 524289
 surface_material_override/0 = SubResource("body")
 surface_material_override/1 = SubResource("eye")
 surface_material_override/2 = SubResource("mouth")

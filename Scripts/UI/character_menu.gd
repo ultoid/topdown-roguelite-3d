@@ -346,15 +346,9 @@ func _unequip_item(slot: String):
 func _update_ui():
 	if lbl_points: lbl_points.text = "Sisa Stat Point: %02d" % temp_points
 	
-	var bonuses = {}
-	if player.has_method("get_equipment_bonuses"):
-		bonuses = player.get_equipment_bonuses()
-		
-	var cls = Global.current_class if get_node_or_null("/root/Global") else "fighter"
-	var base_stats = {"str": 5, "agi": 5, "vit": 5, "int": 5, "dex": 5, "luk": 5}
-	if get_node_or_null("/root/Global") and Global.CLASS_BASE_STATS.has(cls):
-		base_stats = Global.CLASS_BASE_STATS[cls]
-		
+	var bonuses: Dictionary = player.get_equipment_bonuses()
+	var base_stats: Dictionary = player.player_stats.get_base_stats()
+
 	for stat in temp_stats.keys():
 		var bns = bonuses.get(stat.to_lower(), 0)
 		var base_val = base_stats[stat.to_lower()]
@@ -367,37 +361,23 @@ func _update_ui():
 		ui_stats[stat]["btn_up"].disabled = temp_points <= 0
 		ui_stats[stat]["btn_dn"].disabled = temp_stats[stat] <= player.get("stat_" + stat.to_lower())
 		
-	var t_str = base_stats["str"] + temp_stats["STR"] + bonuses.get("str", 0)
-	var t_vit = base_stats["vit"] + temp_stats["VIT"] + bonuses.get("vit", 0)
-	var t_int = base_stats["int"] + temp_stats["INT"] + bonuses.get("int", 0)
-	var t_luk = base_stats["luk"] + temp_stats["LUK"] + bonuses.get("luk", 0)
-	var t_agi = base_stats["agi"] + temp_stats["AGI"] + bonuses.get("agi", 0)
-	var t_dex = base_stats["dex"] + temp_stats["DEX"] + bonuses.get("dex", 0)
-		
-	var sim_hp = 50 + (t_vit * 10) + bonuses.get("max_hp", 0)
-	var sim_mp = 20 + (t_int * 5) + bonuses.get("max_mp", 0)
-	var sim_p_atk = 10 + (t_str * 2) + bonuses.get("p_atk", 0)
-	var sim_m_atk = 10 + (t_int * 2) + bonuses.get("m_atk", 0)
-	var sim_p_def = t_vit + bonuses.get("p_def", 0)
-	var sim_m_def = int(t_vit / 2.0 + t_int / 2.0) + bonuses.get("m_def", 0)
-	var sim_spd = 80.0 + (t_agi * 4.0) + bonuses.get("aspd", 0)
-	var sim_crit = (t_luk * 1.0) + bonuses.get("critical", 0)
-	var sim_cdmg = (1.5 + (t_dex * 0.01)) * 100.0
-	
-	var base_dash_cd = player.dash_cooldown if player else 3.0
-	var sim_dash_cd = max(0.5, base_dash_cd - (t_agi * 0.03))
-	
-	if ui_details.has("MaxHP"): ui_details["MaxHP"].text = str(sim_hp)
-	if ui_details.has("MaxMP"): ui_details["MaxMP"].text = str(sim_mp)
-	if ui_details.has("Atk"): ui_details["Atk"].text = str(sim_p_atk)
-	if ui_details.has("Matk"): ui_details["Matk"].text = str(sim_m_atk)
-	if ui_details.has("Def"): ui_details["Def"].text = str(sim_p_def)
-	if ui_details.has("Mdef"): ui_details["Mdef"].text = str(sim_m_def)
-	if ui_details.has("CDmg"): ui_details["CDmg"].text = "%.0f%%" % sim_cdmg
-	if ui_details.has("DashCd"): ui_details["DashCd"].text = "%.2fs" % sim_dash_cd
-	if ui_details.has("Critical"): ui_details["Critical"].text = "%.1f%%" % sim_crit
-	if ui_details.has("Aspd"): ui_details["Aspd"].text = str(sim_spd)
-	
+	var stats: Dictionary = player.player_stats.calculate_derived_stats(temp_stats, bonuses)
+	var dash_cooldown: float = player.player_stats.get_dash_cooldown(temp_stats["AGI"])
+
+	if ui_details.has("MaxHP"): ui_details["MaxHP"].text = str(stats["max_health"])
+	if ui_details.has("MaxMP"): ui_details["MaxMP"].text = str(stats["max_mana"])
+	if ui_details.has("Atk"): ui_details["Atk"].text = str(stats["physical_attack"])
+	if ui_details.has("Matk"): ui_details["Matk"].text = str(stats["magic_attack"])
+	if ui_details.has("Def"): ui_details["Def"].text = str(stats["physical_defense"])
+	if ui_details.has("Mdef"): ui_details["Mdef"].text = str(stats["magic_defense"])
+	if ui_details.has("CDmg"): ui_details["CDmg"].text = "%.0f%%" % (stats["critical_damage_multiplier"] * 100.0)
+	if ui_details.has("DashCd"): ui_details["DashCd"].text = "%.2fs" % dash_cooldown
+	if ui_details.has("Critical"):
+		ui_details["Critical"].text = "%.1f%%" % stats["critical_chance"]
+		ui_details["Critical"].tooltip_text = "Peluang critical untuk basic dan heavy attack pedang, longbow, dan staff."
+		ui_details["Critical"].mouse_filter = Control.MOUSE_FILTER_STOP
+	if ui_details.has("Aspd"): ui_details["Aspd"].text = "%.1f%%" % (stats["attack_speed_multiplier"] * 100.0)
+
 	# Update Elemental Icons
 	if elem_atk_container and player and "atk_elements" in player:
 		for c in elem_atk_container.get_children():

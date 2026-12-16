@@ -13,6 +13,7 @@ var modulate: Color = Color(1, 1, 1) # Dummy for 3D
 var is_chasing: bool = false
 
 var current_health: int
+var is_dead := false
 var player: Node3D = null
 var knockback_velocity: Vector3 = Vector3.ZERO
 var attack_cooldown: float = 1.5
@@ -35,6 +36,7 @@ const ATTACK_END := 0.6
 const WALK := preload("res://Assets/Models/Enemy/goblin_walk.tres")
 const WALK_SPEED := 1.0
 const HitReaction := preload("res://Scripts/System/hit_reaction.gd")
+const Defeat := preload("res://Scripts/Enemy/enemy_defeat.gd")
 
 var player_radius := 0.5
 var hit_reaction: HitReaction
@@ -284,10 +286,11 @@ func take_damage(amount: int, knockback_source: Vector3 = Vector3.ZERO, atk_elem
 			Global.spawn_hit_spark(global_position + Vector3(0, 1.0, 0), current_scene)
 	
 	if current_health <= 0:
-		if player and not player.is_dead:
+		is_dead = true
+		if is_instance_valid(player) and not player.is_dead:
 			player.enemies_killed += 1
 		drop_loot()
-		queue_free()
+		Defeat.play(self, visuals, animation_player, health_display, status_manager, knockback_source)
 
 func drop_loot():
 	if not is_inside_tree(): return

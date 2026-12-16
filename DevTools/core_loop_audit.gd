@@ -39,6 +39,27 @@ func _ready() -> void:
 			and Global.inventory.get("leather_armor") == 1 and player.physical_defense == defense_before,
 			"Unequipping restores inventory and defense"):
 		return
+
+	Global.current_class = "scout"
+	Global.inventory["practice_long_bow"] = 1
+	menu._equip_item("main_weapon", "practice_long_bow")
+	player.stat_points = 1
+	menu.setup(player)
+	var bow_attack_before: int = player.physical_attack
+	if not _check(menu.ui_details["Atk"].text.to_int() == bow_attack_before,
+			"Longbow ATK in the character menu matches combat ATK"):
+		return
+	menu.find_child("BtnUpDEX", true, false).pressed.emit()
+	if not _check(menu.ui_details["Atk"].text.to_int() == bow_attack_before + 2
+			and player.physical_attack == bow_attack_before,
+			"DEX previews two more longbow ATK before applying the point"):
+		return
+	menu._confirm_stats()
+	if not _check(player.physical_attack == bow_attack_before + 2
+			and menu.ui_details["Atk"].text.to_int() == player.physical_attack,
+			"Applying DEX produces the previewed longbow ATK"):
+		return
+	await get_tree().process_frame
 	get_tree().quit()
 
 func _check(passed: bool, message: String) -> bool:

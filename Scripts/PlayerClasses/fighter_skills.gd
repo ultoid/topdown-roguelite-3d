@@ -64,7 +64,8 @@ static func execute(p: Node3D, skill_id: String, data: Dictionary, t_pos: Vector
 			for e in enemies:
 				if e.global_position.distance_to(p.global_position) <= 5.0:
 					if e.has_method("take_damage"):
-						e.take_damage(p.physical_attack + dmg, p.global_position)
+						var reduced_damage := EnemyHurtbox.damage_after_defense(e, p.physical_attack + dmg)
+						e.take_damage(reduced_damage, p.global_position)
 						if e.get("velocity") != null:
 							var push_dir = (e.global_position - p.global_position).normalized()
 							e.velocity = push_dir * 800
@@ -138,7 +139,8 @@ static func execute(p: Node3D, skill_id: String, data: Dictionary, t_pos: Vector
 					if dist <= hit_radius:
 						hit_enemies[enemy] = true
 						if enemy.has_method("take_damage"):
-							enemy.take_damage(p_attack + wave_dmg, p_pos)
+							var reduced_damage := EnemyHurtbox.damage_after_defense(enemy, p_attack + wave_dmg)
+							enemy.take_damage(reduced_damage, p_pos)
 						if enemy.get("status_manager") != null:
 							enemy.status_manager.apply_effect("slow", slow_dur)
 		)
@@ -200,7 +202,8 @@ static func execute(p: Node3D, skill_id: String, data: Dictionary, t_pos: Vector
 			for e in enemies:
 				if e.global_position.distance_to(p.global_position) <= smash_radius:
 					if e.has_method("take_damage"):
-						e.take_damage(p.physical_attack + dmg, p.global_position)
+						var reduced_damage := EnemyHurtbox.damage_after_defense(e, p.physical_attack + dmg)
+						e.take_damage(reduced_damage, p.global_position)
 						if e.get("velocity") != null:
 							var push_dir = (e.global_position - p.global_position).normalized()
 							e.velocity = push_dir * 1500

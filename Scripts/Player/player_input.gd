@@ -82,7 +82,7 @@ func _unhandled_input(event):
 				
 				match w_type:
 					"staff":
-						player._fire_projectile("magic", false)
+						player.player_combat.start_staff_basic()
 					"crossbow":
 						player._fire_projectile("arrow", false)
 					"long_bow":

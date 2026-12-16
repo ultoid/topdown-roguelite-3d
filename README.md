@@ -136,7 +136,7 @@ Aset rambut dan jenggot lama sudah diarsipkan. Database kustomisasi dipertahanka
 
 ### Senjata dan equipment
 
-`ItemData` menyediakan `weapon_type`, `weapon_scene_path`, bonus stat, dan atribut elemen. Pedang satu tangan menggunakan model `w021.fbx` pada `HandAttachment/Slot_Weapon`. Model muncul ketika item bertipe `sword` dipasang; item pedang lain masih memakai model yang sama. Longbow memakai model `w081.fbx` dan teksturnya pada tangan kiri. Basic attack memiliki tiga ayunan dengan jangkauan 2,1 meter; tekan serang lagi saat ayunan berlangsung untuk melanjutkan combo. Setelah jeda satu detik atau interupsi, combo kembali ke awal. Heavy attack pedang memakai 30 EP dan cooldown 2 detik. Serangannya berputar sambil maju hingga 3 meter, mengenai setiap musuh di area satu kali, dan terhalang dinding. Basic longbow melewati draw, aim, dan recoil, dengan jangkauan 10 meter. Panah terlihat saat aim dan dilepaskan dari posisi busur. Heavy longbow memerlukan 30 EP; tahan klik kanan saat aim selama maksimal 2 detik untuk menaikkan damage dari 1× hingga 3×, lalu lepas untuk menembak. Saat menahan aim, pemain dapat bergerak dengan 50% kecepatan jalan. Durasi draw, jeda aim basic, dan recoil mengikuti attack speed; durasi charge penuh tetap 2 detik. Visual equipment lain masih perlu dibuat.
+`ItemData` menyediakan `weapon_type`, `weapon_scene_path`, bonus stat, dan atribut elemen. Pedang satu tangan menggunakan model `w021.fbx` pada `HandAttachment/Slot_Weapon`. Model muncul ketika item bertipe `sword` dipasang; item pedang lain masih memakai model yang sama. Longbow memakai model `w081.fbx` dan teksturnya pada tangan kiri. Basic attack memiliki tiga ayunan dengan jangkauan 2,1 meter; tekan serang lagi saat ayunan berlangsung untuk melanjutkan combo. Setelah jeda satu detik atau interupsi, combo kembali ke awal. Heavy attack pedang memakai 30 EP dan cooldown 2 detik. Serangannya berputar sambil maju hingga 3 meter, mengenai setiap musuh di area satu kali, dan terhalang dinding. Basic longbow melewati draw, aim, dan recoil, dengan jangkauan 15 meter. Panah terlihat saat aim dan dilepaskan dari posisi busur. Heavy longbow memerlukan 30 EP; tahan klik kanan saat aim selama maksimal 2 detik untuk menaikkan damage dari 1× hingga 2×, lalu lepas untuk menembak. Pengali critical diterapkan setelah damage charge dihitung. Saat menahan aim, pemain dapat bergerak dengan 50% kecepatan jalan. Durasi draw, jeda aim basic, dan recoil mengikuti attack speed; durasi charge penuh tetap 2 detik. Visual equipment lain masih perlu dibuat.
 
 ## Pengujian
 
@@ -146,7 +146,7 @@ Jalankan scene berikut dengan **F6**. Scene otomatis berhenti setelah mencetak h
 | --- | --- |
 | `Scenes/DevTools/target_leap_audit.tscn` | Lari ke target, EP, lompatan 3 meter, dan penghalang |
 | `Scenes/DevTools/aria_audit.tscn` | Jangkauan interaksi, melayang, heal, informasi, dan pergantian class |
-| `Scenes/DevTools/bow_audit.tscn` | Equip dan tekstur busur, animasi, charge 3×, EP, dinding, dan pembatalan |
+| `Scenes/DevTools/bow_audit.tscn` | Equip dan tekstur busur, animasi, charge 2×, EP, dinding, dan pembatalan |
 | `Scenes/DevTools/sword_heavy_audit.tscn` | Heavy pedang, gerakan maju, area, dinding, EP, dan pembatalan |
 | `Scenes/DevTools/sword_combo_audit.tscn` | Equip pedang, idle, tiga serangan, dan satu hit per ayunan |
 | `Scenes/DevTools/witch_audit.tscn` | Gerak mundur Witch, proyektil, dan defense fisik/magic |
