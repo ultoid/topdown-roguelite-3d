@@ -6,9 +6,9 @@ var modulate: Color = Color(1, 1, 1) # Dummy for 3D
 @export var damage: int = 5
 @export_enum("netral", "api", "air", "tanah", "udara", "listrik", "es", "besi", "suara", "cahaya", "kegelapan") var element: String = "netral"
 
-@export var chase_radius: float = 7.5
+@export var chase_radius: float = 16.0
 @export var ideal_min_dist: float = 2.3
-@export var ideal_max_dist: float = 4.0
+@export var ideal_max_dist: float = 12.0
 
 const GRAVITY := 20.0
 const WALK_PACE := 0.7
@@ -18,6 +18,7 @@ const HitReaction := preload("res://Scripts/System/hit_reaction.gd")
 var current_health: int
 var hit_reaction: HitReaction
 var hp_bar: ProgressBar = null
+var health_display: Node3D
 var knockback_velocity: Vector3 = Vector3.ZERO
 
 var is_chasing: bool = false
@@ -55,35 +56,10 @@ func _ready():
 	status_manager.setup(self)
 	current_health = max_health
 	
-	var sub_viewport = SubViewport.new()
-	sub_viewport.size = Vector2(100, 15)
-	sub_viewport.transparent_bg = true
-	sub_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	
-	hp_bar = ProgressBar.new()
-	hp_bar.min_value = 0
-	hp_bar.max_value = max_health
-	hp_bar.value = current_health
-	hp_bar.show_percentage = false
-	hp_bar.custom_minimum_size = Vector2(100, 15)
-	
-	var sb_bg = StyleBoxFlat.new()
-	sb_bg.bg_color = Color(0.1, 0.1, 0.1, 0.8)
-	var sb_fg = StyleBoxFlat.new()
-	sb_fg.bg_color = Color(0.8, 0.1, 0.1, 1.0)
-	hp_bar.add_theme_stylebox_override("background", sb_bg)
-	hp_bar.add_theme_stylebox_override("fill", sb_fg)
-	
-	sub_viewport.add_child(hp_bar)
-	add_child(sub_viewport)
-	
-	var hp_sprite = Sprite3D.new()
-	hp_sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	hp_sprite.position = Vector3(0, 1.8, 0) # Di atas kepala
-	hp_sprite.texture = sub_viewport.get_texture()
-	hp_sprite.no_depth_test = true
-	hp_sprite.pixel_size = 0.01
-	add_child(hp_sprite)
+	health_display = preload("res://Scripts/UI/enemy_health_bar.gd").new()
+	add_child(health_display)
+	health_display.configure(1.8, max_health)
+	hp_bar = health_display.hp_bar
 	
 	spawn_position = global_position
 	add_to_group("Enemy")
@@ -250,7 +226,7 @@ func take_damage(amount: int, knockback_source: Vector3 = Vector3.ZERO, atk_elem
 	if final_damage > 0 and not defeated:
 		hit_reaction.play(knockback_source, -sprite.global_basis.z)
 	if is_instance_valid(hp_bar):
-		hp_bar.value = current_health
+		health_display.show_damage(current_health, max_health)
 	
 	var dmg_color = Color(1, 1, 1) # Putih
 	if multiplier > 1.0: dmg_color = Color(1, 0.5, 0.2) # Orange (Super Effective)
@@ -277,18 +253,21 @@ func take_damage(amount: int, knockback_source: Vector3 = Vector3.ZERO, atk_elem
 
 func drop_loot():
 	if not is_inside_tree(): return
+	var level = get_tree().current_scene
+	if not level: return
+	var drop_position: Vector3 = level.to_local(global_position) if level is Node3D else global_position
 	if randf() > 0.5:
 		var coin_scene = load("res://Scenes/Items/coin.tscn")
 		if coin_scene:
 			var coin = coin_scene.instantiate()
-			coin.global_position = global_position
-			get_tree().current_scene.call_deferred("add_child", coin)
+			coin.position = drop_position
+			level.call_deferred("add_child", coin)
 			
 	var exp_scene = load("res://Scenes/Items/exp_gem.tscn")
 	if exp_scene:
 		var exp_gem = exp_scene.instantiate()
-		exp_gem.global_position = global_position
-		get_tree().current_scene.call_deferred("add_child", exp_gem)
+		exp_gem.position = drop_position
+		level.call_deferred("add_child", exp_gem)
 
 func spawn_damage_text(text_val: Variant, color: Color):
 	if not is_inside_tree(): return

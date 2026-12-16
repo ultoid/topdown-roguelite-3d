@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/DevTools/core_loop_arena.tscn" id="1"]
+[ext_resource type="Script" path="res://DevTools/kick_leap_audit.gd" id="2"]
+
+[node name="KickLeapAudit" instance=ExtResource("1")]
+script = ExtResource("2")

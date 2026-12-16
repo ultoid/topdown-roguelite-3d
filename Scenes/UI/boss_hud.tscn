@@ -2,15 +2,27 @@
 
 [ext_resource type="Script" path="res://Scripts/UI/boss_hud.gd" id="1_37p78"]
 
+[sub_resource type="StyleBoxFlat" id="boss_background"]
+bg_color = Color(0.09, 0.055, 0.045, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.75, 0.61, 0.45, 1)
+
+[sub_resource type="StyleBoxFlat" id="boss_fill"]
+bg_color = Color(0.72, 0.1, 0.08, 1)
+
 [node name="BossHUD" type="CanvasLayer" unique_id=576414922]
 script = ExtResource("1_37p78")
 
 [node name="BossHealthBar" type="ProgressBar" parent="." unique_id=309379391]
-modulate = Color(1, 0, 0, 1)
 anchor_left = 0.28
 anchor_right = 0.72
 offset_top = 53.0
 offset_bottom = 83.0
+theme_override_styles/background = SubResource("boss_background")
+theme_override_styles/fill = SubResource("boss_fill")
 show_percentage = false
 
 [node name="BossNameLabel" type="Label" parent="." unique_id=3343746]

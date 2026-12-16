@@ -1,6 +1,6 @@
 extends Node3D
 
-@export var speed := 7.5
+@export var speed := 14.0
 @export var lifetime := 1.8
 @export_flags_3d_physics var collision_mask := 1
 

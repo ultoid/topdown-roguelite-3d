@@ -3,6 +3,8 @@ class_name PlayerCombat
 
 # Jeda waktu (dalam detik) sebelum urutan combo direset kembali ke serangan pertama
 const COMBO_TIMEOUT: float = 1.0
+const KICK_LEAP_RANGE := 5.0
+const KICK_LEAP_STOP_DISTANCE := 1.1
 
 # Sequence counter untuk mencegah timer dari serangan lama mengaktifkan hitbox serangan baru
 var _attack_seq: int = 0
@@ -19,6 +21,30 @@ func cancel_attack():
 		player.sword_hitbox_area.deactivate()
 
 @onready var player: CharacterBody3D = get_parent()
+
+func _find_kick_target() -> Node3D:
+	if not player.is_on_floor():
+		return null
+	var best: Node3D = null
+	var best_distance := KICK_LEAP_RANGE
+	for candidate in get_tree().get_nodes_in_group("Enemy"):
+		if not candidate is CharacterBody3D or candidate.is_queued_for_deletion():
+			continue
+		if candidate.get("is_dead") or candidate.get("current_health") <= 0:
+			continue
+		var offset: Vector3 = candidate.global_position - player.global_position
+		var distance := Vector2(offset.x, offset.z).length()
+		if absf(offset.y) > 1.0 or distance > best_distance or distance < 0.01:
+			continue
+		var ray := PhysicsRayQueryParameters3D.create(
+			player.global_position + Vector3.UP, candidate.global_position + Vector3.UP, 1,
+			[player.get_rid(), candidate.get_rid()]
+		)
+		if not player.get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+			continue
+		best = candidate
+		best_distance = distance
+	return best
 
 func _execute_skill(skill_id: String, data: Dictionary, t_pos: Vector3, indicator: Node = null):
 	var skill_db = player.get_node_or_null("/root/SkillDB")
@@ -486,6 +512,20 @@ func attack(is_charge: bool):
 	player.play_anim(base_state_name)
 		
 	var current_attack_duration = base_dur / player.current_attack_speed
+	if is_charge and w_type in ["None", ""]:
+		var target := _find_kick_target()
+		if is_instance_valid(target):
+			var offset: Vector3 = target.global_position - player.global_position
+			offset.y = 0.0
+			var distance := offset.length()
+			player.last_direction = offset.normalized()
+			if player.sprite:
+				player.sprite.rotation.y = atan2(-player.last_direction.z, player.last_direction.x) + PI / 2.0
+			player.charge_lunge_duration = current_attack_duration * 0.35
+			player.charge_lunge_timer = player.charge_lunge_duration
+			player.charge_lunge_speed = maxf(0.0, distance - KICK_LEAP_STOP_DISTANCE) / player.charge_lunge_duration
+			var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+			player.velocity.y = gravity * current_attack_duration * 0.4
 	# Jika user belum menambahkan Method Track di AnimationPlayer, ini akan memanggil hitbox secara otomatis.
 	var seq = _attack_seq
 	var hit_start = 0.37 if is_charge and w_type in ["None", ""] else 0.3
@@ -1004,7 +1044,7 @@ func spawn_damage_text(amount: int, color: Color):
 	label.position = player.global_position + Vector3(0, 0.5, 0)
 	 
 	get_tree().current_scene.add_child(label)
-	var tween = get_tree().create_tween()
+	var tween = label.create_tween()
 	tween.tween_property(label, "global_position", label.global_position + Vector3(0, 0.5, 0), 0.6).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	tween.parallel().tween_property(label, "modulate:a", 0.0, 0.6).set_ease(Tween.EASE_IN)
 	tween.tween_callback(label.queue_free)
@@ -1023,7 +1063,7 @@ func spawn_floating_text(msg: String, color: Color):
 	label.modulate = color
 	get_tree().current_scene.add_child(label)
 	label.position = player.global_position + Vector3(0, 0.5, 0)
-	var tween = get_tree().create_tween()
+	var tween = label.create_tween()
 	tween.tween_property(label, "global_position", label.global_position + Vector3(0, 0.5, 0), 0.8).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	tween.parallel().tween_property(label, "modulate:a", 0.0, 0.8).set_ease(Tween.EASE_IN)
 	tween.tween_callback(label.queue_free)
@@ -1035,9 +1075,11 @@ func die():
 	if player.sword_hitbox_area and player.sword_hitbox_area.has_method("deactivate"):
 		player.sword_hitbox_area.deactivate()
 	if player.animation_tree: player.animation_tree.active = false
-	if player.animation_player:
+	if player.animation_player and player.animation_player.has_animation("Death"):
 		player.animation_player.play("Death")
-		await player.animation_player.animation_finished
+		var death_animation: Animation = player.animation_player.get_animation("Death")
+		if death_animation.loop_mode == Animation.LOOP_NONE:
+			await player.animation_player.animation_finished
 	player.emit_signal("player_died", player.survival_time, player.enemies_killed, player.level, player.coins)
 	
 	var go_scene = load("res://Scenes/UI/game_over_hud.tscn")

@@ -12,10 +12,12 @@ Animasi lama telah dipindahkan ke arsip di luar direktori proyek. Skeleton `Gene
 
 1. Buka `project.godot` dengan Godot **4.8 .NET**. Proyek menggunakan fitur C# dan renderer Forward Plus.
 2. Untuk menguji combat tanpa memengaruhi map utama, buka `Scenes/DevTools/combat_audit_arena.tscn`, lalu tekan **F6**.
-3. Untuk menjalankan scene utama sesuai `project.godot`, tekan **F5**. Pengaturan saat ini menunjuk ke `Scenes/Entities/player.tscn`; untuk pengujian dalam dunia, pilih map atau arena yang memiliki kamera dan lantai.
+3. Tekan **F5** untuk menjalankan dungeon sebagai scene utama.
 4. Jika scene diubah di luar editor, amankan perubahan yang belum disimpan sebelum memuat ulang scene dari disk.
 
 Untuk menguji progresi Fighter level 1, buka `Scenes/DevTools/core_loop_arena.tscn` lalu tekan **F6**. Mulai dengan tangan kosong, kalahkan Goblin pertama, ambil gem EXP, lalu buka menu karakter (**C**) untuk memakai stat point dan mencoba Leather Armor. Cari Goblin kedua di ujung arena. Setup Fighter level 40 masih tersedia untuk debugging. Lihat [action plan](ACTION_PLAN_CORE_LOOP.md) untuk hasil audit dan pekerjaan berikutnya.
+
+Untuk mencoba dungeon, buka `Scenes/Dungeons/horde_dungeon.tscn` dan tekan **F6**. Jelajahi ruangan dan koridor berpola petak. Kalahkan 12 musuh melee dan ranged yang tersebar secara acak untuk membuka ruang Bovian, lalu kalahkan boss. Kemenangan memberi 30 EXP dan 50 koin langsung, selain drop musuh. Jika pemain mati sebelum boss kalah, dungeon gagal. Arena ini masih prototipe; penyimpanan progres dungeon belum tersedia. Audit otomatis tersedia di `Scenes/DevTools/dungeon_audit.tscn`.
 
 ## Kontrol PC
 
@@ -41,6 +43,7 @@ Di menu F10, tombol gerak, lari, lompat/roll, dan serangan dapat diubah. Ada ops
 - Input basic attack yang ditekan menjelang akhir serangan disimpan maksimal 0,2 detik. Buffer dibatalkan saat roll atau serangan diinterupsi.
 - Hitbox melee memeriksa jarak, sudut ke depan, perbedaan tinggi, dan penghalang pada physics layer 1. Setiap target hanya terkena sekali selama satu aktivasi hitbox. Ini masih perlu diuji pada berbagai ukuran musuh dan medan.
 - Heavy attack tangan kosong memakai animasi tendangan, biaya 30 EP, dan cooldown 2 detik. Durasi dasarnya 1 detik sebelum pengaruh attack speed; damage dasar dua kali physical attack sebelum efek lain.
+- Jika musuh hidup dalam radius 5 meter dan tidak terhalang dinding, heavy attack tangan kosong membuat player melompat ke arah musuh terdekat sebelum tendangan. Tanpa target yang memenuhi syarat, player menendang di tempat.
 
 Nilai ini belum merupakan hasil balancing akhir.
 
@@ -49,7 +52,7 @@ Nilai ini belum merupakan hasil balancing akhir.
 | Lokasi | Fungsi |
 | --- | --- |
 | `Scenes/Entities/player.tscn` | Player, AnimationTree, AnimationPlayer, dan hitbox |
-| `Scenes/visual_player.tscn` | Model modular dan `GeneralSkeleton` |
+| `Scenes/Entities/luneth_visual.tscn` | Model Luneth dan animasi gameplay |
 | `Scripts/Player/` | Input, movement, combat, stat, visual, HUD, dan life skill player |
 | `Scripts/Enemy/` | Musuh melee, ranged, boss, dan hurtbox |
 | `Scenes/item_db.tscn`, `Scripts/System/item_data.gd` | Data item dan equipment |
@@ -58,7 +61,7 @@ Nilai ini belum merupakan hasil balancing akhir.
 | `Scripts/System/status_effect_manager.gd` | Status effect pada karakter dan musuh |
 | `Scenes/LifeSkills/` | Resource node dan foraging |
 | `Scenes/DevTools/` | Arena dan scene pengujian developer |
-| `Assets/Models/Animation/Locomotion/` | Clip idle, walk, dan run aktif |
+| `Assets/Models/Player/Luneth/gameplay_animations.res` | Library animasi aktif Luneth |
 | `Assets/Models/Animation/Unarmed/` | FBX referensi dan clip hasil retarget tangan kosong |
 
 Autoload utama: `Global`, `ItemDB`, `SkillDB`, `CustomizationDB`, dan `PlayerHUD`. `Global` menyimpan state permainan, class, inventory, equipment, dan input bawaan.
@@ -87,13 +90,13 @@ Struktur aktif menggunakan `AnimationTree` dengan `BaseStateMachine` dan clip di
 3. Simpan animasi hasil retarget sebagai resource mandiri, daftarkan di `AnimationPlayer`, lalu hubungkan ke state `AnimationTree` yang sesuai.
 4. Uji pose, arah, loop, tinggi kaki, transisi, dan gerakan root di editor serta saat game berjalan. Periksa timing hitbox untuk animasi serangan.
 
-Clip aktif: `idle.tres`, `walk.tres`, `run.tres`, `punch_reference.tres`, `kick_reference.tres`, `jump_reference.tres`, dan `roll_reference.tres`. Pukulan, tendangan, lompat, dan roll berasal dari FBX referensi Mixamo. Idle dibuat dari pose dasar; walk dan run memakai clip yang telah disesuaikan. Retarget dan kualitas visual perlu diperiksa setiap kali sumber berubah.
+Clip aktif dalam `gameplay_animations.res`: `idle`, `walk`, `run`, `punch`, `kick`, `jump`, dan `roll`. Pukulan, tendangan, lompat, dan roll berasal dari FBX referensi Mixamo. Retarget dan kualitas visual perlu diperiksa setiap kali sumber berubah.
 
 Script `player.gd` masih memiliki pencarian state berdasarkan jenis senjata dan fallback, tetapi state khusus senjata belum dibangun ulang. Jangan menambahkan Call Method Track hitbox tanpa menyesuaikan timer di `player_combat.gd`, karena kedua mekanisme dapat mengaktifkan hitbox dua kali.
 
 ## Panduan menambah konten
 
-### NPC dan musuh
+### Musuh
 
 Untuk NPC, instance `Scenes/Entities/npc.tscn` di map. Atur `npc_name`, `dialogue_lines`, dan `npc_type` di Inspector. Tipe yang tersedia: `Talk`, `Merchant`, `Portal`, `DebugStatus`, `ClassChanger`, dan `Healer`; daftar barang merchant ada pada `merchant_items`.
 
@@ -119,7 +122,7 @@ Data dapat disiapkan dalam Excel/CSV untuk membantu integrasi, tetapi tidak dija
 
 Instance `Scenes/LifeSkills/resource_node.tscn` untuk sumber seperti batu atau pohon, dan `foraging_node.tscn` untuk tanaman. Atur `yield_item`, `yield_amount`, dan `respawn_time`; resource node juga memiliki `required_tool` dan `required_cycles`. Pastikan ID hasil tersedia di ItemDB.
 
-Untuk rambut dan jenggot, lihat `Scenes/visual_player.tscn`, `Scripts/Player/player_visual.gd`, `Scenes/customization_db.tscn`, dan `Scenes/DevTools/PartAlignmentTool.tscn`. Script visual dapat menggabungkan bone tambahan yang ditemukan pada bagian yang dikonfigurasi. Workflow database rambut/jenggot, alignment, dan physics bone masih perlu diverifikasi pada struktur skeleton terbaru.
+Aset rambut dan jenggot lama sudah diarsipkan. Database kustomisasi dipertahankan tanpa pilihan model lama; integrasi kustomisasi untuk Luneth perlu dibuat kembali.
 
 ### Senjata dan equipment
 
@@ -142,7 +145,7 @@ Pengujian otomatis tidak menggantikan pemeriksaan visual atau playtest. Uji sudu
 
 ## Masalah dan pekerjaan terbuka
 
-- Godot 4.8 melaporkan error registrasi anggota Terrain3D saat startup pada pengujian headless. Kompatibilitas plugin perlu diperiksa; beberapa map juga mengeluarkan peringatan tekstur tanpa mipmap.
+- Terrain3D dan demo-nya diarsipkan di luar proyek karena dungeon tidak memakainya. Audit headless terbaru tidak lagi menunjukkan error registrasi Terrain3D.
 - `Slot_Weapon` belum ditemukan pada player aktif. Integrasi visual equipment dan animasi khusus senjata belum selesai.
 - `soul_drain` pernah gagal mengenali target terkena curse karena pemeriksaan properti yang berbeda. Skill Heal juga menghasilkan error tween `Vector3`/`Color`. Keduanya masih perlu diperbaiki dan diuji.
 - Catatan lama melaporkan perbedaan nama skin bind tulang jari. Pemeriksaan terakhir tidak menemukan nama bind yang hilang pada mesh yang diperiksa, tetapi deformasi jari tetap memerlukan verifikasi visual.

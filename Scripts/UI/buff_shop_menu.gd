@@ -88,5 +88,5 @@ func _buy_buff(index: int):
 func _close_menu():
 	get_tree().paused = false
 	queue_free()
-	# Karena ini adalah hadiah boss, setelah selesai pemain pulang ke kota!
-	get_tree().change_scene_to_file("res://Scenes/Maps/forest.tscn")
+	# Kembali ke dungeon setelah selesai memilih hadiah.
+	get_tree().change_scene_to_file("res://Scenes/Dungeons/horde_dungeon.tscn")

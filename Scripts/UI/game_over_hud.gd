@@ -5,24 +5,27 @@ extends CanvasLayer
 @onready var btn_restart = get_node_or_null("GameOverPanel/Button")
 
 var btn_resurrect: Button = null
+var dungeon_run := false
 
 func _ready():
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	dungeon_run = not get_tree().get_nodes_in_group("DungeonRun").is_empty()
 	
 
 	if panel:
 		panel.visible = false
 		if btn_restart:
-			btn_restart.text = "Kembali ke Kota"
+			btn_restart.text = "Coba Lagi" if dungeon_run else "Ke Dungeon"
 			if btn_restart.is_connected("pressed", Callable(self, "_on_restart_button_pressed")):
 				btn_restart.disconnect("pressed", Callable(self, "_on_restart_button_pressed"))
-			btn_restart.pressed.connect(_on_town_pressed)
+			btn_restart.pressed.connect(_on_retry_pressed if dungeon_run else _on_town_pressed)
 			
 		btn_resurrect = Button.new()
 		btn_resurrect.text = "Bangkit Kembali (100 G)"
 		btn_resurrect.position = Vector2(250, 249)
 		panel.add_child(btn_resurrect)
 		btn_resurrect.pressed.connect(_on_resurrect_pressed)
+		btn_resurrect.visible = not dungeon_run
 
 func show_game_over(survival_time: float, enemies_killed: int, level: int, coins: int):
 	if panel:
@@ -36,10 +39,11 @@ func show_game_over(survival_time: float, enemies_killed: int, level: int, coins
 
 func _on_town_pressed():
 	get_tree().paused = false
-	var town_scene = "res://Scenes/Items/grinding_camp.tscn" # Default town/maincity
-	if ResourceLoader.exists("res://Scenes/Maps/forest.tscn"):
-		town_scene = "res://Scenes/Maps/forest.tscn"
-	get_tree().change_scene_to_file(town_scene)
+	get_tree().change_scene_to_file("res://Scenes/Dungeons/horde_dungeon.tscn")
+
+func _on_retry_pressed():
+	get_tree().paused = false
+	get_tree().reload_current_scene()
 
 func _on_resurrect_pressed():
 	if Global.coins >= 100:

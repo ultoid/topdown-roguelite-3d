@@ -1,0 +1,175 @@
+extends Node
+
+func _ready() -> void:
+	var dungeon = $HordeDungeon
+	await get_tree().process_frame
+	var minimap = dungeon.get_node("DungeonUI/Minimap")
+	var guide = dungeon.get_node("DungeonUI")
+	if not guide.notice.visible or not "BERSIHKAN DUNGEON" in guide.notice.text:
+		_fail("Instruksi masuk tidak tampil")
+		return
+	var help_key := InputEventKey.new()
+	help_key.keycode = KEY_F1
+	help_key.pressed = true
+	guide._unhandled_key_input(help_key)
+	if not guide.help.visible or not guide._binding("basic_attack") in guide.help.text:
+		_fail("Bantuan tidak menampilkan tombol aktif")
+		return
+	guide._unhandled_key_input(help_key)
+	if guide.help.visible:
+		_fail("Bantuan tidak dapat ditutup")
+		return
+	var saved_position: Vector3 = dungeon.player.position
+	dungeon.player.position = dungeon._world_tile(Vector2i(0, -4))
+	guide._process(0.0)
+	if not "Gerbang terkunci" in guide.notice.text:
+		_fail("Pesan gerbang tidak tampil")
+		return
+	dungeon.player.position = saved_position
+	if minimap.revealed.size() != 49 or not minimap.revealed.has(Vector2i(0, 10)) or minimap.revealed.has(Vector2i(0, 0)):
+		_fail("Minimap tidak membuka ruangan awal dengan benar")
+		return
+	var start_position: Vector3 = dungeon.player.position
+	dungeon.player.position = dungeon._world_tile(Vector2i(0, 6))
+	minimap._update_player_tile()
+	if not minimap.revealed.has(Vector2i(0, 6)) or not minimap.revealed.has(Vector2i(1, 6)) or minimap.revealed.has(Vector2i(0, 0)):
+		_fail("Minimap tidak membuka koridor dengan benar")
+		return
+	var explored_count: int = minimap.revealed.size()
+	dungeon.player.position = start_position
+	minimap._update_player_tile()
+	if minimap.revealed.size() != explored_count or minimap.player_tile != Vector2i(0, 10):
+		_fail("Minimap tidak menyimpan petak yang sudah dijelajahi")
+		return
+	if dungeon.enemies.size() != 12 or not is_instance_valid(dungeon.boss_gate) or is_instance_valid(dungeon.boss):
+		_fail("Musuh atau gerbang awal tidak sesuai")
+		return
+	var types := {}
+	var positions := {}
+	for enemy in dungeon.enemies:
+		types[enemy.scene_file_path] = true
+		positions[enemy.position] = true
+	if types.size() != 2 or positions.size() != 12:
+		_fail("Jenis atau posisi musuh tidak sesuai")
+		return
+	var test_enemy = dungeon.enemies[0]
+	var enemy_position: Vector3 = test_enemy.position
+	if minimap._is_enemy_visible(test_enemy):
+		_fail("Musuh di ruangan belum dijelajahi terlihat di minimap")
+		return
+	test_enemy.position = dungeon._world_tile(Vector2i(1, 10))
+	if not minimap._is_enemy_visible(test_enemy):
+		_fail("Musuh di ruangan yang dijelajahi tidak terlihat")
+		return
+	test_enemy.position = enemy_position
+	# Check that all floor tiles form one connected map.
+	var visited := {Vector2i(0, 10): true}
+	var pending: Array[Vector2i] = [Vector2i(0, 10)]
+	while not pending.is_empty():
+		var tile: Vector2i = pending.pop_back()
+		for direction in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var next: Vector2i = tile + direction
+			if dungeon.floor_tiles.has(next) and not visited.has(next):
+				visited[next] = true
+				pending.append(next)
+	if visited.size() != dungeon.floor_tiles.size():
+		_fail("Sebagian lantai tidak terhubung")
+		return
+	for enemy in dungeon.enemies.duplicate():
+		enemy.take_damage(10000)
+	await get_tree().create_timer(0.4).timeout
+	if not dungeon.boss_room_open or is_instance_valid(dungeon.boss_gate) or is_instance_valid(dungeon.boss):
+		_fail("Gerbang gagal terbuka atau boss muncul terlalu awal")
+		return
+	if not "RUANG BOSS TERBUKA" in guide.notice.text:
+		_fail("Pemberitahuan boss tidak tampil")
+		return
+	var original_camera := get_viewport().get_camera_3d()
+	dungeon.player.position = dungeon._world_tile(Vector2i(0, -8))
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if not dungeon.boss_intro_started or not is_instance_valid(dungeon.boss) or dungeon.player.process_mode != Node.PROCESS_MODE_DISABLED:
+		_fail("Cutscene tidak dimulai saat masuk ruangan")
+		return
+	var intro_hp: int = dungeon.boss.current_health
+	dungeon.boss.take_damage(10)
+	if dungeon.boss.current_health != intro_hp or get_viewport().get_camera_3d() == original_camera:
+		_fail("Proteksi atau kamera cutscene gagal")
+		return
+	var intro = dungeon.get_node("BovianIntro")
+	await get_tree().create_timer(2.7).timeout
+	if not is_instance_valid(intro) or not is_instance_valid(intro.roar_skeleton):
+		_fail("Pose auman tidak dimulai")
+		return
+	var shoulder: int = intro.roar_skeleton.find_bone("L_kata")
+	if shoulder < 0 or not intro.roar_original.has(shoulder) or intro.roar_skeleton.get_bone_pose_rotation(shoulder).angle_to(intro.roar_original[shoulder]) < 0.3:
+		_fail("Lengan tidak bergerak saat auman")
+		return
+	await intro.finished
+	if not dungeon.boss_intro_finished or dungeon.player.process_mode == Node.PROCESS_MODE_DISABLED or get_viewport().get_camera_3d() != original_camera:
+		_fail("Cutscene tidak mengembalikan kamera dan kontrol")
+		return
+	dungeon.boss.set_physics_process(false)
+	if dungeon.boss.global_position.distance_to(dungeon.to_global(dungeon._world_tile(Vector2i(0, -10)))) > 0.5:
+		_fail("Boss tidak mendarat di tengah ruangan")
+		return
+	minimap._reveal_at(minimap._tile_for(dungeon.boss))
+	if not minimap._is_enemy_visible(dungeon.boss):
+		_fail("Boss tidak terlihat setelah ruangannya dijelajahi")
+		return
+	var player = dungeon.player
+	player.position = saved_position
+	player.velocity = Vector3.ZERO
+	var coins: int = player.coins
+	var class_exp: int = Global.class_exp[Global.current_class]
+	var class_level: int = Global.class_levels[Global.current_class]
+	var boss_position: Vector3 = dungeon.boss.global_position
+	var original_time_scale := Engine.time_scale
+	dungeon.boss.take_damage(10000)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if not is_equal_approx(Engine.time_scale, original_time_scale * 0.25):
+		_fail("Slow motion tidak dimulai")
+		return
+	await get_tree().create_timer(0.85, true, false, true).timeout
+	if not is_equal_approx(Engine.time_scale, original_time_scale):
+		_fail("Kecepatan game tidak dipulihkan")
+		return
+	if not is_instance_valid(dungeon.boss) or dungeon.completed:
+		_fail("Boss menghilang sebelum animasi tumbang")
+		return
+	await get_tree().create_timer(1.05).timeout
+	if not is_instance_valid(dungeon.boss) or dungeon.completed or dungeon.boss.visuals.rotation.x < 1.2:
+		_fail("Boss belum tumbang sebelum menghilang")
+		return
+	var body := dungeon.boss.get_node("Visuals/Bovian/Skeleton3D/Body") as GeometryInstance3D
+	if body.transparency <= 0.05 or body.transparency >= 1.0:
+		_fail("Boss tidak memudar secara bertahap")
+		return
+	await get_tree().create_timer(1.0).timeout
+	var boss_drops := 0
+	for child in get_children():
+		if child.scene_file_path in ["res://Scenes/Items/coin.tscn", "res://Scenes/Items/exp_gem.tscn"] and child.global_position.distance_to(boss_position) < 3.0:
+			boss_drops += 1
+	if boss_drops != 8:
+		_fail("Drop boss tidak tetap dekat posisi kematian")
+		return
+	if not dungeon.completed or player.coins != coins + 50:
+		_fail("Dungeon atau hadiah koin gagal")
+		return
+	if not guide.result.visible or not "30 EXP + 50 koin" in guide.result.text:
+		_fail("Hasil kemenangan tidak menampilkan hadiah")
+		return
+	if Global.class_exp[Global.current_class] == class_exp and Global.class_levels[Global.current_class] == class_level:
+		_fail("Hadiah EXP tidak diberikan")
+		return
+	dungeon._on_boss_died()
+	if player.coins != coins + 50:
+		_fail("Hadiah diberikan lebih dari sekali")
+		return
+	print("DUNGEON AUDIT PASS: connected rooms, two enemy types, gate, boss and rewards")
+	get_tree().quit(0)
+
+func _fail(message: String) -> void:
+	push_error("DUNGEON AUDIT FAIL: " + message)
+	get_tree().quit(1)

@@ -4,7 +4,7 @@
     <EnableDynamicLoading>true</EnableDynamicLoading>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="com.IvanMurzak.McpPlugin" Version="9.0.1" />
+    <PackageReference Include="com.IvanMurzak.McpPlugin" Version="9.1.1" />
     <PackageReference Include="com.IvanMurzak.McpPlugin.Rql" Version="9.0.1" />
     <PackageReference Include="com.IvanMurzak.Rql" Version="0.6.1" />
     <PackageReference Include="com.IvanMurzak.CodeExec" Version="0.5.1" Condition="'$(Configuration)' != 'ExportDebug' and '$(Configuration)' != 'ExportRelease'" />

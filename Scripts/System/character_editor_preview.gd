@@ -22,6 +22,15 @@ func _ready() -> void:
 		var idle := preview_player.get_animation(idle_animation).duplicate() as Animation
 		idle.loop_mode = Animation.LOOP_LINEAR
 		library.add_animation(&"idle", idle)
+		if animation_player_path == NodePath("Bovian/AnimationPlayer"):
+			var actions := load("res://Assets/Models/Enemy/Bovian/editor_action_previews.tres") as AnimationLibrary
+			if actions:
+				for animation_name in actions.get_animation_list():
+					library.add_animation(animation_name, actions.get_animation(animation_name).duplicate())
+		elif animation_player_path == NodePath("enemy_model/AnimationPlayer"):
+			var walk := load("res://Assets/Models/Enemy/goblin_walk.tres") as Animation
+			if walk:
+				library.add_animation(&"walk", walk.duplicate())
 		if preview_player.has_animation_library(&"editor_preview"):
 			preview_player.remove_animation_library(&"editor_preview")
 		preview_player.add_animation_library(&"editor_preview", library)
@@ -30,7 +39,7 @@ func _ready() -> void:
 		preview_player.advance(0.0)
 
 func _process(delta: float) -> void:
-	if Engine.is_editor_hint() and animate_preview and is_instance_valid(preview_player):
+	if Engine.is_editor_hint() and animate_preview and is_instance_valid(preview_player) and preview_player.assigned_animation == &"editor_preview/idle":
 		preview_player.advance(delta)
 	if Engine.is_editor_hint() and face_player_in_range:
 		var actor := get_parent() as Node3D

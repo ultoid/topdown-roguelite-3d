@@ -400,6 +400,7 @@ func _physics_process(delta):
 			# Saat menyerang, karakter tidak bisa berlari/berjalan (diam di tempat)
 			player.velocity.x = 0
 			player.velocity.z = 0
+			player.velocity.y = current_y_velocity
 			
 		player.move_and_slide()
 		return

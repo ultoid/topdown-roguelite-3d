@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://DevTools/boss_debug_audit.gd" id="1"]
+[ext_resource type="PackedScene" path="res://Scenes/Dungeons/horde_dungeon.tscn" id="2"]
+
+[node name="BossDebugAudit" type="Node"]
+script = ExtResource("1")
+
+[node name="HordeDungeon" parent="." instance=ExtResource("2")]

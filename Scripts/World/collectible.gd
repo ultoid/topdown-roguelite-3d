@@ -7,6 +7,7 @@ enum ItemType { COIN, EXP }
 var player: Node3D = null
 var magnet_speed: float = 0.0
 var picked_up: bool = false
+var spawn_tween: Tween
 
 # Jarak agar item mulai tersedot ke player
 const MAGNET_DISTANCE: float = 5.0
@@ -16,8 +17,8 @@ const PICKUP_DISTANCE: float = 0.6
 func _ready():
 	# Item terlempar sedikit secara acak saat spawn
 	var random_offset = Vector3(randf_range(-0.5, 0.5), 0, randf_range(-0.5, 0.5))
-	var tween = get_tree().create_tween()
-	tween.tween_property(self, "global_position", global_position + random_offset, 0.4)\
+	spawn_tween = get_tree().create_tween()
+	spawn_tween.tween_property(self, "global_position", global_position + random_offset, 0.4)\
 		.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	
 	# Cari player langsung — tidak bergantung pada signal collision
@@ -38,6 +39,8 @@ func _physics_process(delta):
 	
 	# Jika dalam radius magnet → terbang mengejar player
 	if distance <= MAGNET_DISTANCE:
+		if spawn_tween and spawn_tween.is_running():
+			spawn_tween.kill()
 		magnet_speed = min(magnet_speed + 15.0 * delta, 20.0)
 		var direction = (player.global_position - global_position).normalized()
 		global_position += direction * magnet_speed * delta

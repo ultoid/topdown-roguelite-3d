@@ -37,4 +37,3 @@ theme_override_font_sizes/font_size = 18
 text = "Summary"
 horizontal_alignment = 1
 
-[connection signal="pressed" from="GameOverPanel/Button" to="." method="_on_restart_button_pressed"]

@@ -12,6 +12,7 @@ const LANDING_CLEARANCE_SPEED := 3.2
 const COIN := preload("res://Scenes/Items/coin.tscn")
 const EXP_GEM := preload("res://Scenes/Items/exp_gem.tscn")
 const HitReaction := preload("res://Scripts/System/hit_reaction.gd")
+const LandingImpact := preload("res://Scripts/Enemy/bovian_impact.gd")
 
 @export var boss_name := "Bovian"
 @export var speed := WALK_PACE
@@ -26,6 +27,15 @@ const HitReaction := preload("res://Scripts/System/hit_reaction.gd")
 var modulate := Color.WHITE # StatusEffectManager expects a modulate property.
 var current_health: int
 var is_dead := false
+var intro_invulnerable := false
+var defeat_slow_active := false
+var previous_time_scale := 1.0
+var defeat_time_scale := 0.25
+var defeat_skeleton: Skeleton3D
+var defeat_original: Dictionary = {}
+var defeat_hand_index := -1
+var defeat_weapon_index := -1
+var defeat_weapon_grip := Transform3D.IDENTITY
 var hit_reaction: HitReaction
 var state := State.GROUND
 var player: CharacterBody3D
@@ -77,12 +87,13 @@ func _ready() -> void:
 	health_changed.emit(current_health, max_health)
 
 func _exit_tree() -> void:
+	_restore_defeat_time_scale()
 	for body in jump_contacts:
 		if is_instance_valid(body):
 			body.remove_collision_exception_with(self)
 
 func _physics_process(delta: float) -> void:
-	if is_dead:
+	if is_dead or intro_invulnerable:
 		return
 	if not is_instance_valid(player):
 		player = get_tree().get_first_node_in_group("Player") as CharacterBody3D
@@ -264,6 +275,15 @@ func _land() -> void:
 	attack_cooldown = maxf(attack_cooldown, 0.95)
 	_set_horizontal_motion(Vector3.ZERO)
 	animation_player.seek(landing_time, true)
+	var level := get_tree().current_scene
+	if level:
+		var impact := LandingImpact.new()
+		impact.name = "BovianImpact"
+		impact.radius = slam_radius
+		level.add_child(impact)
+		impact.global_position = global_position
+	if is_instance_valid(player) and player.has_method("apply_camera_shake"):
+		player.apply_camera_shake(14.0, 0.35)
 	if is_instance_valid(player):
 		var warned_offset := player.global_position - jump_target
 		if Vector2(warned_offset.x, warned_offset.z).length_squared() <= slam_radius * slam_radius:
@@ -331,7 +351,7 @@ func _hit_player(center: Vector3, reach: float, height: float, amount: int, forw
 		player.take_damage(amount, center, element)
 
 func take_damage(amount: int, knockback_source: Vector3 = Vector3.ZERO, atk_elements: Array = ["netral"], _kb_force: float = 3.464) -> void:
-	if is_dead:
+	if is_dead or intro_invulnerable:
 		return
 	var multiplier := Global.get_element_multiplier(atk_elements, element)
 	if is_zero_approx(multiplier):
@@ -368,6 +388,34 @@ func take_damage(amount: int, knockback_source: Vector3 = Vector3.ZERO, atk_elem
 			knockback_velocity = Vector3(away.x, 0.0, away.z).normalized() * 0.5
 
 func _finish_defeat() -> void:
+	previous_time_scale = Engine.time_scale
+	defeat_time_scale = previous_time_scale * 0.25
+	defeat_slow_active = true
+	Engine.time_scale = defeat_time_scale
+	if is_instance_valid(player):
+		player.apply_camera_shake(11.0, 0.18)
+	collision_layer = 0
+	collision_mask = 0
+	$Hurtbox.set_deferred("monitorable", false)
+	animation_player.stop()
+	_prepare_defeat_pose()
+	var floor_position := _defeat_floor_position()
+	var collapse := create_tween().set_parallel(true).set_ignore_time_scale(true)
+	collapse.tween_property(visuals, "rotation:x", 0.5, 0.55).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	collapse.tween_property(self, "global_position:y", floor_position.y, 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await get_tree().create_timer(0.6, true, false, true).timeout
+	_restore_defeat_time_scale()
+	var fall := create_tween().set_parallel(true)
+	fall.tween_property(visuals, "rotation:x", 1.38, 0.7).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	fall.tween_method(_set_defeat_pose, 0.0, 1.0, 0.7).set_trans(Tween.TRANS_SINE)
+	await fall.finished
+	await get_tree().create_timer(0.2).timeout
+	var fade := create_tween().set_parallel(true)
+	for geometry in visuals.find_children("*", "GeometryInstance3D", true, false):
+		fade.tween_property(geometry, "transparency", 1.0, 0.9)
+	# Ensure the sequence finishes even if an alternative visual has no mesh.
+	fade.tween_interval(0.9)
+	await fade.finished
 	var level := get_tree().current_scene
 	if level:
 		var hud := level.get_node_or_null("BossHUD")
@@ -386,10 +434,58 @@ func _finish_defeat() -> void:
 	boss_died.emit()
 	queue_free()
 
+
+
+func _prepare_defeat_pose() -> void:
+	defeat_skeleton = get_node_or_null("Visuals/Bovian/Skeleton3D") as Skeleton3D
+	if not defeat_skeleton:
+		return
+	for bone_name in ["hara", "mune", "kubi", "L_kata", "R_kata", "L_hiji", "R_hiji"]:
+		var index := defeat_skeleton.find_bone(bone_name)
+		if index >= 0:
+			defeat_original[index] = defeat_skeleton.get_bone_pose_rotation(index)
+	defeat_hand_index = defeat_skeleton.find_bone("R_tekubi")
+	defeat_weapon_index = defeat_skeleton.find_bone("f064_w")
+	if defeat_hand_index >= 0 and defeat_weapon_index >= 0:
+		defeat_weapon_grip = defeat_skeleton.get_bone_global_pose(defeat_hand_index).affine_inverse() * defeat_skeleton.get_bone_global_pose(defeat_weapon_index)
+
+func _set_defeat_pose(weight: float) -> void:
+	if not is_instance_valid(defeat_skeleton):
+		return
+	var rotations := {
+		"hara": Vector3(0.24, 0, 0), "mune": Vector3(0.2, 0, 0),
+		"kubi": Vector3(0.35, 0, 0), "L_kata": Vector3(0.35, 0, 0.35),
+		"R_kata": Vector3(0.35, 0, -0.35), "L_hiji": Vector3(0.25, 0, 0),
+		"R_hiji": Vector3(0.25, 0, 0)
+	}
+	for bone_name in rotations:
+		var index := defeat_skeleton.find_bone(bone_name)
+		if index >= 0 and defeat_original.has(index):
+			var offset := Quaternion.from_euler(rotations[bone_name] * weight)
+			defeat_skeleton.set_bone_pose_rotation(index, (defeat_original[index] * offset).normalized())
+	if defeat_hand_index >= 0 and defeat_weapon_index >= 0:
+		defeat_skeleton.set_bone_global_pose(defeat_weapon_index, defeat_skeleton.get_bone_global_pose(defeat_hand_index) * defeat_weapon_grip)
+
+func _defeat_floor_position() -> Vector3:
+	var excluded: Array[RID] = [get_rid()]
+	for character in _jump_characters():
+		excluded.append(character.get_rid())
+	var ray := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP, global_position - Vector3.UP * 30.0, 1, excluded)
+	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+	return hit.position if not hit.is_empty() else global_position
+
+func _restore_defeat_time_scale() -> void:
+	if not defeat_slow_active:
+		return
+	if is_equal_approx(Engine.time_scale, defeat_time_scale):
+		Engine.time_scale = previous_time_scale
+	defeat_slow_active = false
+
 func _drop_reward(scene: PackedScene, level: Node) -> void:
 	var reward := scene.instantiate() as Node3D
+	var drop_position := global_position + Vector3(randf_range(-1.45, 1.45), 0.0, randf_range(-1.45, 1.45))
+	reward.position = level.to_local(drop_position) if level is Node3D else drop_position
 	level.add_child(reward)
-	reward.global_position = global_position + Vector3(randf_range(-1.45, 1.45), 0.0, randf_range(-1.45, 1.45))
 
 func spawn_damage_text(value: Variant, color: Color) -> void:
 	var level := get_tree().current_scene
