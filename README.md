@@ -23,7 +23,7 @@ Untuk mencoba dungeon, buka `Scenes/Dungeons/horde_dungeon.tscn` dan tekan **F6*
 
 Buka `Scenes/Dungeons/horde_dungeon.tscn`. Node `DungeonLayout` berisi `Floors`, `Walls`, dan `BossGate`. Tiap tile lantai atau dinding memiliki mesh dan collision sebagai anak, sehingga keduanya ikut bergerak saat node tile dipindahkan. Tile memakai ukuran 3 × 3 meter; duplikasikan dan pindahkan mengikuti grid agar data lantai minimap tetap selaras. Resource mesh, bentuk collision, dan material dipakai bersama; gunakan **Make Unique** sebelum mengubah salah satunya untuk satu tile saja.
 
-Posisi spawn, batas ruangan minimap, ruang boss, dan gerbang masih memakai koordinat denah saat ini di script. Jika bentuk ruangan diubah besar, sesuaikan juga `Scripts/World/dungeon_run.gd` dan `Scripts/UI/dungeon_minimap.gd`, lalu jalankan `Scenes/DevTools/dungeon_audit.tscn`.
+Posisi spawn, batas ruangan minimap, ruang boss, dan gerbang masih memakai koordinat denah saat ini di script. Musuh biasa muncul dengan arah acak dan akan menghadap pemain saat mengejar atau menyerang. Jika bentuk ruangan diubah besar, sesuaikan juga `Scripts/World/dungeon_run.gd` dan `Scripts/UI/dungeon_minimap.gd`, lalu jalankan `Scenes/DevTools/dungeon_audit.tscn`.
 
 ## Kontrol PC
 

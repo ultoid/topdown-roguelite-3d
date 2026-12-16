@@ -46,11 +46,13 @@ func _ready() -> void:
 		return
 	var types := {}
 	var positions := {}
+	var facings := {}
 	for enemy in dungeon.enemies:
 		types[enemy.scene_file_path] = true
 		positions[enemy.position] = true
-	if types.size() != 3 or positions.size() != 12:
-		_fail("Jenis atau posisi musuh tidak sesuai")
+		facings[snappedf(enemy.get_node("Visuals").rotation.y, 0.001)] = true
+	if types.size() != 3 or positions.size() != 12 or facings.size() < 2:
+		_fail("Jenis, posisi, atau arah awal musuh tidak sesuai")
 		return
 	var test_enemy = dungeon.enemies[0]
 	var enemy_position: Vector3 = test_enemy.position

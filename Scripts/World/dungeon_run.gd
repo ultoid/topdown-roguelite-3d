@@ -96,6 +96,9 @@ func _spawn_enemies() -> void:
 		if i % 3 == 0:
 			enemy.exp_reward = 2
 		add_child(enemy)
+		var visuals := enemy.get_node_or_null("Visuals") as Node3D
+		if visuals:
+			visuals.rotation.y = random.randf_range(-PI, PI)
 		enemies.append(enemy)
 
 

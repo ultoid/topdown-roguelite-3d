@@ -110,6 +110,7 @@ radius = 0.48
 height = 1.94
 
 [node name="Player" type="CharacterBody3D" unique_id=241310391]
+collision_mask = 129
 script = ExtResource("1_i3pqv")
 
 [node name="PlayerStats" type="Node" parent="." unique_id=990001]

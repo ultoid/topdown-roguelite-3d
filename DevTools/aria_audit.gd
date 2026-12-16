@@ -9,14 +9,32 @@ func _ready() -> void:
  player.global_position = aria.global_position + Vector3(0, 0, 5)
  if player._get_closest_interactable() == aria:
   return _fail("NPC dapat diakses dari luar jangkauan")
+ await get_tree().process_frame
+ var prompt: Label3D = aria.get_node("InteractionPrompt")
+ if prompt.visible: return _fail("Petunjuk interaksi terlihat dari luar jangkauan")
+ player.global_position = aria.global_position + Vector3(0, 0, 2)
+ await get_tree().physics_frame
+ var collision: KinematicCollision3D = player.move_and_collide(Vector3(0, 0, -2), true)
+ if not collision or collision.get_collider() != aria.get_node("CollisionBody"):
+  return _fail("Player tidak tertahan collision Aria")
+ var clearance: float = 2.0 - collision.get_travel().length()
+ if absf(clearance - 1.0) > 0.1:
+  return _fail("Jarak collision Aria bukan sekitar 1 meter: " + str(clearance))
  player.global_position = aria.global_position + Vector3(0, 0, 1.5)
  if player._get_closest_interactable() != aria:
   return _fail("NPC tidak terdeteksi di dekat pemain")
+ await get_tree().process_frame
+ if not prompt.visible or prompt.text != "Press Q to talk":
+  return _fail("Petunjuk bicara tidak tampil di dekat Aria")
  var visual = aria.get_node("Visuals")
  var y: float = visual.position.y
  await get_tree().create_timer(0.25).timeout
  if absf(visual.position.y - y) < 0.001:
   return _fail("NPC tidak melayang")
+ Global.equipment["main_weapon"] = "practice_sword"
+ player.update_equipped_weapon()
+ var sword = player.find_child("Sword", true, false)
+ if not sword.visible: return _fail("Pedang tidak terlihat sebelum dialog")
  player.current_health = 1
  player.current_mana = 1
  player.current_energy = 1
@@ -29,6 +47,8 @@ func _ready() -> void:
   return _fail("Menu NPC tidak membuka atau menjeda game")
  if get_viewport().get_camera_3d() != menu.dialogue_camera:
   return _fail("Kamera dialog tidak aktif")
+ if sword.visible or Global.equipment["main_weapon"] != "practice_sword":
+  return _fail("Pedang tidak tersembunyi saat dialog atau equipment berubah")
  var player_position: Vector3 = player.global_position
  var survival: float = player.survival_time
  var npc_height: float = visual.position.y
@@ -39,6 +59,7 @@ func _ready() -> void:
  var idle_anim = dungeon.enemies[0].animation_player
  var enemy_anim_position: float = idle_anim.current_animation_position
  await get_tree().create_timer(0.3, true).timeout
+ if prompt.visible: return _fail("Petunjuk bicara masih terlihat saat dialog")
  if not get_tree().paused or player.global_position != player_position or dungeon.enemies[0].global_position != enemy_position or player.survival_time != survival:
   return _fail("Dunia masih bergerak atau waktu berjalan saat dialog")
  if absf(visual.position.y - npc_height) < 0.001 or is_equal_approx(anim.current_animation_position, npc_anim_position):
@@ -47,6 +68,8 @@ func _ready() -> void:
   return _fail("Animasi idle player tidak tetap aktif saat dialog")
  if is_equal_approx(idle_anim.current_animation_position, enemy_anim_position):
   return _fail("Animasi idle musuh tidak tetap aktif saat dialog")
+ if player.state_machine.get_current_node() != "Idle":
+  return _fail("Pose player saat dialog bukan idle tanpa senjata")
  menu.get_node("Panel/Margin/VBox/Options/Heal").pressed.emit()
  if player.current_health != player.max_health or player.current_mana != player.max_mana or player.current_energy != player.max_energy:
   return _fail("Heal tidak memulihkan HP, MP, dan EP")
@@ -75,13 +98,21 @@ func _ready() -> void:
  await get_tree().process_frame
  if get_viewport().get_camera_3d() != previous_camera or player.animation_tree.process_mode != player_mode or aria.process_mode != aria_mode:
   return _fail("Kamera atau mode animasi tidak dipulihkan setelah ganti class")
+ if sword.visible: return _fail("Pedang yang dilepas saat ganti class muncul kembali")
+ Global.equipment["main_weapon"] = "practice_long_bow"
+ player.update_equipped_weapon()
+ var bow = player.find_child("LongBow", true, false)
+ if not bow.visible: return _fail("Busur tidak terlihat sebelum dialog")
  player._try_interact()
  menu = get_node_or_null("AriaServices")
  if not menu: return _fail("Menu tidak dapat dibuka kembali")
+ if bow.visible: return _fail("Busur tidak tersembunyi saat dialog")
  menu.get_node("Panel/Margin/VBox/Options/Close").pressed.emit()
  if get_tree().paused: return _fail("Menutup menu tidak melanjutkan game")
  if get_viewport().get_camera_3d() != previous_camera: return _fail("Kamera tidak dipulihkan setelah menutup dialog")
- print("ARIA AUDIT PASS: range, hover, heal, info, class, equipment, close")
+ if not bow.visible or Global.equipment["main_weapon"] != "practice_long_bow":
+  return _fail("Busur atau equipment tidak kembali setelah dialog")
+ print("ARIA AUDIT PASS: camera, idle, sword and bow visibility, heal, class and close")
  get_tree().quit(0)
 
 func _fail(message: String) -> void:

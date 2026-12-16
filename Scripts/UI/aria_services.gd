@@ -9,6 +9,8 @@ var manual_idle_players: Array[AnimationPlayer] = []
 var npc_rotation := Vector3.ZERO
 var player_animation_speed := 1.0
 var previous_visibility: Dictionary = {}
+var weapon_visibility: Dictionary = {}
+var original_weapon_id := ""
 var restored := false
 @onready var description: Label = $Panel/Margin/VBox/Description
 @onready var options: VBoxContainer = $Panel/Margin/VBox/Options
@@ -47,7 +49,16 @@ func _begin_presentation() -> void:
  if player.animation_player:
   player_animation_speed = player.animation_player.speed_scale
   player.animation_player.speed_scale = 1.0
- player.play_anim("Idle")
+ original_weapon_id = Global.equipment.get("main_weapon", "")
+ for weapon_name in ["Sword", "LongBow"]:
+  var weapon := player.find_child(weapon_name, true, false) as Node3D
+  if weapon:
+   weapon_visibility[weapon] = weapon.visible
+   weapon.visible = false
+ if player.state_machine:
+  player.state_machine.start("Idle", true)
+ else:
+  player.play_anim("Idle")
  var npc_visual := npc.get_node_or_null("Visuals") as Node3D
  if npc_visual:
   npc_rotation = npc_visual.rotation
@@ -108,8 +119,12 @@ func _restore_presentation() -> void:
  if is_instance_valid(dialogue_camera): dialogue_camera.queue_free()
  for node in original_modes:
   if is_instance_valid(node): node.process_mode = original_modes[node]
- if is_instance_valid(player) and is_instance_valid(player.animation_player):
-  player.animation_player.speed_scale = player_animation_speed
+ if is_instance_valid(player):
+  if is_instance_valid(player.animation_player):
+   player.animation_player.speed_scale = player_animation_speed
+  if Global.equipment.get("main_weapon", "") == original_weapon_id:
+   for weapon in weapon_visibility:
+    if is_instance_valid(weapon): weapon.visible = weapon_visibility[weapon]
  for layer in previous_visibility:
   if is_instance_valid(layer): layer.visible = previous_visibility[layer]
  if is_instance_valid(npc):

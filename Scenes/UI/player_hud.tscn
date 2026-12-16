@@ -14,25 +14,36 @@ offset_bottom = 48.0
 show_percentage = false
 
 [node name="ExpBar" type="ProgressBar" parent="." unique_id=804583670]
+anchor_right = 0.5
+anchor_top = 1.0
+anchor_bottom = 1.0
 offset_left = 4.0
-offset_top = 708.0
-offset_right = 636.0
-offset_bottom = 720.0
+offset_right = -4.0
+offset_top = -12.0
+offset_bottom = 0.0
 show_percentage = false
 
 [node name="ClassExpBar" type="ProgressBar" parent="." unique_id=883391034]
+anchor_left = 0.5
+anchor_right = 1.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_right = -8.0
+offset_top = -12.0
+offset_bottom = 0.0
 modulate = Color(1, 0.8, 0.2, 1)
-offset_left = 640.0
-offset_top = 708.0
-offset_right = 1272.0
-offset_bottom = 720.0
 show_percentage = false
 
 [node name="ClassLevelLabel" type="Label" parent="." unique_id=983419034]
-offset_left = 1102.0
-offset_top = 680.0
-offset_right = 1202.0
-offset_bottom = 703.0
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -178.0
+offset_right = -78.0
+offset_top = -40.0
+offset_bottom = -17.0
 text = "Class: Lv.1"
 horizontal_alignment = 2
 
@@ -44,17 +55,21 @@ offset_bottom = 108.0
 text = "Class: Fighter"
 
 [node name="LevelLabel" type="Label" parent="." unique_id=811849262]
+anchor_top = 1.0
+anchor_bottom = 1.0
 offset_left = 12.0
-offset_top = 679.0
 offset_right = 52.0
-offset_bottom = 702.0
+offset_top = -41.0
+offset_bottom = -18.0
 text = "Lv.1"
 
 [node name="DashIcon" type="ColorRect" parent="." unique_id=1558654909]
+anchor_top = 1.0
+anchor_bottom = 1.0
 offset_left = 20.0
-offset_top = 620.0
 offset_right = 70.0
-offset_bottom = 670.0
+offset_top = -100.0
+offset_bottom = -50.0
 
 [node name="DashLabel" type="Label" parent="DashIcon" unique_id=697324440]
 layout_mode = 0
@@ -79,10 +94,12 @@ offset_bottom = 65.0
 show_percentage = false
 
 [node name="HeavyIcon" type="ColorRect" parent="." unique_id=2061454745]
+anchor_top = 1.0
+anchor_bottom = 1.0
 offset_left = 80.0
-offset_top = 620.0
 offset_right = 130.0
-offset_bottom = 670.0
+offset_top = -100.0
+offset_bottom = -50.0
 
 [node name="HeavyLabel" type="Label" parent="HeavyIcon" unique_id=1702916513]
 layout_mode = 0
@@ -107,10 +124,14 @@ offset_bottom = 81.0
 show_percentage = false
 
 [node name="SkillSlot0" type="Panel" parent="." unique_id=678640483]
-offset_left = 464.0
-offset_top = 650.0
-offset_right = 504.0
-offset_bottom = 690.0
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -176.0
+offset_right = -136.0
+offset_top = -70.0
+offset_bottom = -30.0
 
 [node name="HotkeyLabel" type="Label" parent="SkillSlot0" unique_id=977052072]
 layout_mode = 0
@@ -132,10 +153,14 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="SkillSlot1" type="Panel" parent="." unique_id=237396377]
-offset_left = 509.0
-offset_top = 650.0
-offset_right = 549.0
-offset_bottom = 690.0
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -131.0
+offset_right = -91.0
+offset_top = -70.0
+offset_bottom = -30.0
 
 [node name="HotkeyLabel" type="Label" parent="SkillSlot1" unique_id=239016098]
 layout_mode = 0
@@ -157,10 +182,14 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="SkillSlot2" type="Panel" parent="." unique_id=683218960]
-offset_left = 554.0
-offset_top = 650.0
-offset_right = 594.0
-offset_bottom = 690.0
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -86.0
+offset_right = -46.0
+offset_top = -70.0
+offset_bottom = -30.0
 
 [node name="HotkeyLabel" type="Label" parent="SkillSlot2" unique_id=918362198]
 layout_mode = 0
@@ -182,10 +211,14 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="SkillSlot3" type="Panel" parent="." unique_id=238234293]
-offset_left = 599.0
-offset_top = 650.0
-offset_right = 639.0
-offset_bottom = 690.0
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -41.0
+offset_right = -1.0
+offset_top = -70.0
+offset_bottom = -30.0
 
 [node name="HotkeyLabel" type="Label" parent="SkillSlot3" unique_id=285784564]
 layout_mode = 0
@@ -207,10 +240,14 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="SkillSlot4" type="Panel" parent="." unique_id=170558337]
-offset_left = 644.0
-offset_top = 650.0
-offset_right = 684.0
-offset_bottom = 690.0
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_right = 44.0
+offset_top = -70.0
+offset_bottom = -30.0
 
 [node name="HotkeyLabel" type="Label" parent="SkillSlot4" unique_id=304758193]
 layout_mode = 0
@@ -232,10 +269,14 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="SkillSlot5" type="Panel" parent="." unique_id=226092420]
-offset_left = 689.0
-offset_top = 650.0
-offset_right = 729.0
-offset_bottom = 690.0
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 49.0
+offset_right = 89.0
+offset_top = -70.0
+offset_bottom = -30.0
 
 [node name="HotkeyLabel" type="Label" parent="SkillSlot5" unique_id=517225330]
 layout_mode = 0
@@ -257,10 +298,14 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="SkillSlot6" type="Panel" parent="." unique_id=332093266]
-offset_left = 734.0
-offset_top = 650.0
-offset_right = 774.0
-offset_bottom = 690.0
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 94.0
+offset_right = 134.0
+offset_top = -70.0
+offset_bottom = -30.0
 
 [node name="HotkeyLabel" type="Label" parent="SkillSlot6" unique_id=130199142]
 layout_mode = 0
@@ -282,10 +327,14 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="SkillSlot7" type="Panel" parent="." unique_id=333091829]
-offset_left = 779.0
-offset_top = 650.0
-offset_right = 819.0
-offset_bottom = 690.0
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 139.0
+offset_right = 179.0
+offset_top = -70.0
+offset_bottom = -30.0
 
 [node name="HotkeyLabel" type="Label" parent="SkillSlot7" unique_id=251875644]
 layout_mode = 0
@@ -307,10 +356,14 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="ItemSlot0" type="Panel" parent="." unique_id=327295846]
-offset_left = 557.0
-offset_top = 590.0
-offset_right = 597.0
-offset_bottom = 630.0
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -83.0
+offset_right = -43.0
+offset_top = -130.0
+offset_bottom = -90.0
 
 [node name="HotkeyLabel" type="Label" parent="ItemSlot0" unique_id=326294852]
 layout_mode = 0
@@ -332,10 +385,14 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="ItemSlot1" type="Panel" parent="." unique_id=286920831]
-offset_left = 602.0
-offset_top = 590.0
-offset_right = 642.0
-offset_bottom = 630.0
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -38.0
+offset_right = 2.0
+offset_top = -130.0
+offset_bottom = -90.0
 
 [node name="HotkeyLabel" type="Label" parent="ItemSlot1" unique_id=153564075]
 layout_mode = 0
@@ -357,10 +414,14 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="ItemSlot2" type="Panel" parent="." unique_id=208509271]
-offset_left = 647.0
-offset_top = 590.0
-offset_right = 687.0
-offset_bottom = 630.0
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 7.0
+offset_right = 47.0
+offset_top = -130.0
+offset_bottom = -90.0
 
 [node name="HotkeyLabel" type="Label" parent="ItemSlot2" unique_id=221843586]
 layout_mode = 0
@@ -382,10 +443,14 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="ItemSlot3" type="Panel" parent="." unique_id=273984857]
-offset_left = 692.0
-offset_top = 590.0
-offset_right = 732.0
-offset_bottom = 630.0
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 52.0
+offset_right = 92.0
+offset_top = -130.0
+offset_bottom = -90.0
 
 [node name="HotkeyLabel" type="Label" parent="ItemSlot3" unique_id=871867886]
 layout_mode = 0

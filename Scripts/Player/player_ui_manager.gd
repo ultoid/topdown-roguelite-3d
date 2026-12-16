@@ -60,6 +60,9 @@ func toggle_menu():
 
 func _update_interaction_prompt():
 	var closest = player._get_closest_interactable()
+	if closest and closest.name.begins_with("Aria"):
+		if is_instance_valid(player.interaction_prompt): player.interaction_prompt.hide()
+		return
 	
 	if closest and not player.is_doing_life_skill and not player.is_farming_targeting:
 		if not is_instance_valid(player.interaction_prompt):
