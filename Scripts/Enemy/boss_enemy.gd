@@ -23,6 +23,7 @@ const LandingImpact := preload("res://Scripts/Enemy/bovian_impact.gd")
 @export var melee_range := 3.0
 @export var slam_radius := 2.25
 @export var show_reward_shop := true
+var collect_rewards_on_defeat := false
 
 var modulate := Color.WHITE # StatusEffectManager expects a modulate property.
 var current_health: int
@@ -482,10 +483,12 @@ func _restore_defeat_time_scale() -> void:
 	defeat_slow_active = false
 
 func _drop_reward(scene: PackedScene, level: Node) -> void:
-	var reward := scene.instantiate() as Node3D
+	var reward = scene.instantiate()
 	var drop_position := global_position + Vector3(randf_range(-1.45, 1.45), 0.0, randf_range(-1.45, 1.45))
 	reward.position = level.to_local(drop_position) if level is Node3D else drop_position
 	level.add_child(reward)
+	if collect_rewards_on_defeat and is_instance_valid(player) and not player.is_dead:
+		reward._collect(player)
 
 func spawn_damage_text(value: Variant, color: Color) -> void:
 	var level := get_tree().current_scene

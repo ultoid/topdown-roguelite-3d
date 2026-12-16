@@ -1,5 +1,9 @@
 extends CanvasLayer
 
+signal class_selected(character_class: String)
+
+var selection_required := false
+
 @onready var btn_fighter = $Panel/VBoxContainer/BtnFighter
 @onready var btn_apprentice = $Panel/VBoxContainer/BtnApprentice
 @onready var btn_scout = $Panel/VBoxContainer/BtnScout
@@ -12,10 +16,17 @@ func _ready():
 	if btn_apprentice: btn_apprentice.pressed.connect(_on_class_selected.bind("apprentice"))
 	if btn_scout: btn_scout.pressed.connect(_on_class_selected.bind("scout"))
 	if btn_close: btn_close.pressed.connect(_close_menu)
+	if selection_required:
+		btn_fighter.text = "Fighter · Sword"
+		btn_apprentice.text = "Apprentice · Staff"
+		btn_scout.text = "Scout · Longbow"
+		btn_close.hide()
+		btn_fighter.grab_focus()
 
 func _on_class_selected(cls: String):
 	if get_node_or_null("/root/Global"):
 		if Global.current_class == cls:
+			class_selected.emit(cls)
 			_close_menu()
 			return
 		Global.current_class = cls
@@ -54,6 +65,7 @@ func _on_class_selected(cls: String):
 			if hud.has_method("_update_quick_skills"): hud._update_quick_skills()
 			if hud.has_method("update_class_ui"): hud.update_class_ui()
 			
+	class_selected.emit(cls)
 	_close_menu()
 
 func _close_menu():
@@ -62,5 +74,6 @@ func _close_menu():
 
 func _unhandled_key_input(event):
 	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("interact"):
-		_close_menu()
+		if not selection_required:
+			_close_menu()
 		get_viewport().set_input_as_handled()

@@ -1,5 +1,7 @@
 extends Node
 
+const CharacterSave := preload("res://Scripts/System/character_save.gd")
+
 var coins: int = 0
 var level: int = 1
 var current_exp: int = 0
@@ -11,6 +13,9 @@ var current_energy: float = -1.0
 var controls_open: bool = false
 var debug_cheats_enabled: bool = false
 var sprint_toggle_enabled: bool = false
+var dungeon_intro_completed := false
+var character_save_path := CharacterSave.PATH
+var dungeon_checkpoint_checked := false
 
 # Class Job System
 var current_class: String = "fighter"
@@ -96,6 +101,27 @@ func _ready():
 	_setup_inputs()
 	var controls = preload("res://Scripts/System/control_settings.gd").new()
 	add_child(controls)
+
+func load_dungeon_checkpoint() -> String:
+	if dungeon_checkpoint_checked:
+		return ""
+	dungeon_checkpoint_checked = true
+	var checkpoint := CharacterSave.read_checkpoint(character_save_path, self)
+	match checkpoint.error:
+		OK:
+			CharacterSave.apply_checkpoint(checkpoint.document.character, self)
+			if checkpoint.get("recovered", false):
+				return "Save utama tidak bisa dibaca. Progres dari cadangan dimuat."
+			return "Progres karakter dimuat."
+		ERR_FILE_NOT_FOUND:
+			return ""
+		ERR_FILE_UNRECOGNIZED:
+			return "Versi Save Game belum didukung. File save dipertahankan."
+		_:
+			return "Save Game tidak bisa dibaca. Memulai karakter baru."
+
+func save_dungeon_checkpoint(player: Node) -> Error:
+	return CharacterSave.save_checkpoint(character_save_path, self, player)
 
 func _debug_setup_apprentice():
 	# === DEBUG: Apprentice Level 40 ===

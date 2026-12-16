@@ -1,0 +1,164 @@
+[gd_scene format=3 uid="uid://couhq73t5cqn0"]
+
+[ext_resource type="PackedScene" path="res://Scenes/Entities/aria_guide.tscn" id="aria"]
+[ext_resource type="Texture2D" uid="uid://d4dal7eww7jd" path="res://Assets/Maps/Texture/Ground085_1K-PNG_Color.png" id="floor"]
+[ext_resource type="PackedScene" uid="uid://bcvt2bjn0ien8" path="res://Scenes/Entities/player.tscn" id="player"]
+[ext_resource type="Script" uid="uid://bgshe3rgjioxh" path="res://Scripts/World/dungeon_rest_room.gd" id="room"]
+[ext_resource type="Texture2D" uid="uid://c5dtd0q8gfumb" path="res://Assets/Maps/Texture/Rock030_1K-PNG_Color.png" id="stone"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.037, 0.027, 0.036, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.8, 0.69, 0.75, 1)
+ambient_light_energy = 0.65
+
+[sub_resource type="StandardMaterial3D" id="floor_material"]
+albedo_color = Color(0.72, 0.62, 0.54, 1)
+albedo_texture = ExtResource("floor")
+uv1_scale = Vector3(0.32, 0.32, 0.32)
+uv1_triplanar = true
+
+[sub_resource type="BoxMesh" id="floor_mesh"]
+material = SubResource("floor_material")
+size = Vector3(14, 0.3, 12)
+
+[sub_resource type="BoxShape3D" id="floor_shape"]
+size = Vector3(14, 0.3, 12)
+
+[sub_resource type="StandardMaterial3D" id="stone_material"]
+albedo_color = Color(0.78, 0.72, 0.72, 1)
+albedo_texture = ExtResource("stone")
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+
+[sub_resource type="BoxMesh" id="back_wall"]
+material = SubResource("stone_material")
+size = Vector3(14, 3.6, 1)
+
+[sub_resource type="BoxShape3D" id="back_shape"]
+size = Vector3(14, 3.6, 1)
+
+[sub_resource type="BoxMesh" id="front_wall"]
+material = SubResource("stone_material")
+size = Vector3(14, 1.1, 1)
+
+[sub_resource type="BoxShape3D" id="front_shape"]
+size = Vector3(14, 3, 1)
+
+[sub_resource type="BoxMesh" id="side_wall"]
+material = SubResource("stone_material")
+size = Vector3(1, 2.6, 11)
+
+[sub_resource type="BoxShape3D" id="side_shape"]
+size = Vector3(1, 2.6, 11)
+
+[sub_resource type="StandardMaterial3D" id="cloth"]
+albedo_color = Color(0.24, 0.055, 0.105, 1)
+
+[sub_resource type="BoxMesh" id="rug"]
+material = SubResource("cloth")
+size = Vector3(4, 0.018, 7)
+
+[sub_resource type="CylinderMesh" id="pillar"]
+material = SubResource("stone_material")
+top_radius = 0.48
+bottom_radius = 0.58
+height = 3.6
+radial_segments = 8
+
+[node name="DungeonRestRoom" type="Node3D" unique_id=2071396897]
+script = ExtResource("room")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1826098210]
+environment = SubResource("env")
+
+[node name="OverheadLight" type="DirectionalLight3D" parent="." unique_id=2119414764]
+transform = Transform3D(0.92718387, 0.330758, -0.17586717, 0, 0.4694716, 0.88294756, 0.3746066, -0.8186547, 0.4352865, 0, 0, 0)
+light_color = Color(0.77, 0.79, 1, 1)
+light_energy = 0.7
+shadow_enabled = true
+
+[node name="WarmLight" type="OmniLight3D" parent="." unique_id=284639954]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 2.4, -3)
+light_color = Color(1, 0.59, 0.31, 1)
+light_energy = 3.2
+omni_range = 8.0
+
+[node name="FillLight" type="OmniLight3D" parent="." unique_id=139570259]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 2.4, -3)
+light_color = Color(1, 0.59, 0.31, 1)
+light_energy = 3.2
+omni_range = 8.0
+
+[node name="Floor" type="StaticBody3D" parent="." unique_id=2096322741]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Floor" unique_id=759702550]
+mesh = SubResource("floor_mesh")
+
+[node name="Collision" type="CollisionShape3D" parent="Floor" unique_id=220003373]
+shape = SubResource("floor_shape")
+
+[node name="BackWall" type="StaticBody3D" parent="." unique_id=1514390761]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, -5.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="BackWall" unique_id=229840830]
+mesh = SubResource("back_wall")
+
+[node name="Collision" type="CollisionShape3D" parent="BackWall" unique_id=820198106]
+shape = SubResource("back_shape")
+
+[node name="FrontWall" type="StaticBody3D" parent="." unique_id=525769259]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 5.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="FrontWall" unique_id=1438375379]
+mesh = SubResource("front_wall")
+
+[node name="Collision" type="CollisionShape3D" parent="FrontWall" unique_id=149199652]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+shape = SubResource("front_shape")
+
+[node name="WestWall" type="StaticBody3D" parent="." unique_id=1517720547]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 1.3, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="WestWall" unique_id=1588430811]
+mesh = SubResource("side_wall")
+
+[node name="Collision" type="CollisionShape3D" parent="WestWall" unique_id=1159224489]
+shape = SubResource("side_shape")
+
+[node name="EastWall" type="StaticBody3D" parent="." unique_id=1652535707]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 1.3, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="EastWall" unique_id=158165368]
+mesh = SubResource("side_wall")
+
+[node name="Collision" type="CollisionShape3D" parent="EastWall" unique_id=1790896419]
+shape = SubResource("side_shape")
+
+[node name="Rug" type="MeshInstance3D" parent="." unique_id=1643796662]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.012, -0.5)
+mesh = SubResource("rug")
+
+[node name="LeftPillar" type="MeshInstance3D" parent="." unique_id=1778126695]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 1.8, -4.8)
+mesh = SubResource("pillar")
+
+[node name="RightPillar" type="MeshInstance3D" parent="." unique_id=302637494]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 1.8, -4.8)
+mesh = SubResource("pillar")
+
+[node name="Player" parent="." unique_id=2049287881 instance=ExtResource("player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2)
+
+[node name="Camera3D" type="Camera3D" parent="Player" unique_id=2132504053]
+transform = Transform3D(1, 0, 0, 0, 0.57357645, 0.81915206, 0, -0.81915206, 0.57357645, 0, 9.6, 6)
+current = true
+fov = 55.0
+
+[node name="Aria" parent="." unique_id=211817270 instance=ExtResource("aria")]
+transform = Transform3D(-0.993445, 0, 0.11431152, 0, 1, 0, -0.11431152, 0, -0.993445, 0, 0, -2)
+service = 3
+
+[connection signal="replay_requested" from="Aria" to="." method="_on_aria_replay_requested"]

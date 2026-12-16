@@ -1,6 +1,13 @@
 @tool
 extends Node3D
 
+signal starter_class_selected(character_class: String)
+signal starter_dialogue_finished
+signal replay_requested
+
+const Service = preload("res://Scripts/UI/aria_services.gd").Service
+
+@export var service: Service = Service.STANDARD
 @export var interaction_range := 3.0
 @export var hover_height := 0.22
 @export var hover_amplitude := 0.1
@@ -34,5 +41,6 @@ func on_interact(player: Node3D) -> void:
  menu.name = "AriaServices"
  menu.player = player
  menu.npc = self
+ menu.service = service
  level.add_child(menu)
  get_tree().paused = true

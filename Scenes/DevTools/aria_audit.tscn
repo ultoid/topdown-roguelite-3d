@@ -4,3 +4,4 @@
 [node name="AriaAudit" type="Node3D"]
 script = ExtResource("2")
 [node name="HordeDungeon" parent="." instance=ExtResource("1")]
+story_enabled = false

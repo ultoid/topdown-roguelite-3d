@@ -1,7 +1,10 @@
 extends CanvasLayer
 
+enum Service { STANDARD, WELCOME, ENTRANCE, REST }
+
 const ARIA_DIALOGUE_LIGHT_MASK := 1 << 19
 
+var service := Service.STANDARD
 var player: CharacterBody3D
 var npc: Node3D
 var dialogue_camera: Camera3D
@@ -24,17 +27,35 @@ func _ready() -> void:
  $Panel/Margin/VBox/Options/Heal.pressed.connect(_heal)
  $Panel/Margin/VBox/Options/Info.pressed.connect(_show_info)
  $Panel/Margin/VBox/Options/Close.pressed.connect(_close)
+ $Panel/Margin/VBox/Options/Save.pressed.connect(_save_game)
+ $Panel/Margin/VBox/Options/Replay.pressed.connect(_replay)
  back_button.pressed.connect(_back)
  back_button.hide()
+ $Panel/Margin/VBox/Options/Save.visible = service in [Service.ENTRANCE, Service.REST]
+ $Panel/Margin/VBox/Options/Info.visible = service in [Service.STANDARD, Service.ENTRANCE]
+ $Panel/Margin/VBox/Options/Replay.visible = service == Service.REST
+ if service == Service.WELCOME:
+  description.text = "Selamat datang. Pilih class, lalu akan kuberikan senjata dan bekal."
+  $Panel/Margin/VBox/Options/Class.text = "Pilih class"
+  $Panel/Margin/VBox/Options/Heal.hide()
+  $Panel/Margin/VBox/Options/Close.hide()
+ elif service == Service.REST:
+  description.text = "Minotaur sudah tumbang. Ada yang bisa kubantu?"
  $Panel/Margin/VBox/Options/Class.grab_focus()
  _begin_presentation()
 
 func _choose_class() -> void:
  var menu := preload("res://Scenes/UI/class_changer_menu.tscn").instantiate()
+ if service == Service.WELCOME:
+  menu.selection_required = true
+  menu.class_selected.connect(_on_starter_class_selected)
  get_tree().current_scene.add_child(menu)
  $Panel.hide()
  menu.tree_exiting.connect(_on_class_menu_closed, CONNECT_ONE_SHOT)
 
+func _on_starter_class_selected(character_class: String) -> void:
+ npc.starter_class_selected.emit(character_class)
+ _heal()
 
 func _begin_presentation() -> void:
  if not is_instance_valid(player) or not is_instance_valid(npc): return
@@ -52,7 +73,7 @@ func _begin_presentation() -> void:
   player_animation_speed = player.animation_player.speed_scale
   player.animation_player.speed_scale = 1.0
  original_weapon_id = Global.equipment.get("main_weapon", "")
- for weapon_name in ["Sword", "LongBow"]:
+ for weapon_name in ["Sword", "Staff", "LongBow"]:
   var weapon := player.find_child(weapon_name, true, false) as Node3D
   if weapon:
    weapon_visibility[weapon] = weapon.visible
@@ -125,6 +146,8 @@ func _process(delta: float) -> void:
 
 func _on_class_menu_closed() -> void:
  _restore_presentation()
+ if service == Service.WELCOME and is_instance_valid(npc):
+  npc.starter_dialogue_finished.emit()
  queue_free()
 
 func _restore_presentation() -> void:
@@ -169,10 +192,27 @@ func _show_info() -> void:
  back_button.grab_focus()
 
 func _back() -> void:
- description.text = "Ada yang bisa kubantu?"
+ description.text = "Minotaur sudah tumbang. Ada yang bisa kubantu?" if service == Service.REST else "Ada yang bisa kubantu?"
  back_button.hide()
  options.show()
  $Panel/Margin/VBox/Options/Class.grab_focus()
+
+func _save_game() -> void:
+ var result := Global.save_dungeon_checkpoint(player)
+ match result:
+  OK:
+   description.text = "Progres karakter tersimpan. Saat game dibuka lagi, kamu akan kembali ke gerbang."
+  ERR_FILE_UNRECOGNIZED:
+   description.text = "Versi save yang ada belum didukung. File save dipertahankan."
+  _:
+   description.text = "Progres gagal disimpan. Coba lagi. (%s)" % error_string(result)
+ options.hide()
+ back_button.show()
+ back_button.grab_focus()
+
+func _replay() -> void:
+ _close()
+ npc.replay_requested.emit()
 
 func _close() -> void:
  _restore_presentation()
@@ -181,6 +221,7 @@ func _close() -> void:
 
 func _unhandled_key_input(event: InputEvent) -> void:
  if event.is_action_pressed("ui_cancel"):
+  if service == Service.WELCOME or not $Panel.visible: return
   if back_button.visible: _back()
   else: _close()
   get_viewport().set_input_as_handled()

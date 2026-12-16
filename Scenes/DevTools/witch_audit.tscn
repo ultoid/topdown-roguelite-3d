@@ -4,3 +4,4 @@
 [node name="WitchAudit" type="Node3D"]
 script = ExtResource("1")
 [node name="HordeDungeon" parent="." instance=ExtResource("2")]
+story_enabled = false

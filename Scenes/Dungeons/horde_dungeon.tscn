@@ -67,6 +67,34 @@ size = Vector3(9, 0.24, 0.42)
 material = SubResource("gate_material")
 size = Vector3(0.3, 3, 0.5)
 
+[sub_resource type="BoxMesh" id="entrance_lintel"]
+material = SubResource("wall_material")
+size = Vector3(3.45, 0.8, 2)
+
+[sub_resource type="BoxShape3D" id="entrance_lintel_shape"]
+size = Vector3(3.45, 0.8, 2)
+
+[sub_resource type="BoxMesh" id="entrance_approach"]
+material = SubResource("floor_material")
+size = Vector3(6, 0.3, 9)
+
+[sub_resource type="BoxShape3D" id="entrance_approach_shape"]
+size = Vector3(6, 0.3, 9)
+
+[sub_resource type="BoxMesh" id="entrance_rail"]
+material = SubResource("wall_material")
+size = Vector3(0.6, 0.9, 9)
+
+[sub_resource type="BoxShape3D" id="entrance_rail_shape"]
+size = Vector3(0.6, 3, 9)
+
+[sub_resource type="BoxMesh" id="entrance_end"]
+material = SubResource("wall_material")
+size = Vector3(6, 0.9, 0.6)
+
+[sub_resource type="BoxShape3D" id="entrance_end_shape"]
+size = Vector3(6, 3, 0.6)
+
 [node name="HordeDungeon" type="Node3D" unique_id=1030090761]
 script = ExtResource("1")
 
@@ -116,7 +144,7 @@ mouse_filter = 2
 script = ExtResource("3")
 
 [node name="Aria" parent="." unique_id=242462472 instance=ExtResource("aria")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8280458, 0, 29)
+transform = Transform3D(-0.31577548, 0, 0.94883394, 0, 1, 0, -0.94883394, 0, -0.31577548, 3.8280458, 0, 29)
 
 [node name="DungeonLayout" type="Node3D" parent="." unique_id=28244993]
 
@@ -5857,15 +5885,6 @@ mesh = SubResource("wall_mesh")
 [node name="Collision" type="CollisionShape3D" parent="DungeonLayout/Walls/Tile_0_-14" unique_id=1562559489]
 shape = SubResource("wall_shape")
 
-[node name="Tile_0_14" type="StaticBody3D" parent="DungeonLayout/Walls" unique_id=1786220028]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 42)
-
-[node name="Mesh" type="MeshInstance3D" parent="DungeonLayout/Walls/Tile_0_14" unique_id=875460629]
-mesh = SubResource("wall_mesh")
-
-[node name="Collision" type="CollisionShape3D" parent="DungeonLayout/Walls/Tile_0_14" unique_id=1812250818]
-shape = SubResource("wall_shape")
-
 [node name="Tile_1_-14" type="StaticBody3D" parent="DungeonLayout/Walls" unique_id=691181140]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 1.5, -42)
 
@@ -6886,3 +6905,66 @@ mesh = SubResource("gate_post")
 [node name="Post1" type="MeshInstance3D" parent="DungeonLayout/BossGate" unique_id=1020515172]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.35, 0, 0)
 mesh = SubResource("gate_post")
+
+[node name="Entrance" type="Node3D" parent="DungeonLayout" unique_id=1716290347]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 42)
+
+[node name="Lintel" type="StaticBody3D" parent="DungeonLayout/Entrance" unique_id=485960265]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="DungeonLayout/Entrance/Lintel" unique_id=1215483768]
+mesh = SubResource("entrance_lintel")
+
+[node name="Collision" type="CollisionShape3D" parent="DungeonLayout/Entrance/Lintel" unique_id=664570985]
+shape = SubResource("entrance_lintel_shape")
+
+[node name="Approach" type="StaticBody3D" parent="DungeonLayout/Entrance" unique_id=1788368945]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, 3)
+
+[node name="Mesh" type="MeshInstance3D" parent="DungeonLayout/Entrance/Approach" unique_id=1927262354]
+mesh = SubResource("entrance_approach")
+
+[node name="Collision" type="CollisionShape3D" parent="DungeonLayout/Entrance/Approach" unique_id=2104950289]
+shape = SubResource("entrance_approach_shape")
+
+[node name="LeftRail" type="StaticBody3D" parent="DungeonLayout/Entrance" unique_id=201208357]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.7, 0.45, 3)
+
+[node name="Mesh" type="MeshInstance3D" parent="DungeonLayout/Entrance/LeftRail" unique_id=794182355]
+mesh = SubResource("entrance_rail")
+
+[node name="Collision" type="CollisionShape3D" parent="DungeonLayout/Entrance/LeftRail" unique_id=1643199393]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+shape = SubResource("entrance_rail_shape")
+
+[node name="RightRail" type="StaticBody3D" parent="DungeonLayout/Entrance" unique_id=909062419]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 0.45, 3)
+
+[node name="Mesh" type="MeshInstance3D" parent="DungeonLayout/Entrance/RightRail" unique_id=1393155303]
+mesh = SubResource("entrance_rail")
+
+[node name="Collision" type="CollisionShape3D" parent="DungeonLayout/Entrance/RightRail" unique_id=514773297]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+shape = SubResource("entrance_rail_shape")
+
+[node name="EndWall" type="StaticBody3D" parent="DungeonLayout/Entrance" unique_id=2124153113]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 7.2)
+
+[node name="Mesh" type="MeshInstance3D" parent="DungeonLayout/Entrance/EndWall" unique_id=518766316]
+mesh = SubResource("entrance_end")
+
+[node name="Collision" type="CollisionShape3D" parent="DungeonLayout/Entrance/EndWall" unique_id=2131361332]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+shape = SubResource("entrance_end_shape")
+
+[node name="LeftLantern" type="OmniLight3D" parent="DungeonLayout/Entrance" unique_id=691681741]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7, 2.12, 1)
+light_color = Color(1, 0.59, 0.27, 1)
+light_energy = 2.7
+omni_range = 6.0
+
+[node name="RightLantern" type="OmniLight3D" parent="DungeonLayout/Entrance" unique_id=193484095]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, 2.12, 1)
+light_color = Color(1, 0.59, 0.27, 1)
+light_energy = 2.7
+omni_range = 6.0

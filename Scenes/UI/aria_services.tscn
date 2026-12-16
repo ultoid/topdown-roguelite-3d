@@ -38,12 +38,18 @@ horizontal_alignment = 1
 [node name="Options" type="VBoxContainer" parent="Panel/Margin/VBox"]
 layout_mode = 2
 theme_override_constants/separation = 8
+[node name="Replay" type="Button" parent="Panel/Margin/VBox/Options"]
+layout_mode = 2
+text = "Ulangi dungeon"
 [node name="Class" type="Button" parent="Panel/Margin/VBox/Options"]
 layout_mode = 2
 text = "Berganti class"
 [node name="Heal" type="Button" parent="Panel/Margin/VBox/Options"]
 layout_mode = 2
-text = "Heal HP, MP, dan EP"
+text = "Pulihkan HP, MP, dan EP"
+[node name="Save" type="Button" parent="Panel/Margin/VBox/Options"]
+layout_mode = 2
+text = "Save Game"
 [node name="Info" type="Button" parent="Panel/Margin/VBox/Options"]
 layout_mode = 2
 text = "Informasi dungeon"

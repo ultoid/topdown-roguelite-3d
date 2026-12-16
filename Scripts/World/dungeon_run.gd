@@ -15,6 +15,16 @@ const REWARD_EXP := 30
 const REWARD_COINS := 50
 const START_ROOM := Vector2i(0, 1)
 const BOSS_ROOM := Vector2i(0, -1)
+const REST_ROOM := "res://Scenes/Dungeons/dungeon_rest_room.tscn"
+const ENTRANCE_SPAWN := Vector3(0, 0, 34)
+const STARTER_WEAPONS := {
+	"fighter": "practice_sword",
+	"apprentice": "practice_staff",
+	"scout": "practice_long_bow",
+}
+const STARTER_POTIONS := ["potion", "ether", "energy_drink"]
+
+@export var story_enabled := true
 
 var enemies: Array[Node] = []
 var boss: Node
@@ -24,23 +34,98 @@ var boss_intro_started := false
 var boss_intro_finished := false
 var completed := false
 var failed := false
+var run_started := false
+var checkpoint_notice := ""
 var floor_tiles: Dictionary = {}
 var random := RandomNumberGenerator.new()
 
 @onready var player = $Player
 @onready var objective: Label = $DungeonUI/Objective
 
+func _enter_tree() -> void:
+	if not story_enabled:
+		return
+	checkpoint_notice = Global.load_dungeon_checkpoint()
+	if not Global.dungeon_intro_completed:
+		Global.inventory.clear()
+		for slot in Global.equipment:
+			Global.equipment[slot] = ""
+		Global.quick_items.fill("")
+
 func _ready() -> void:
 	add_to_group("DungeonRun")
 	random.randomize()
 	_build_dungeon()
-	player.position = _world_tile(START_ROOM * ROOM_SPACING)
+	player.position = ENTRANCE_SPAWN if story_enabled else _world_tile(START_ROOM * ROOM_SPACING)
+	if story_enabled:
+		$Aria.position = Vector3(1.8, 0, 32.5)
+		$Aria.service = $Aria.Service.ENTRANCE
+		player._cam3d.global_position = player.global_position + player._cam_offset
 	$DungeonUI/Minimap.setup(self, player)
 	player.player_died.connect(_on_player_died)
+	if story_enabled and not Global.dungeon_intro_completed:
+		$Aria.service = $Aria.Service.WELCOME
+		$Aria.starter_class_selected.connect(_give_starter_kit, CONNECT_ONE_SHOT)
+		$Aria.starter_dialogue_finished.connect(_resume_with_starter_kit, CONNECT_ONE_SHOT | CONNECT_DEFERRED)
+		_play_entrance()
+	else:
+		_start_run()
+
+func _start_run() -> void:
+	run_started = true
 	_spawn_enemies()
+	$DungeonUI.start_run(checkpoint_notice)
+
+func _play_entrance() -> void:
+	var original_player_mode: ProcessMode = player.process_mode
+	var original_animation_mode: ProcessMode = player.animation_tree.process_mode
+	var hud := get_node("/root/PlayerHUD") as CanvasLayer
+	var hud_was_visible := hud.visible
+	$DungeonUI.hide()
+	hud.hide()
+	player.process_mode = Node.PROCESS_MODE_DISABLED
+	player.animation_tree.process_mode = Node.PROCESS_MODE_ALWAYS
+	player.last_direction = Vector3.FORWARD
+	player.sprite.rotation.y = PI
+	player.play_anim("Walk")
+	var camera := Camera3D.new()
+	camera.fov = 55.0
+	add_child(camera)
+	_move_entrance_shot(47.5, camera)
+	camera.make_current()
+	var walk := create_tween()
+	walk.tween_method(_move_entrance_shot.bind(camera), 47.5, ENTRANCE_SPAWN.z, 4.2)
+	await walk.finished
+	player._cam3d.make_current()
+	camera.queue_free()
+	hud.visible = hud_was_visible
+	player.animation_tree.process_mode = original_animation_mode
+	player.process_mode = original_player_mode
+	$Aria.on_interact(player)
+
+func _move_entrance_shot(depth: float, camera: Camera3D) -> void:
+	player.position = Vector3(0, 0, depth)
+	camera.global_position = to_global(player.position + Vector3(0.9, 2.25, 3.5))
+	camera.look_at(to_global(player.position + Vector3(0, 1.5, -2.5)), Vector3.UP)
+
+func _give_starter_kit(character_class: String) -> void:
+	Global.equipment["main_weapon"] = STARTER_WEAPONS[character_class]
+	for i in STARTER_POTIONS.size():
+		var item_id: String = STARTER_POTIONS[i]
+		Global.inventory[item_id] = 5
+		Global.quick_items[i] = item_id
+	Global.dungeon_intro_completed = true
+	$Aria.service = $Aria.Service.ENTRANCE
+	player.recalculate_stats()
+	player.update_equipped_weapon()
+	PlayerHUD._update_quick_items()
+
+func _resume_with_starter_kit() -> void:
+	$DungeonUI.show()
+	_start_run()
 
 func _process(_delta: float) -> void:
-	if completed or failed or player.current_health <= 0 or player.is_dead:
+	if not run_started or completed or failed or player.current_health <= 0 or player.is_dead:
 		return
 	if boss_room_open and not boss_intro_started:
 		objective.text = "Ruang boss terbuka di utara"
@@ -135,7 +220,7 @@ func _apply_goblin_defense_buff(goblin: Node3D) -> void:
 
 
 func debug_start_boss() -> bool:
-	if not OS.has_feature("debug") or completed or failed or boss_intro_started or player.is_dead:
+	if not OS.has_feature("debug") or not run_started or completed or failed or boss_intro_started or player.is_dead:
 		return false
 	for enemy in enemies:
 		if is_instance_valid(enemy):
@@ -163,6 +248,7 @@ func _start_boss_intro() -> void:
 	boss = BOSS.instantiate()
 	boss.position = _world_tile(BOSS_ROOM * ROOM_SPACING)
 	boss.show_reward_shop = false
+	boss.collect_rewards_on_defeat = story_enabled
 	boss.boss_died.connect(_on_boss_died)
 	add_child(boss)
 	var intro := preload("res://Scripts/World/bovian_intro.gd").new()
@@ -187,6 +273,13 @@ func _on_boss_died() -> void:
 	player.add_coin(REWARD_COINS)
 	objective.text = "DUNGEON SELESAI!  |  Hadiah: %d EXP + %d koin" % [REWARD_EXP, REWARD_COINS]
 	$DungeonUI.show_victory(REWARD_EXP, REWARD_COINS)
+	if story_enabled:
+		player.velocity = Vector3.ZERO
+		player.play_anim("Idle")
+		player.process_mode = Node.PROCESS_MODE_DISABLED
+		player.animation_tree.process_mode = Node.PROCESS_MODE_ALWAYS
+		await get_tree().create_timer(2.0).timeout
+		get_tree().change_scene_to_file(REST_ROOM)
 
 func _on_player_died(_time: float, _kills: int, _level: int, _coins: int) -> void:
 	if completed:

@@ -106,10 +106,10 @@ Pengujian dapat dijalankan lewat `godot --headless --fixed-fps 60 res://Scenes/D
 
 ## 5. Pastikan state bertahan sesuai kebutuhan
 
-- [ ] Audit perpindahan scene dan game over: HP, EXP, level, stat point, inventory, dan equipment mana yang tetap atau direset.
-- [ ] Tentukan aturan progresi roguelite: data yang bertahan antar-run dan data yang direset. Catat keputusan sebelum implementasi.
-- [ ] Audit kemampuan save/load saat ini. Jika penyimpanan permanen dibutuhkan untuk loop yang disepakati, implementasikan dan uji tutup-buka game; jangan menganggap state di `Global` otomatis tersimpan ke disk.
-- [ ] Uji data awal, save yang ada, dan kasus save hilang atau rusak sesuai mekanisme yang dipilih.
+- [x] Audit perpindahan scene dan game over. Kemenangan dan Ulangi Dungeon membawa progres serta HP, MP, dan EP. Coba Lagi setelah kalah membawa progres sesi dan mengisi HP, MP, serta EP.
+- [x] Tetapkan progres yang bertahan. Level, EXP, koin, stat, class, skill, inventory, equipment, quick slot, resep, dan data kustomisasi ikut berpindah. Musuh, gerbang boss, peta yang terungkap, posisi, status sementara, serta cooldown dimulai ulang pada run baru.
+- [x] Sambungkan Save Game di gerbang dan ruang istirahat. Simpan manual progres karakter beserta HP, MP, dan EP ke satu slot. Saat game dibuka kembali, muat slot tersebut dan mulai dari gerbang tanpa mengulang cutscene atau starter kit.
+- [x] Uji proses Godot terpisah untuk awal tanpa save, simpan dari dua lokasi, buka ulang, pulihkan cadangan, tangani save rusak, lindungi versi lebih baru, dan pertahankan save saat penulisan gagal. Jalankan `godot --headless --script res://DevTools/character_save_audit.gd`.
 
 **Selesai jika:** state bertahan atau direset sesuai aturan yang disepakati, termasuk setelah game ditutup bila save permanen termasuk cakupan.
 
@@ -127,7 +127,7 @@ Pengujian dapat dijalankan lewat `godot --headless --fixed-fps 60 res://Scenes/D
 
 - Pedang satu tangan, longbow, dan staff sudah punya basic dan heavy attack yang dapat dimainkan. Witch menyediakan serangan magic untuk menguji defense pemain.
 - Audit Tahap 4 sudah mencakup sinkronisasi stat menu dan baseline tiga playstyle. Critical basic dan heavy sudah aktif pada ketiga playstyle. Playtest Goblin dengan defense selesai. Critical pada hit skill langsung dijadwalkan saat pengembangan skill.
-- Tahap 5 tentang progresi antar-run dan save/load belum diputuskan atau selesai.
+- Tahap 5 selesai. Save Game Aria menyimpan karakter, lalu game memuatnya di gerbang saat dibuka kembali.
 
 ## Urutan kerja
 

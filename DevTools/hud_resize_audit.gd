@@ -8,6 +8,7 @@ func _ready() -> void:
  var hud := preload("res://Scenes/UI/player_hud.tscn").instantiate()
  var dungeon := preload("res://Scenes/Dungeons/horde_dungeon.tscn").instantiate()
  view.add_child(hud)
+ dungeon.story_enabled = false
  view.add_child(dungeon)
  for size in [Vector2i(1280, 720), Vector2i(1280, 790), Vector2i(1600, 900)]:
   view.size = size

@@ -17,11 +17,19 @@ Animasi lama telah dipindahkan ke arsip di luar direktori proyek. Skeleton `Gene
 
 Untuk menguji progresi Fighter level 1, buka `Scenes/DevTools/core_loop_arena.tscn` lalu tekan **F6**. Mulai dengan tangan kosong, kalahkan Goblin pertama, ambil gem EXP, lalu buka menu karakter (**C**) untuk memakai stat point dan mencoba Leather Armor. Cari Goblin kedua di ujung arena. Setup Fighter level 40 masih tersedia untuk debugging. Lihat [action plan](ACTION_PLAN_CORE_LOOP.md) untuk hasil audit dan pekerjaan berikutnya.
 
-Untuk mencoba dungeon, buka `Scenes/Dungeons/horde_dungeon.tscn` dan tekan **F6**. Di pintu masuk, dekati Aria dan tekan **Q** untuk mengganti class, memulihkan HP/MP/EP, atau membaca informasi dungeon. Saat dialog, kamera berpindah ke bahu pemain dan dunia dijeda; animasi idle tetap berjalan. Pergantian class melepas senjata yang tidak cocok dan mengosongkan quick skill. Jelajahi ruangan dan koridor berpola petak. Kalahkan 12 musuh melee, ranged, dan magic yang tersebar secara acak untuk membuka ruang Minotaur, lalu kalahkan boss. Kemenangan memberi 30 EXP dan 50 koin langsung, selain drop musuh. Jika pemain mati sebelum boss kalah, dungeon gagal. Arena ini masih prototipe; penyimpanan progres dungeon belum tersedia. Audit otomatis tersedia di `Scenes/DevTools/dungeon_audit.tscn`.
+Tekan **F5** untuk memulai dari gerbang. Aria menyambut pemain dan menawarkan Fighter dengan sword, Apprentice dengan staff, atau Scout dengan longbow. Dia juga memberikan 5 Potion (HP), 5 Ether (MP), dan 5 Energy Drink (EP). Kalahkan 12 musuh untuk membuka ruang Minotaur. Setelah menang, kamu menerima hadiah dan pindah ke ruang istirahat.
+
+Dekati Aria dan tekan **Q** untuk mengulangi dungeon, mengganti class, atau memulihkan HP, MP, dan EP. Saat mengulang, kamu kembali ke gerbang dengan progres sesi yang sama dan musuh baru. Aria di gerbang juga menawarkan informasi dungeon. Jika kalah, pilih **Coba Lagi** untuk kembali ke gerbang dengan HP, MP, dan EP penuh.
+
+Pilih **Save Game** di gerbang atau ruang istirahat untuk menyimpan progres karakter dan HP, MP, serta EP saat itu. Saat game dibuka lagi, save dimuat otomatis dan pemain muncul di gerbang dengan dungeon baru. Slot utama ada di `user://character_save.json`. Jika save utama rusak, game mencoba memuat salinan sebelumnya dari `user://character_save.json.bak`.
+
+Audit loop dapat dijalankan dengan `godot --headless --fixed-fps 60 --script res://DevTools/dungeon_loop_audit.gd -- Fighter`. Ganti `Fighter` dengan `Apprentice` atau `Scout` untuk menguji class lain.
+
+Jalankan `godot --headless --script res://DevTools/character_save_audit.gd` untuk menguji save dan load dengan proses Godot terpisah.
 
 ## Mengedit dungeon
 
-Buka `Scenes/Dungeons/horde_dungeon.tscn`. Node `DungeonLayout` berisi `Floors`, `Walls`, dan `BossGate`. Tiap tile lantai atau dinding memiliki mesh dan collision sebagai anak, sehingga keduanya ikut bergerak saat node tile dipindahkan. Tile memakai ukuran 3 × 3 meter; duplikasikan dan pindahkan mengikuti grid agar data lantai minimap tetap selaras. Resource mesh, bentuk collision, dan material dipakai bersama; gunakan **Make Unique** sebelum mengubah salah satunya untuk satu tile saja.
+Buka `Scenes/Dungeons/horde_dungeon.tscn`. Node `DungeonLayout` berisi `Entrance`, `Floors`, `Walls`, dan `BossGate`. Tiap tile lantai atau dinding memiliki mesh dan collision sebagai anak, sehingga keduanya ikut bergerak saat node tile dipindahkan. Tile memakai ukuran 3 × 3 meter; duplikasikan dan pindahkan mengikuti grid agar data lantai minimap tetap selaras. Resource mesh, bentuk collision, dan material dipakai bersama; gunakan **Make Unique** sebelum mengubah salah satunya untuk satu tile saja.
 
 Posisi spawn, batas ruangan minimap, ruang boss, dan gerbang masih memakai koordinat denah saat ini di script. Musuh biasa muncul dengan arah acak dan akan menghadap pemain saat mengejar atau menyerang. Jika bentuk ruangan diubah besar, sesuaikan juga `Scripts/World/dungeon_run.gd` dan `Scripts/UI/dungeon_minimap.gd`, lalu jalankan `Scenes/DevTools/dungeon_audit.tscn`.
 

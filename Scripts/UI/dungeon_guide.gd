@@ -28,8 +28,13 @@ func _ready() -> void:
 	if OS.has_feature("debug"):
 		help_hint.text += "  |  `: Debug"
 		_build_debug_menu()
-	_show_notice("BERSIHKAN DUNGEON\nKalahkan semua musuh untuk membuka ruang boss.\nGerak: %s / %s / %s / %s" % [_binding("move_up"), _binding("move_left"), _binding("move_down"), _binding("move_right")], 7.0, 1)
 
+func start_run(checkpoint_notice: String) -> void:
+	start_tile = $Minimap.player_tile
+	var notice_text := "BERSIHKAN DUNGEON\nKalahkan semua musuh untuk membuka ruang boss.\nGerak: %s / %s / %s / %s" % [_binding("move_up"), _binding("move_left"), _binding("move_down"), _binding("move_right")]
+	if not checkpoint_notice.is_empty():
+		notice_text = checkpoint_notice + "\n" + notice_text
+	_show_notice(notice_text, 7.0, 1)
 
 func _build_debug_menu() -> void:
 	debug_panel = PanelContainer.new()
@@ -101,7 +106,7 @@ func _create_label(node_name: String, left: float, top: float, right: float, bot
 	return label
 
 func _process(delta: float) -> void:
-	if dungeon.completed or dungeon.failed or not is_instance_valid(player) or player.is_dead:
+	if not dungeon.run_started or dungeon.completed or dungeon.failed or not is_instance_valid(player) or player.is_dead:
 		return
 	if time_left > 0:
 		time_left -= delta
@@ -138,7 +143,7 @@ func _binding(action: String) -> String:
 	return events[0].as_text() if not events.is_empty() else "Belum diatur"
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if dungeon.completed or dungeon.failed:
+	if not dungeon.run_started or dungeon.completed or dungeon.failed:
 		return
 	if event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_QUOTELEFT or event.physical_keycode == KEY_QUOTELEFT) and is_instance_valid(debug_panel):
 		debug_panel.visible = not debug_panel.visible
