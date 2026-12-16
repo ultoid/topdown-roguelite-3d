@@ -5,8 +5,10 @@ class_name PlayerInput
 const ATTACK_BUFFER_SECONDS := 0.2
 var buffered_attack: InputEvent = null
 var attack_buffer_remaining := 0.0
+var sword_combo_queued := false
 
 func clear_attack_buffer():
+	sword_combo_queued = false
 	buffered_attack = null
 	attack_buffer_remaining = 0.0
 
@@ -22,8 +24,26 @@ func _process(delta):
 		buffered_attack = null
 		_unhandled_input(event)
 
+func consume_sword_combo() -> bool:
+	if not sword_combo_queued:
+		return false
+	sword_combo_queued = false
+	if player.is_dead or player.is_dashing or player.is_damaged or player.is_casting or player.is_jumping or player.is_animating_skill or player.is_spinning:
+		return false
+	if player.status_manager and not player.status_manager.can_attack():
+		return false
+	var weapon_id: String = Global.equipment.get("main_weapon", "")
+	if weapon_id.is_empty() or ItemDB.get_item(weapon_id).get("weapon_type", "") != "sword":
+		return false
+	return true
+
 func _unhandled_input(event):
 	if event.is_action_pressed("basic_attack") and player.is_attacking and not player.is_targeting and not player.is_farming_targeting:
+		var weapon_id: String = Global.equipment.get("main_weapon", "")
+		if not player.is_charge_attacking and not weapon_id.is_empty() and ItemDB.get_item(weapon_id).get("weapon_type", "") == "sword":
+			sword_combo_queued = true
+			get_viewport().set_input_as_handled()
+			return
 		buffered_attack = event.duplicate()
 		attack_buffer_remaining = ATTACK_BUFFER_SECONDS
 		get_viewport().set_input_as_handled()
@@ -66,7 +86,7 @@ func _unhandled_input(event):
 					"crossbow":
 						player._fire_projectile("arrow", false)
 					"long_bow":
-						player._fire_projectile("arrow", false)
+						player.bow_combat.start_basic()
 					"dagger":
 						# Dual hit logic will be inside player.attack
 						player.attack(false)

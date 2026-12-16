@@ -1,0 +1,29 @@
+[gd_scene format=3]
+[sub_resource type="StandardMaterial3D" id="shaft_material"]
+albedo_color = Color(0.46, 0.28, 0.12, 1)
+roughness = 0.9
+[sub_resource type="StandardMaterial3D" id="head_material"]
+albedo_color = Color(0.72, 0.75, 0.78, 1)
+metallic = 0.35
+roughness = 0.6
+[sub_resource type="StandardMaterial3D" id="feather_material"]
+albedo_color = Color(0.85, 0.8, 0.68, 1)
+roughness = 1.0
+[sub_resource type="BoxMesh" id="shaft"]
+material = SubResource("shaft_material")
+size = Vector3(0.54, 0.018, 0.018)
+[sub_resource type="BoxMesh" id="head"]
+material = SubResource("head_material")
+size = Vector3(0.065, 0.034, 0.034)
+[sub_resource type="BoxMesh" id="feather"]
+material = SubResource("feather_material")
+size = Vector3(0.09, 0.05, 0.008)
+[node name="ArrowVisual" type="Node3D"]
+[node name="Shaft" type="MeshInstance3D" parent="."]
+mesh = SubResource("shaft")
+[node name="Head" type="MeshInstance3D" parent="."]
+position = Vector3(0.3025, 0, 0)
+mesh = SubResource("head")
+[node name="Feather" type="MeshInstance3D" parent="."]
+position = Vector3(-0.225, 0, 0)
+mesh = SubResource("feather")

@@ -101,7 +101,7 @@ func recalculate_stats():
 		
 	player.magic_attack = 10 + (t_int * 2) + bonuses["m_atk"]
 	player.casting_speed = 1.0 + (t_dex * 0.05)
-	player.critical_chance = t_luk * 1.0 + bonuses.get("critical", 0)
+	player.critical_chance = clampf(t_luk * 1.0 + bonuses.get("critical", 0), 0.0, 100.0)
 	
 	# DEX sekarang menambah multiplier Critical Damage (1.5 base + 1% per DEX)
 	player.critical_damage_multiplier = 1.5 + (t_dex * 0.01)

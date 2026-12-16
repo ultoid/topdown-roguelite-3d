@@ -6,7 +6,7 @@ Game action RPG roguelite 3D dengan kamera top-down, dikembangkan menggunakan Go
 
 Proyek masih dalam pengembangan. Fokus saat ini adalah membangun kembali fondasi karakter dan combat secara bertahap: gerakan, serangan tangan kosong, senjata, lalu skill. Sistem lama untuk class, item, equipment, NPC, crafting, status effect, dan kustomisasi sudah ada, tetapi belum semuanya diaudit setelah perubahan animasi.
 
-Animasi lama telah dipindahkan ke arsip di luar direktori proyek. Skeleton `GeneralSkeleton` dipertahankan. Animasi aktif player meliputi idle, walk, run, pukulan, tendangan, lompat di tempat, dan roll. Animasi senjata serta skill perlu disusun kembali.
+Animasi lama telah dipindahkan ke arsip di luar direktori proyek. Skeleton `GeneralSkeleton` dipertahankan. Animasi aktif player meliputi idle, walk, run, pukulan, tendangan, lompat di tempat, dan roll. Animasi pedang satu tangan mencakup idle, tiga basic attack, dan heavy attack berputar. Longbow memiliki idle, draw, aim, dan recoil. Animasi senjata lain serta skill masih perlu disusun kembali.
 
 ## Menjalankan proyek
 
@@ -17,7 +17,13 @@ Animasi lama telah dipindahkan ke arsip di luar direktori proyek. Skeleton `Gene
 
 Untuk menguji progresi Fighter level 1, buka `Scenes/DevTools/core_loop_arena.tscn` lalu tekan **F6**. Mulai dengan tangan kosong, kalahkan Goblin pertama, ambil gem EXP, lalu buka menu karakter (**C**) untuk memakai stat point dan mencoba Leather Armor. Cari Goblin kedua di ujung arena. Setup Fighter level 40 masih tersedia untuk debugging. Lihat [action plan](ACTION_PLAN_CORE_LOOP.md) untuk hasil audit dan pekerjaan berikutnya.
 
-Untuk mencoba dungeon, buka `Scenes/Dungeons/horde_dungeon.tscn` dan tekan **F6**. Jelajahi ruangan dan koridor berpola petak. Kalahkan 12 musuh melee dan ranged yang tersebar secara acak untuk membuka ruang Bovian, lalu kalahkan boss. Kemenangan memberi 30 EXP dan 50 koin langsung, selain drop musuh. Jika pemain mati sebelum boss kalah, dungeon gagal. Arena ini masih prototipe; penyimpanan progres dungeon belum tersedia. Audit otomatis tersedia di `Scenes/DevTools/dungeon_audit.tscn`.
+Untuk mencoba dungeon, buka `Scenes/Dungeons/horde_dungeon.tscn` dan tekan **F6**. Di pintu masuk, dekati Aria dan tekan **Q** untuk mengganti class, memulihkan HP/MP/EP, atau membaca informasi dungeon. Saat dialog, kamera berpindah ke bahu pemain dan dunia dijeda; animasi idle tetap berjalan. Pergantian class melepas senjata yang tidak cocok dan mengosongkan quick skill. Jelajahi ruangan dan koridor berpola petak. Kalahkan 12 musuh melee, ranged, dan magic yang tersebar secara acak untuk membuka ruang Minotaur, lalu kalahkan boss. Kemenangan memberi 30 EXP dan 50 koin langsung, selain drop musuh. Jika pemain mati sebelum boss kalah, dungeon gagal. Arena ini masih prototipe; penyimpanan progres dungeon belum tersedia. Audit otomatis tersedia di `Scenes/DevTools/dungeon_audit.tscn`.
+
+## Mengedit dungeon
+
+Buka `Scenes/Dungeons/horde_dungeon.tscn`. Node `DungeonLayout` berisi `Floors`, `Walls`, dan `BossGate`. Tiap tile lantai atau dinding memiliki mesh dan collision sebagai anak, sehingga keduanya ikut bergerak saat node tile dipindahkan. Tile memakai ukuran 3 × 3 meter; duplikasikan dan pindahkan mengikuti grid agar data lantai minimap tetap selaras. Resource mesh, bentuk collision, dan material dipakai bersama; gunakan **Make Unique** sebelum mengubah salah satunya untuk satu tile saja.
+
+Posisi spawn, batas ruangan minimap, ruang boss, dan gerbang masih memakai koordinat denah saat ini di script. Jika bentuk ruangan diubah besar, sesuaikan juga `Scripts/World/dungeon_run.gd` dan `Scripts/UI/dungeon_minimap.gd`, lalu jalankan `Scenes/DevTools/dungeon_audit.tscn`.
 
 ## Kontrol PC
 
@@ -44,6 +50,7 @@ Di menu F10, tombol gerak, lari, lompat/roll, dan serangan dapat diubah. Ada ops
 - Hitbox melee memeriksa jarak, sudut ke depan, perbedaan tinggi, dan penghalang pada physics layer 1. Setiap target hanya terkena sekali selama satu aktivasi hitbox. Ini masih perlu diuji pada berbagai ukuran musuh dan medan.
 - Heavy attack tangan kosong memakai animasi tendangan, biaya 30 EP, dan cooldown 2 detik. Durasi dasarnya 1 detik sebelum pengaruh attack speed; damage dasar dua kali physical attack sebelum efek lain.
 - Jika musuh hidup dalam radius 5 meter dan tidak terhalang dinding, heavy attack tangan kosong membuat player melompat ke arah musuh terdekat sebelum tendangan. Tanpa target yang memenuhi syarat, player menendang di tempat.
+- Basic attack tangan kosong dan pedang melompat ke musuh dalam radius 3 meter jika jalur tidak terhalang. Klik langsung pada musuh membuat player berlari mendekat, mengonsumsi EP seperti lari biasa.
 
 Nilai ini belum merupakan hasil balancing akhir.
 
@@ -79,7 +86,7 @@ Perhitungan terkini ada di `Scripts/Player/player_stats.gd`. Total stat dasar be
 | DEX | Physical attack untuk `long_bow` dan `crossbow`, casting speed, accuracy, dan pengali critical damage |
 | LUK | Critical chance |
 
-Contoh rumus: `max_health = 50 + VIT × 10 + bonus_max_hp`; `max_energy = 50 + STR × 10`; `critical_damage_multiplier = 1.5 + DEX × 0.01`. Passive skill dan equipment dapat memengaruhi hasil akhir. `accuracy` dihitung, tetapi belum digunakan dalam formula damage. Magic defense juga perlu diaudit pada jalur damage masuk.
+Contoh rumus: `max_health = 50 + VIT × 10 + bonus_max_hp`; `max_energy = 50 + STR × 10`; `critical_damage_multiplier = 1.5 + DEX × 0.01`. Passive skill dan equipment dapat memengaruhi hasil akhir. `accuracy` dan bonus FLEE belum memiliki efek dalam combat. Critical chance dibatasi 0–100%. Serangan magic Witch memakai magic defense; jalur serangan magic lain masih perlu diaudit.
 
 ## Panduan animasi player
 
@@ -92,13 +99,16 @@ Struktur aktif menggunakan `AnimationTree` dengan `BaseStateMachine` dan clip di
 
 Clip aktif dalam `gameplay_animations.res`: `idle`, `walk`, `run`, `punch`, `kick`, `jump`, dan `roll`. Pukulan, tendangan, lompat, dan roll berasal dari FBX referensi Mixamo. Retarget dan kualitas visual perlu diperiksa setiap kali sumber berubah.
 
-Script `player.gd` masih memiliki pencarian state berdasarkan jenis senjata dan fallback, tetapi state khusus senjata belum dibangun ulang. Jangan menambahkan Call Method Track hitbox tanpa menyesuaikan timer di `player_combat.gd`, karena kedua mekanisme dapat mengaktifkan hitbox dua kali.
+Script `player.gd` memilih state berdasarkan jenis senjata dan memakai fallback untuk state yang belum tersedia. Jangan menambahkan Call Method Track hitbox tanpa menyesuaikan timer di `player_combat.gd`, karena kedua mekanisme dapat mengaktifkan hitbox dua kali.
 
 ## Panduan menambah konten
 
 ### Musuh
 
-Untuk NPC, instance `Scenes/Entities/npc.tscn` di map. Atur `npc_name`, `dialogue_lines`, dan `npc_type` di Inspector. Tipe yang tersedia: `Talk`, `Merchant`, `Portal`, `DebugStatus`, `ClassChanger`, dan `Healer`; daftar barang merchant ada pada `merchant_items`.
+Nama dan tipe musuh: Goblin adalah enemy melee, Spear Goblin adalah enemy ranged, Minotaur adalah boss, dan Witch adalah enemy magic. Witch melayang, menembakkan energi berelemen kegelapan dalam jarak 7 meter, dan mundur ketika pemain mendekat dalam jarak 3,5 meter. Proyektil memakai magic defense dan terhenti saat menabrak penghalang. Nilai ini masih perlu balancing lewat playtest.
+
+
+Aria tersedia sebagai `Scenes/Entities/aria_guide.tscn`. Posisinya dapat dipindahkan di scene dungeon; `interaction_range` dan tinggi melayang tersedia di Inspector. Pilihan layanan ada di `Scenes/UI/aria_services.tscn`.
 
 Untuk musuh baru, buat salinan scene `Scenes/Entities/enemy.tscn`, `ranged_enemy.tscn`, atau `boss_enemy.tscn`. Sesuaikan visual, collision, dan properti Inspector seperti `speed`, `max_health`, `damage`, dan `element`. Pola serangan khusus memerlukan perubahan script. Uji deteksi hit, knockback, kematian, dan loot.
 
@@ -126,7 +136,7 @@ Aset rambut dan jenggot lama sudah diarsipkan. Database kustomisasi dipertahanka
 
 ### Senjata dan equipment
 
-`ItemData` menyediakan `weapon_type`, `weapon_scene_path`, bonus stat, dan atribut elemen. Model senjata dapat disiapkan sebagai scene terpisah dengan `BoneAttachment3D`, visual, dan hitbox. Namun, `Slot_Weapon` tidak ditemukan pada player aktif dalam pengujian terakhir. Integrasi tampilan senjata, armor, helm, dan boots perlu dibangun serta diuji kembali sebelum workflow equip dianggap selesai.
+`ItemData` menyediakan `weapon_type`, `weapon_scene_path`, bonus stat, dan atribut elemen. Pedang satu tangan menggunakan model `w021.fbx` pada `HandAttachment/Slot_Weapon`. Model muncul ketika item bertipe `sword` dipasang; item pedang lain masih memakai model yang sama. Longbow memakai model `w081.fbx` dan teksturnya pada tangan kiri. Basic attack memiliki tiga ayunan dengan jangkauan 2,1 meter; tekan serang lagi saat ayunan berlangsung untuk melanjutkan combo. Setelah jeda satu detik atau interupsi, combo kembali ke awal. Heavy attack pedang memakai 30 EP dan cooldown 2 detik. Serangannya berputar sambil maju hingga 3 meter, mengenai setiap musuh di area satu kali, dan terhalang dinding. Basic longbow melewati draw, aim, dan recoil, dengan jangkauan 10 meter. Panah terlihat saat aim dan dilepaskan dari posisi busur. Heavy longbow memerlukan 30 EP; tahan klik kanan saat aim selama maksimal 2 detik untuk menaikkan damage dari 1× hingga 3×, lalu lepas untuk menembak. Saat menahan aim, pemain dapat bergerak dengan 50% kecepatan jalan. Durasi draw, jeda aim basic, dan recoil mengikuti attack speed; durasi charge penuh tetap 2 detik. Visual equipment lain masih perlu dibuat.
 
 ## Pengujian
 
@@ -134,6 +144,12 @@ Jalankan scene berikut dengan **F6**. Scene otomatis berhenti setelah mencetak h
 
 | Scene | Cakupan |
 | --- | --- |
+| `Scenes/DevTools/target_leap_audit.tscn` | Lari ke target, EP, lompatan 3 meter, dan penghalang |
+| `Scenes/DevTools/aria_audit.tscn` | Jangkauan interaksi, melayang, heal, informasi, dan pergantian class |
+| `Scenes/DevTools/bow_audit.tscn` | Equip dan tekstur busur, animasi, charge 3×, EP, dinding, dan pembatalan |
+| `Scenes/DevTools/sword_heavy_audit.tscn` | Heavy pedang, gerakan maju, area, dinding, EP, dan pembatalan |
+| `Scenes/DevTools/sword_combo_audit.tscn` | Equip pedang, idle, tiga serangan, dan satu hit per ayunan |
+| `Scenes/DevTools/witch_audit.tscn` | Gerak mundur Witch, proyektil, dan defense fisik/magic |
 | `Scenes/DevTools/movement_audit_automated.tscn` | Arah relatif kamera, berhenti, diagonal, dan state lari |
 | `Scenes/DevTools/jump_roll_audit.tscn` | Lompat di tempat, pendaratan, dan roll |
 | `Scenes/DevTools/unarmed_attack_audit.tscn` | Input dan damage basic/heavy attack tangan kosong |
@@ -146,7 +162,7 @@ Pengujian otomatis tidak menggantikan pemeriksaan visual atau playtest. Uji sudu
 ## Masalah dan pekerjaan terbuka
 
 - Terrain3D dan demo-nya diarsipkan di luar proyek karena dungeon tidak memakainya. Audit headless terbaru tidak lagi menunjukkan error registrasi Terrain3D.
-- `Slot_Weapon` belum ditemukan pada player aktif. Integrasi visual equipment dan animasi khusus senjata belum selesai.
+- Visual pedang dan longbow serta timing animasinya perlu playtest; visual equipment lain belum selesai.
 - `soul_drain` pernah gagal mengenali target terkena curse karena pemeriksaan properti yang berbeda. Skill Heal juga menghasilkan error tween `Vector3`/`Color`. Keduanya masih perlu diperbaiki dan diuji.
 - Catatan lama melaporkan perbedaan nama skin bind tulang jari. Pemeriksaan terakhir tidak menemukan nama bind yang hilang pada mesh yang diperiksa, tetapi deformasi jari tetap memerlukan verifikasi visual.
 - Retargeting Explosive LLC ke Mixamo pernah dicoba melalui `DevTools/blender_retarget_explosive_to_mixamo.py`; hasil FBX belum diverifikasi. Ini terpisah dari clip Mixamo aktif saat ini.

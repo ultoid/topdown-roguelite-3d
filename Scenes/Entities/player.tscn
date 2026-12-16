@@ -7,6 +7,7 @@
 [ext_resource type="Script" uid="uid://cocmtmwp6nmai" path="res://Scripts/Player/player_combat.gd" id="99_combat"]
 [ext_resource type="Script" uid="uid://c6eco205odfd0" path="res://Scripts/Player/player_life_skill.gd" id="99_lifeskill"]
 [ext_resource type="Script" uid="uid://bqscbbjg42ssc" path="res://Scripts/Player/player_stats.gd" id="99_stats"]
+[ext_resource type="Script" path="res://Scripts/Player/bow_combat.gd" id="bow_combat"]
 [ext_resource type="Script" uid="uid://bgcsa623hp0xw" path="res://Scripts/Player/player_ui_manager.gd" id="99_uimanager"]
 
 [sub_resource type="AnimationNodeAnimation" id="CleanIdle"]
@@ -30,6 +31,35 @@ animation = &"base/jump"
 [sub_resource type="AnimationNodeAnimation" id="DirectionalRoll"]
 animation = &"base/roll"
 
+[sub_resource type="AnimationNodeAnimation" id="SwordIdle"]
+animation = &"base/sword_idle"
+
+[sub_resource type="AnimationNodeAnimation" id="SwordAttack1"]
+animation = &"base/sword_attack_1"
+
+[sub_resource type="AnimationNodeAnimation" id="SwordAttack2"]
+animation = &"base/sword_attack_2"
+
+[sub_resource type="AnimationNodeAnimation" id="SwordAttack3"]
+animation = &"base/sword_attack_3"
+
+[sub_resource type="AnimationNodeAnimation" id="SwordHeavy"]
+animation = &"base/sword_heavy"
+
+[sub_resource type="AnimationNodeAnimation" id="BowIdle"]
+animation = &"base/bow_idle"
+
+[sub_resource type="AnimationNodeAnimation" id="BowDraw"]
+animation = &"base/bow_draw"
+
+[sub_resource type="AnimationNodeAnimation" id="BowAim"]
+animation = &"base/bow_aim"
+
+[sub_resource type="AnimationNodeAnimation" id="BowRecoil"]
+animation = &"base/bow_recoil"
+
+[sub_resource type="AnimationNodeTimeScale" id="AttackTimeScale"]
+
 [sub_resource type="AnimationNodeStateMachineTransition" id="CleanTransition"]
 xfade_time = 0.15
 
@@ -48,12 +78,32 @@ states/Jump/node = SubResource("StationaryJump")
 states/Jump/position = Vector2(180, 340)
 states/Dash/node = SubResource("DirectionalRoll")
 states/Dash/position = Vector2(380, 340)
-transitions = ["Start", "Idle", SubResource("CleanTransition"), "Idle", "Walk", SubResource("CleanTransition"), "Walk", "Idle", SubResource("CleanTransition"), "Walk", "Run", SubResource("CleanTransition"), "Run", "Walk", SubResource("CleanTransition"), "Idle", "Run", SubResource("CleanTransition"), "Run", "Idle", SubResource("CleanTransition"), "Attack", "Idle", SubResource("CleanTransition"), "HeavyAttack", "Idle", SubResource("CleanTransition"), "Jump", "Idle", SubResource("CleanTransition"), "Idle", "Dash", SubResource("CleanTransition"), "Walk", "Dash", SubResource("CleanTransition"), "Run", "Dash", SubResource("CleanTransition"), "Dash", "Idle", SubResource("CleanTransition")]
+states/sword_Idle/node = SubResource("SwordIdle")
+states/sword_Idle/position = Vector2(180, 480)
+states/sword_Attack1/node = SubResource("SwordAttack1")
+states/sword_Attack1/position = Vector2(380, 480)
+states/sword_Attack2/node = SubResource("SwordAttack2")
+states/sword_Attack2/position = Vector2(580, 480)
+states/sword_Attack3/node = SubResource("SwordAttack3")
+states/sword_Attack3/position = Vector2(780, 480)
+states/sword_HeavyAttack/node = SubResource("SwordHeavy")
+states/sword_HeavyAttack/position = Vector2(980, 480)
+states/longbow_Idle/node = SubResource("BowIdle")
+states/longbow_Idle/position = Vector2(180, 620)
+states/longbow_AttackLoad/node = SubResource("BowDraw")
+states/longbow_AttackLoad/position = Vector2(380, 620)
+states/longbow_AttackHold/node = SubResource("BowAim")
+states/longbow_AttackHold/position = Vector2(580, 620)
+states/longbow_AttackRelease/node = SubResource("BowRecoil")
+states/longbow_AttackRelease/position = Vector2(780, 620)
+transitions = ["Start", "Idle", SubResource("CleanTransition"), "Idle", "Walk", SubResource("CleanTransition"), "Walk", "Idle", SubResource("CleanTransition"), "Walk", "Run", SubResource("CleanTransition"), "Run", "Walk", SubResource("CleanTransition"), "Idle", "Run", SubResource("CleanTransition"), "Run", "Idle", SubResource("CleanTransition"), "Attack", "Idle", SubResource("CleanTransition"), "HeavyAttack", "Idle", SubResource("CleanTransition"), "Jump", "Idle", SubResource("CleanTransition"), "Idle", "Dash", SubResource("CleanTransition"), "Walk", "Dash", SubResource("CleanTransition"), "Run", "Dash", SubResource("CleanTransition"), "Dash", "Idle", SubResource("CleanTransition"), "Idle", "sword_Idle", SubResource("CleanTransition"), "sword_Idle", "Idle", SubResource("CleanTransition"), "sword_Idle", "Walk", SubResource("CleanTransition"), "Walk", "sword_Idle", SubResource("CleanTransition"), "sword_Idle", "Run", SubResource("CleanTransition"), "Run", "sword_Idle", SubResource("CleanTransition"), "sword_Idle", "Dash", SubResource("CleanTransition"), "Dash", "sword_Idle", SubResource("CleanTransition"), "sword_Attack1", "sword_Idle", SubResource("CleanTransition"), "sword_Attack2", "sword_Idle", SubResource("CleanTransition"), "sword_Attack3", "sword_Idle", SubResource("CleanTransition"), "sword_HeavyAttack", "sword_Idle", SubResource("CleanTransition"), "Idle", "longbow_Idle", SubResource("CleanTransition"), "longbow_Idle", "Idle", SubResource("CleanTransition"), "longbow_Idle", "Walk", SubResource("CleanTransition"), "Walk", "longbow_Idle", SubResource("CleanTransition"), "longbow_Idle", "Run", SubResource("CleanTransition"), "Run", "longbow_Idle", SubResource("CleanTransition"), "longbow_Idle", "Dash", SubResource("CleanTransition"), "Dash", "longbow_Idle", SubResource("CleanTransition"), "longbow_AttackRelease", "longbow_Idle", SubResource("CleanTransition")]
 
 [sub_resource type="AnimationNodeBlendTree" id="CleanTree"]
 nodes/BaseStateMachine/node = SubResource("CleanMovement")
 nodes/BaseStateMachine/position = Vector2(0, 100)
-node_connections = [&"output", 0, &"BaseStateMachine"]
+nodes/AttackTimeScale/node = SubResource("AttackTimeScale")
+nodes/AttackTimeScale/position = Vector2(220, 100)
+node_connections = [&"output", 0, &"AttackTimeScale", &"AttackTimeScale", 0, &"BaseStateMachine"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_qbyki"]
 radius = 0.48
@@ -67,6 +117,9 @@ script = ExtResource("99_stats")
 
 [node name="PlayerCombat" type="Node" parent="." unique_id=990002]
 script = ExtResource("99_combat")
+
+[node name="BowCombat" type="Node" parent="."]
+script = ExtResource("bow_combat")
 
 [node name="PlayerLifeSkill" type="Node" parent="." unique_id=990003]
 script = ExtResource("99_lifeskill")

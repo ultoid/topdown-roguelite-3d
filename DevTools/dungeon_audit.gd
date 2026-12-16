@@ -49,7 +49,7 @@ func _ready() -> void:
 	for enemy in dungeon.enemies:
 		types[enemy.scene_file_path] = true
 		positions[enemy.position] = true
-	if types.size() != 2 or positions.size() != 12:
+	if types.size() != 3 or positions.size() != 12:
 		_fail("Jenis atau posisi musuh tidak sesuai")
 		return
 	var test_enemy = dungeon.enemies[0]
@@ -167,7 +167,7 @@ func _ready() -> void:
 	if player.coins != coins + 50:
 		_fail("Hadiah diberikan lebih dari sekali")
 		return
-	print("DUNGEON AUDIT PASS: connected rooms, two enemy types, gate, boss and rewards")
+	print("DUNGEON AUDIT PASS: connected rooms, three enemy types, gate, boss and rewards")
 	get_tree().quit(0)
 
 func _fail(message: String) -> void:

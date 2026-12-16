@@ -112,6 +112,9 @@ func _deal_damage(enemy_node: Node3D) -> void:
 		return
 	var aim: Vector3 = attacker.last_direction
 	var forward := Vector3(aim.x, 0.0, aim.z).normalized()
+	var weapon_id: String = Global.equipment.get("main_weapon", "")
+	if attacker.is_charge_attacking and not weapon_id.is_empty() and ItemDB.get_item(weapon_id).get("weapon_type", "") == "sword":
+		forward = Vector3.ZERO
 	var reach := manual_hit_radius if manual_hit_radius > 0.0 else INF
 	if not _has_clear_contact(enemy_node, attacker, forward, reach):
 		return
@@ -158,7 +161,7 @@ func set_radius_by_weapon(w_type: String):
 
 func _weapon_hit_radius(w_type: String) -> float:
 	match w_type:
-		"sword": return 1.8
+		"sword": return 2.1
 		"long_sword": return 2.5
 		"dagger": return 1.4
 		"lance": return 3.0

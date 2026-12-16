@@ -7,6 +7,7 @@ var fall_start_y: float = 0.0
 var was_on_floor: bool = true
 var sprint_toggled: bool = false
 var sprint_exhausted: bool = false
+var auto_target_running: bool = false
 
 func _get_camera_relative_input() -> Vector3:
 	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
@@ -24,6 +25,7 @@ func _get_camera_relative_input() -> Vector3:
 	return (right.normalized() * input.x + back.normalized() * input.y).limit_length(1.0)
 
 func _physics_process(delta):
+	auto_target_running = false
 	var current_y_velocity = player.velocity.y
 	if not player.is_on_floor():
 		var gravity = ProjectSettings.get_setting("physics/3d/default_gravity")
@@ -84,7 +86,7 @@ func _physics_process(delta):
 		var w_data = item_db.get_item(Global.equipment["main_weapon"])
 		w_type = w_data.get("weapon_type", "None")
 		
-	var is_hold_weapon = w_type in ["staff", "long_bow"]
+	var is_hold_weapon = w_type == "staff"
 	
 	if is_hold_weapon and not player.is_dead and not player.is_targeting and not player.is_dashing and not player.is_jumping and player.targeting_cancel_cooldown <= 0.0 and (not player.is_casting or player.magic_charge_timer > 0.0) and not player.charge_input_consumed and not player.is_animating_skill and not player.is_spinning:
 		if Input.is_action_pressed("charge_attack"):
@@ -305,6 +307,13 @@ func _physics_process(delta):
 			if is_instance_valid(hitbox) and hitbox.has_method("can_reach_target"):
 				can_reach = hitbox.can_reach_target(player.locked_target, player)
 
+			if w_type == "long_bow":
+				var ray := PhysicsRayQueryParameters3D.create(player.global_position + Vector3.UP, t_pos + Vector3.UP, 1, [player.get_rid(), player.locked_target.get_rid()])
+				can_reach = dist <= 10.0 and player.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+			elif dist <= 3.0 and w_type in ["None", "", "sword"]:
+				var ray := PhysicsRayQueryParameters3D.create(player.global_position + Vector3.UP, t_pos + Vector3.UP, 1, [player.get_rid(), player.locked_target.get_rid()])
+				can_reach = player.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+
 			if can_reach:
 				# Sudah dalam jarak, saatnya menyerang!
 				var dir = (t_pos - player.global_position)
@@ -312,12 +321,18 @@ func _physics_process(delta):
 				if dir.length_squared() > 0.01:
 					player.last_direction = dir.normalized()
 				if not player.is_attacking and not player.is_casting and not player.is_dashing and not player.is_jumping and not player.is_damaged:
-					player.attack(false)
+					if w_type == "long_bow":
+						player.bow_combat.start_basic()
+					else:
+						player.attack(false)
+					current_y_velocity = player.velocity.y
 					# Hanya serang SATU kali, lalu hapus lock-on agar tidak nyepam auto-attack
 					if player.is_attacking:
 						player.locked_target = null
 			else:
 				# Berjalan ke arah musuh
+				auto_target_running = not sprint_exhausted and player.current_energy > 0
+				if auto_target_running: player.is_running_from_double_tap = true
 				if player.nav_agent:
 					player.nav_agent.target_position = t_pos
 					if not player.nav_agent.is_navigation_finished():
@@ -364,12 +379,17 @@ func _physics_process(delta):
 			input_direction = player.status_manager.get_override_movement(input_direction)
 
 	if player.is_attacking:
-		if player.animation_tree:
+		if player.animation_tree and not (player.animation_tree.tree_root is AnimationNodeBlendTree and player.animation_tree.tree_root.has_node("AttackTimeScale")):
 			var total_speed = player.current_attack_speed * player.current_anim_speed_ratio
 			if total_speed != 1.0:
 				player.animation_tree.advance(delta * (total_speed - 1.0))
 		
-		if player.is_charge_attacking and player.charge_lunge_timer > 0:
+		if w_type == "long_bow" and player.bow_combat and player.bow_combat.can_move_while_aiming():
+			var aim_walk_speed: float = player.walk_speed * 0.5 * player.global_movement_scale
+			if player.status_manager: aim_walk_speed *= player.status_manager.get_speed_multiplier()
+			player.velocity = input_direction * aim_walk_speed
+			player.velocity.y = current_y_velocity
+		elif player.is_charge_attacking and player.charge_lunge_timer > 0:
 			player.charge_lunge_timer -= delta
 			
 			var current_spd = player.charge_lunge_speed
@@ -378,8 +398,8 @@ func _physics_process(delta):
 				var progress = 1.0 - (player.charge_lunge_timer / player.charge_lunge_duration)
 				
 				# Fokuskan pergerakan hanya di fase melayang di udara (20% - 60% dari animasi)
-				var jump_start = 0.20
-				var jump_end = 0.60
+				var jump_start = 0.10
+				var jump_end = 0.72
 				
 				if progress >= jump_start and progress <= jump_end:
 					var jump_length = jump_end - jump_start
@@ -508,7 +528,7 @@ func _process(delta):
 		var input_dir = Vector3(
 			Input.get_action_strength("move_right") - Input.get_action_strength("move_left"), 0, Input.get_action_strength("move_down") - Input.get_action_strength("move_up")
 		)
-		if input_dir != Vector3.ZERO:
+		if input_dir != Vector3.ZERO or auto_target_running:
 			is_running_now = true
 			
 	if is_running_now and player.current_energy > 0:

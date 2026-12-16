@@ -7,6 +7,7 @@ const HitReaction := preload("res://Scripts/System/hit_reaction.gd")
 @onready var player_ui_manager = get_node_or_null("PlayerUIManager")
 @onready var player_movement = get_node_or_null("PlayerMovement")
 @onready var player_input = get_node_or_null("PlayerInput")
+@onready var bow_combat = get_node_or_null("BowCombat")
 
 @onready var animation_tree = get_node_or_null("AnimationTree")
 @onready var state_machine = animation_tree.get("parameters/BaseStateMachine/playback") if animation_tree else null
@@ -259,6 +260,13 @@ func update_equipped_weapon():
 				attachment.add_child(weapon_instance)
 
 func update_visual_equipment():
+	var bow = find_child("LongBow", true, false)
+	if bow:
+		var weapon_id: String = Global.equipment.get("main_weapon", "")
+		var weapon_data = ItemDB.get_item(weapon_id) if not weapon_id.is_empty() else {}
+		bow.visible = weapon_data.get("weapon_type", "") == "long_bow"
+		if not bow.visible and bow_combat:
+			bow_combat.cancel()
 	var slot_weapon = find_child("Slot_Weapon", true, false)
 	print("--- UPDATE VISUAL EQUIPMENT ---")
 	print("Found Slot_Weapon: ", slot_weapon)
@@ -273,6 +281,9 @@ func update_visual_equipment():
 			if child is Node3D or child is Node:
 				var norm_child = child.name.replace("_", "")
 				var is_match = (norm_child == norm_equipped)
+				if child.name == "Sword":
+					var weapon_data = ItemDB.get_item(equipped_weapon) if not equipped_weapon.is_empty() else {}
+					is_match = weapon_data.get("weapon_type", "") == "sword"
 				print("Checking child: ", child.name, " (norm: ", norm_child, ") -> Match? ", is_match)
 				child.visible = is_match
 				
@@ -601,7 +612,7 @@ func play_anim(base_state: String):
 	var is_full_body = "Attack" in base_state or "Skill" in base_state or base_state in ["Dash", "Jump"]
 	
 	# Matikan sistem blend (pembagian tubuh atas/bawah) khusus untuk pedang 1 tangan (sword)
-	if w_type.to_lower() == "sword":
+	if w_type.to_lower() in ["sword", "long_bow"]:
 		is_full_body = true
 	
 	if is_full_body:
@@ -685,8 +696,8 @@ func _release_magic_charge():
 	player_combat._release_magic_charge()
 func _fire_projectile(type: String, is_charge: bool, charge_time: float = 0.0):
 	player_combat._fire_projectile(type, is_charge, charge_time)
-func take_damage(amount: int, knockback_source: Vector3 = Vector3.ZERO, attack_element: String = "netral", kb_force: float = 200.0):
-	player_combat.take_damage(amount, knockback_source, attack_element, kb_force)
+func take_damage(amount: int, knockback_source: Vector3 = Vector3.ZERO, attack_element: String = "netral", kb_force: float = 200.0, damage_type: String = "physical"):
+	player_combat.take_damage(amount, knockback_source, attack_element, kb_force, damage_type)
 func spawn_damage_text(amount: int, color: Color):
 	player_combat.spawn_damage_text(amount, color)
 func spawn_floating_text(msg: String, color: Color):

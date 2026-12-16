@@ -60,7 +60,7 @@ func _build_debug_menu() -> void:
 	layout.add_child(description)
 	var boss_button := Button.new()
 	boss_button.name = "StartBoss"
-	boss_button.text = "Langsung ke Bovian"
+	boss_button.text = "Langsung ke Minotaur"
 	boss_button.pressed.connect(_on_debug_start_boss)
 	layout.add_child(boss_button)
 	var close_button := Button.new()
@@ -161,7 +161,7 @@ func _show_notice(message: String, seconds: float, priority: int) -> void:
 	notice_priority = priority
 
 func boss_unlocked() -> void:
-	_show_notice("RUANG BOSS TERBUKA!\nPergi ke ruang utara dan kalahkan Bovian.", 6.0, 3)
+	_show_notice("RUANG BOSS TERBUKA!\nPergi ke ruang utara dan kalahkan Minotaur.", 6.0, 3)
 
 func show_victory(exp_amount: int, coin_amount: int) -> void:
 	notice.hide()

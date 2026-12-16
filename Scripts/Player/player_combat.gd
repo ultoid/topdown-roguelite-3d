@@ -4,13 +4,18 @@ class_name PlayerCombat
 # Jeda waktu (dalam detik) sebelum urutan combo direset kembali ke serangan pertama
 const COMBO_TIMEOUT: float = 1.0
 const KICK_LEAP_RANGE := 5.0
+const BASIC_LEAP_RANGE := 3.0
 const KICK_LEAP_STOP_DISTANCE := 1.1
 
 # Sequence counter untuk mencegah timer dari serangan lama mengaktifkan hitbox serangan baru
 var _attack_seq: int = 0
 
 func cancel_attack():
+	if player.bow_combat: player.bow_combat.cancel()
 	_attack_seq += 1
+	player.combo_step = 1
+	if player.animation_tree and player.animation_tree.tree_root.has_node("AttackTimeScale"):
+		player.animation_tree.set("parameters/AttackTimeScale/scale", 1.0)
 	if player.player_input and player.player_input.has_method("clear_attack_buffer"):
 		player.player_input.clear_attack_buffer()
 	player.is_attacking = false
@@ -23,10 +28,13 @@ func cancel_attack():
 @onready var player: CharacterBody3D = get_parent()
 
 func _find_kick_target() -> Node3D:
+	return _find_leap_target(KICK_LEAP_RANGE)
+
+func _find_leap_target(max_range: float) -> Node3D:
 	if not player.is_on_floor():
 		return null
 	var best: Node3D = null
-	var best_distance := KICK_LEAP_RANGE
+	var best_distance := max_range
 	for candidate in get_tree().get_nodes_in_group("Enemy"):
 		if not candidate is CharacterBody3D or candidate.is_queued_for_deletion():
 			continue
@@ -34,7 +42,9 @@ func _find_kick_target() -> Node3D:
 			continue
 		var offset: Vector3 = candidate.global_position - player.global_position
 		var distance := Vector2(offset.x, offset.z).length()
-		if absf(offset.y) > 1.0 or distance > best_distance or distance < 0.01:
+		if absf(offset.y) > 1.0 or distance > max_range or distance < 0.01:
+			continue
+		if candidate != player.locked_target and distance > best_distance:
 			continue
 		var ray := PhysicsRayQueryParameters3D.create(
 			player.global_position + Vector3.UP, candidate.global_position + Vector3.UP, 1,
@@ -42,6 +52,8 @@ func _find_kick_target() -> Node3D:
 		)
 		if not player.get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
 			continue
+		if candidate == player.locked_target:
+			return candidate
 		best = candidate
 		best_distance = distance
 	return best
@@ -379,7 +391,7 @@ func attack(is_charge: bool):
 	
 	
 
-	var is_crit = randf() * 100.0 < player.critical_chance
+	var is_crit = randf() * 100.0 < clampf(player.critical_chance, 0.0, 100.0)
 	if w_type == "rune":
 		player.current_attack_damage = player.magic_attack
 	else:
@@ -493,13 +505,13 @@ func attack(is_charge: bool):
 		if w_type == "None" or w_type == "":
 			base_dur = 0.55
 		elif "Attack1" in target_state:
-			base_dur = 0.5
+			base_dur = 0.68 if w_type == "sword" else 0.5
 		elif "Attack2" in target_state:
 			if w_type == "rune": base_dur = 0.5
-			else: base_dur = 0.3
+			else: base_dur = 0.61 if w_type == "sword" else 0.3
 		elif "Attack3" in target_state:
 			if w_type == "rune": base_dur = 0.75
-			else: base_dur = 0.7
+			else: base_dur = 0.75 if w_type == "sword" else 0.7
 			
 	var actual_len = player._get_state_length(target_state, base_dur)
 	player.current_anim_speed_ratio = actual_len / base_dur
@@ -526,10 +538,37 @@ func attack(is_charge: bool):
 			player.charge_lunge_speed = maxf(0.0, distance - KICK_LEAP_STOP_DISTANCE) / player.charge_lunge_duration
 			var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 			player.velocity.y = gravity * current_attack_duration * 0.4
+	if not is_charge and w_type in ["None", "", "sword"]:
+		var target := _find_leap_target(BASIC_LEAP_RANGE)
+		if is_instance_valid(target):
+			var offset: Vector3 = target.global_position - player.global_position
+			offset.y = 0.0
+			var distance := offset.length()
+			if distance > KICK_LEAP_STOP_DISTANCE:
+				player.last_direction = offset.normalized()
+				if player.sprite:
+					player.sprite.rotation.y = atan2(-player.last_direction.z, player.last_direction.x) + PI / 2.0
+				player.attack_lunge_timer = current_attack_duration * 0.35
+				player.attack_lunge_speed = (distance - KICK_LEAP_STOP_DISTANCE) / player.attack_lunge_timer
+				var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+				player.velocity.y = gravity * current_attack_duration * 0.25
 	# Jika user belum menambahkan Method Track di AnimationPlayer, ini akan memanggil hitbox secara otomatis.
 	var seq = _attack_seq
 	var hit_start = 0.37 if is_charge and w_type in ["None", ""] else 0.3
 	var hit_end = 0.62 if is_charge and w_type in ["None", ""] else 0.8
+	if is_charge and w_type == "sword":
+		hit_start = 0.08
+		hit_end = 0.78
+	elif not is_charge and w_type == "sword":
+		if "Attack1" in target_state:
+			hit_start = 0.59
+			hit_end = 0.90
+		elif "Attack2" in target_state:
+			hit_start = 0.61
+			hit_end = 0.95
+		elif "Attack3" in target_state:
+			hit_start = 0.60
+			hit_end = 0.90
 	get_tree().create_timer(current_attack_duration * hit_start).timeout.connect(func():
 		if _attack_seq == seq: player.activate_weapon_hitbox()
 	)
@@ -550,7 +589,7 @@ func attack(is_charge: bool):
 		player.attack_lunge_timer = current_attack_duration * 0.15 # Slide smoothly for a fraction of the attack duration
 		player.attack_lunge_speed = player.dash_speed * 0.4 # A subtle, realistic lunge (40% of dash speed)
 
-	if is_dual_wield:
+	if is_dual_wield or (w_type == "sword" and not is_charge):
 		# (AnimationPlayer di dual wield harus memanggil activate_weapon_hitbox() 2x di tengah animasi)
 		await get_tree().create_timer(current_attack_duration).timeout
 	else:
@@ -558,11 +597,21 @@ func attack(is_charge: bool):
 		await get_tree().create_timer(current_attack_duration + 0.05).timeout
 
 	if player.is_attacking and _attack_seq == seq:
-		player.attack_finished()
+		if w_type == "sword" and not is_charge and player.player_input and player.player_input.consume_sword_combo():
+			player.is_attacking = false
+			player.last_attack_time = Time.get_ticks_msec() / 1000.0
+			player.attack(false)
+		else:
+			player.attack_finished()
 
 
 func attack_finished():
+	if player.player_input:
+		player.player_input.sword_combo_queued = false
+	if player.animation_tree and player.animation_tree.tree_root.has_node("AttackTimeScale"):
+		player.animation_tree.set("parameters/AttackTimeScale/scale", 1.0)
 	player.is_attacking = false
+	player.is_charge_attacking = false
 	player.current_attack_speed = 1.0
 	player.last_attack_time = Time.get_ticks_msec() / 1000.0
 	# Deactivate di-handle oleh AnimationPlayer (atau reset state)
@@ -951,7 +1000,7 @@ func _fire_projectile(type: String, is_charge: bool, charge_time: float = 0.0):
 		player.play_anim("Idle")
 
 
-func take_damage(amount: int, knockback_source: Vector3 = Vector3.ZERO, attack_element: String = "netral", kb_force: float = 200.0):
+func take_damage(amount: int, knockback_source: Vector3 = Vector3.ZERO, attack_element: String = "netral", kb_force: float = 200.0, damage_type: String = "physical"):
 	var roll_progress = 1.0 - clamp(player.dash_timer / max(player.dash_duration / max(player.global_movement_scale, 0.001), 0.001), 0.0, 1.0)
 	if player.is_dead or player.is_invincible or (player.is_dashing and roll_progress >= 0.15 and roll_progress <= 0.8): return
 	
@@ -966,7 +1015,8 @@ func take_damage(amount: int, knockback_source: Vector3 = Vector3.ZERO, attack_e
 		player.is_casting = false
 		player.spawn_floating_text("Batal!", Color(1, 0.5, 0))
 		
-	var final_damage = amount - player.physical_defense
+	var defense: int = player.magic_defense if damage_type == "magic" else player.physical_defense
+	var final_damage = amount - defense
 	if final_damage < 1: final_damage = 1
 		
 	if player.status_manager and player.status_manager.has_effect("holy_veil"):

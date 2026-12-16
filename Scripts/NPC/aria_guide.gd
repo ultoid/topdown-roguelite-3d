@@ -1,0 +1,33 @@
+@tool
+extends Node3D
+
+@export var interaction_range := 3.0
+@export var hover_height := 0.22
+@export var hover_amplitude := 0.1
+@export var hover_speed := 2.0
+var hover_time := 0.0
+
+@onready var visuals: Node3D = $Visuals
+@onready var animation_player: AnimationPlayer = $Visuals/Aria/AnimationPlayer
+
+func _ready() -> void:
+ if animation_player and animation_player.has_animation("anim0"):
+  animation_player.get_animation("anim0").loop_mode = Animation.LOOP_LINEAR
+  animation_player.play("anim0")
+
+func _process(delta: float) -> void:
+ if Engine.is_editor_hint(): return
+ hover_time += delta
+ visuals.position.y = hover_height + sin(hover_time * hover_speed) * hover_amplitude
+
+func on_interact(player: Node3D) -> void:
+ if Engine.is_editor_hint() or get_tree().paused or not is_instance_valid(player): return
+ if player.global_position.distance_to(global_position) > interaction_range: return
+ var level := get_tree().current_scene
+ if not level or level.get_node_or_null("AriaServices"): return
+ var menu := preload("res://Scenes/UI/aria_services.tscn").instantiate()
+ menu.name = "AriaServices"
+ menu.player = player
+ menu.npc = self
+ level.add_child(menu)
+ get_tree().paused = true

@@ -14,6 +14,7 @@ func _get_closest_interactable() -> Node:
 		if not is_instance_valid(node) or not node.is_inside_tree(): continue
 		
 		var dist = player.global_position.distance_to(node.global_position)
+		if "interaction_range" in node and dist > node.interaction_range: continue
 		if dist < closest_dist or (node is Area3D and node.overlaps_body(player)):
 			valid_nodes.append({"node": node, "dist": dist})
 			

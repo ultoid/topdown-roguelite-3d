@@ -4,6 +4,20 @@
 [ext_resource type="AnimationLibrary" path="res://Assets/Models/Player/Luneth/gameplay_animations.res" id="2_animations"]
 [ext_resource type="Script" path="res://Scripts/Player/sword_hitbox.gd" id="3_hitbox"]
 [ext_resource type="Script" path="res://Scripts/System/character_editor_preview.gd" id="4_preview"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Weapons/Longsword/w021.fbx" id="5_sword"]
+[ext_resource type="Texture2D" path="res://Assets/Models/Weapons/Longsword/w021.png" id="6_sword_texture"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Weapons/GreatBow/w081.fbx" id="7_bow"]
+[ext_resource type="Texture2D" path="res://Assets/Models/Weapons/GreatBow/w081.png" id="8_bow_texture"]
+
+[sub_resource type="StandardMaterial3D" id="SwordMaterial"]
+albedo_texture = ExtResource("6_sword_texture")
+texture_filter = 0
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="BowMaterial"]
+albedo_texture = ExtResource("8_bow_texture")
+texture_filter = 0
+roughness = 0.9
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_hand"]
 radius = 0.017
@@ -36,6 +50,16 @@ unique_name_in_owner = true
 [node name="HandAttachment" type="BoneAttachment3D" parent="base_model/GeneralSkeleton"]
 bone_name = "RightHand"
 
+[node name="Slot_Weapon" type="Node3D" parent="base_model/GeneralSkeleton/HandAttachment"]
+
+[node name="Sword" parent="base_model/GeneralSkeleton/HandAttachment/Slot_Weapon" instance=ExtResource("5_sword")]
+visible = false
+position = Vector3(0, 0, 0.006)
+rotation = Vector3(0, 0, -0.855211)
+
+[node name="w021" parent="base_model/GeneralSkeleton/HandAttachment/Slot_Weapon/Sword/Skeleton3D" index="0"]
+material_override = SubResource("SwordMaterial")
+
 [node name="RightHandHitBox" type="Area3D" parent="base_model/GeneralSkeleton/HandAttachment"]
 collision_layer = 0
 collision_mask = 5
@@ -44,6 +68,21 @@ script = ExtResource("3_hitbox")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="base_model/GeneralSkeleton/HandAttachment/RightHandHitBox"]
 shape = SubResource("SphereShape3D_hand")
 
+[node name="LeftHandAttachment" type="BoneAttachment3D" parent="base_model/GeneralSkeleton"]
+bone_name = "LeftHand"
+
+[node name="LongBow" parent="base_model/GeneralSkeleton/LeftHandAttachment" instance=ExtResource("7_bow")]
+visible = false
+rotation = Vector3(0, 0, -1.5707964)
+scale = Vector3(0.75, 0.75, 0.75)
+
+[node name="w0812" parent="base_model/GeneralSkeleton/LeftHandAttachment/LongBow/Skeleton3D" index="0"]
+material_override = SubResource("BowMaterial")
+
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 libraries/ = SubResource("AnimationLibrary_reset")
 libraries/base = ExtResource("2_animations")
+
+[editable path="base_model/GeneralSkeleton/HandAttachment/Slot_Weapon/Sword"]
+
+[editable path="base_model/GeneralSkeleton/LeftHandAttachment/LongBow"]

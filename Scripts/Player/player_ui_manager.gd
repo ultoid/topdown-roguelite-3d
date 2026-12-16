@@ -74,7 +74,9 @@ func _update_interaction_prompt():
 			player.add_child(player.interaction_prompt)
 			
 		var action_text = "interaksi"
-		if closest.name.begins_with("ResourceNode"):
+		if closest.name.begins_with("Aria"):
+			action_text = "berbicara dengan Aria"
+		elif closest.name.begins_with("ResourceNode"):
 			var yield_item = closest.get("yield_item")
 			if yield_item == "wood":
 				action_text = "menebang kayu"

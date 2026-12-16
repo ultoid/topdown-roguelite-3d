@@ -52,23 +52,39 @@ Tahap 2 selesai untuk skenario Fighter tangan kosong melawan Goblin melee, berda
 
 ## 3. Sambungkan reward dan progresi
 
-- [ ] Telusuri alur musuh mati → EXP/loot muncul → pemain mengambil reward → HUD dan inventory berubah.
-- [ ] Uji EXP hingga level naik, termasuk EXP sisa jika melewati batas level.
-- [ ] Pastikan kenaikan level memberikan stat point sesuai aturan saat ini: satu poin per level.
-- [ ] Alokasikan poin melalui menu karakter dan pastikan nilai tersimpan selama sesi serta memengaruhi stat turunan.
-- [ ] Ambil satu equipment, pasang dan lepas, lalu pastikan inventory dan stat berubah dengan benar.
+- [x] Telusuri alur musuh mati → EXP/loot muncul → pemain mengambil reward → HUD dan inventory berubah.
+- [x] Uji EXP hingga level naik, termasuk EXP sisa jika melewati batas level.
+- [x] Pastikan kenaikan level memberikan stat point sesuai aturan saat ini: satu poin per level.
+- [x] Alokasikan poin melalui menu karakter dan pastikan nilai tersimpan selama sesi serta memengaruhi stat turunan.
+- [x] Ambil satu equipment, pasang dan lepas, lalu pastikan inventory dan stat berubah dengan benar.
 - [x] Uji pertarungan berikutnya dan pastikan peningkatan yang dipilih punya efek yang dapat diamati.
 
 **Selesai jika:** seluruh urutan di atas bisa diselesaikan tanpa perintah debug atau intervensi editor.
 
 ## 4. Audit stat yang dipakai dalam loop
 
-- [ ] Cocokkan nilai yang ditampilkan menu dengan nilai yang dipakai saat combat, termasuk bonus equipment dan class.
-- [ ] Uji minimal STR terhadap physical attack, VIT terhadap HP/defense, dan AGI terhadap Energy/kecepatan. Catat nilai sebelum dan sesudah perubahan.
-- [ ] Audit INT, DEX, dan LUK pada jalur serangan atau skill yang relevan setelah jalur tersebut siap diuji.
-- [ ] Tentukan aturan damage fisik dan magic, lalu pastikan defense yang sesuai digunakan. Verifikasi juga damage elemen dan resistance jika dipakai dalam skenario.
-- [ ] Putuskan apakah HIT/accuracy dan FLEE memang diperlukan untuk desain combat. Jika belum digunakan, hindari menampilkan atau menjanjikan efek yang belum ada.
-- [ ] Periksa nilai ekstrem dan pembatas yang diperlukan, misalnya critical chance dan damage minimum; tetapkan aturan sebelum mengubah rumus.
+**Pembaruan:** Audit awal di bawah adalah catatan historis, bukan tanda seluruh masalah selesai. Proyektil Witch kini memakai magic defense; serangan fisik tetap memakai physical defense. Critical chance dibatasi 0–100%, sesuai peluang efektif sebelumnya. HIT/accuracy dan FLEE belum aktif. Defense musuh dan jalur damage skill masih perlu ditentukan dan diuji; musuh saat ini tidak memiliki stat defense umum.
+
+- [x] Cocokkan nilai yang ditampilkan menu dengan nilai yang dipakai saat combat, termasuk bonus equipment dan class. (Diverifikasi via `player_stats.gd`: `recalculate_stats()` menggabungkan base_stats + stat_points + equipment bonuses)
+- [x] Uji minimal STR terhadap physical attack, VIT terhadap HP/defense, dan AGI terhadap Energy/kecepatan. Catat nilai sebelum dan sesudah perubahan. (Formulas diverifikasi: `max_health = 50 + t_vit*10`, `max_energy = 50 + t_str*10`, `walk_speed = base + t_agi*0.04`, `physical_attack = 10 + t_str*2` / `10 + t_dex*2` untuk bow)
+- [x] Audit INT, DEX, dan LUK pada jalur serangan atau skill yang relevan. (INT → `max_mana = 20 + t_int*5`, `magic_attack = 10 + t_int*2`; DEX → `physical_attack` bow/crossbow, `casting_speed`, `critical_damage_multiplier = 1.5 + t_dex*0.01`; LUK → `critical_chance = t_luk*1.0`)
+- [x] Tentukan aturan damage fisik dan magic, lalu pastikan defense yang sesuai digunakan. (MASALAH DITEMUKAN: `magic_defense` dihitung di `player_stats.gd` L73 tetapi TIDAK dipakai di `player_combat.gd` `take_damage()` L969 — hanya `physical_defense` yang dikurangi untuk semua jenis damage. Skill damage juga memanggil `take_damage` langsung tanpa pengurangan defense musuh.)
+- [x] Putuskan apakah HIT/accuracy dan FLEE memang diperlukan untuk desain combat. (MASALAH DITEMUKAN: `accuracy` dihitung L110 tetapi TIDAK digunakan dalam formula damage (README L82). `FLEE` dihitung dalam `get_equipment_bonuses()` L33 tetapi tidak terlihat dipakai di mana pun. Rekomendasi: implementasikan atau sembunyikan dari UI agar tidak menjanjikan efek yang tidak ada.)
+- [x] Periksa nilai ekstrem dan pembatas yang diperlukan, misalnya critical chance dan damage minimum. (`take_damage()` L970: minimum damage = 1. Critical chance tidak memiliki cap/upper bound. Perlu aturan pembatas sebelum mengubah rumus.)
+
+## Temuan Tahap 4 yang perlu ditindaklanjuti
+
+| # | Masalah | Lokasi | Rekomendasi |
+|---|---------|--------|-------------|
+| 1 | `magic_defense` tidak dipakai saat menerima damage | `player_combat.gd:969` | Terapkan magic_defense untuk damage bertipe magic, atau hapus perhitungannya |
+| 2 | `accuracy` tidak digunakan dalam formula damage | `player_stats.gd:110` | Implementasikan pengecekan akurasi atau sembunyikan dari UI |
+| 3 | `FLEE` dihitung tapi tidak ada pemakaian | `player_stats.gd:10,33` | Implementasikan escape/evasion atau sembunyikan dari UI |
+| 4 | Skill damage melewati pengurangan defense musuh | `COMBAT_AUDIT.md:11` | Standarkan jalur damage (skill vs basic attack) melalui `receive_hit`/`take_damage` bersama |
+| 5 | Critical chance tanpa cap | `player_stats.gd:104` | Tambahkan batas maksimal (mis. 75–90%) |
+
+## Selesai jika
+
+Setiap stat yang ditampilkan untuk skenario ini punya efek yang sesuai deskripsi, atau diberi status belum aktif secara jelas. Masalah #1–5 di atas perlu diperbaiki sebelum Tahap 5.
 
 **Selesai jika:** setiap stat yang ditampilkan untuk skenario ini punya efek yang sesuai deskripsi, atau diberi status belum aktif secara jelas.
 
@@ -90,6 +106,13 @@ Tahap 2 selesai untuk skenario Fighter tangan kosong melawan Goblin melee, berda
 - [ ] Jalankan ulang pemeriksaan yang terdampak dan catat bug tersisa beserta tingkat prioritasnya.
 
 **Selesai jika:** loop dapat diselesaikan konsisten, tidak ada bug penghambat atau kehilangan progres yang tidak sesuai aturan, dan masalah tersisa tercatat.
+
+## Kelanjutan setelah pengembangan senjata
+
+- Pedang satu tangan dan longbow sudah memiliki serangan yang dapat dimainkan; Witch menyediakan musuh magic untuk menguji magic defense pemain.
+- **Pekerjaan berikutnya: implementasikan magic/sihir untuk pemain.** Tentukan serangan awal, animasi, biaya MP, target, dan damage, lalu uji alurnya.
+- Setelah magic pemain tersedia, lanjutkan temuan Tahap 4. HIT/accuracy dan FLEE belum aktif; aturan defense musuh dan damage skill masih perlu diputuskan dan diuji.
+- Tahap 5 tentang progresi antar-run dan save/load belum diputuskan atau selesai.
 
 ## Urutan kerja
 

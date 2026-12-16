@@ -2,6 +2,7 @@ extends Node3D
 
 const MELEE := preload("res://Scenes/Entities/enemy.tscn")
 const RANGED := preload("res://Scenes/Entities/ranged_enemy.tscn")
+const MAGIC := preload("res://Scenes/Entities/magic_enemy.tscn")
 const BOSS := preload("res://Scenes/Entities/boss_enemy.tscn")
 const TILE_SIZE := 3.0
 const ROOM_SPACING := 10
@@ -59,114 +60,14 @@ func _world_tile(tile: Vector2i) -> Vector3:
 	return Vector3(tile.x * TILE_SIZE, 0, tile.y * TILE_SIZE)
 
 func _build_dungeon() -> void:
-	# Nine rooms, joined by three-tile-wide passages. The boss has one entrance.
-	for z in range(-1, 2):
-		for x in range(-1, 2):
-			var center := Vector2i(x, z) * ROOM_SPACING
-			for dz in range(-3, 4):
-				for dx in range(-3, 4):
-					floor_tiles[center + Vector2i(dx, dz)] = true
-			if x < 1 and Vector2i(x, z) != BOSS_ROOM and Vector2i(x + 1, z) != BOSS_ROOM:
-				for step in range(4, 7):
-					for width in range(-1, 2):
-						floor_tiles[center + Vector2i(step, width)] = true
-			if z < 1:
-				for step in range(4, 7):
-					for width in range(-1, 2):
-						floor_tiles[center + Vector2i(width, step)] = true
+	# Read the editable floor tiles so the minimap follows their positions.
+	floor_tiles.clear()
+	for tile in $DungeonLayout/Floors.get_children():
+		if tile is Node3D:
+			var local_pos: Vector3 = to_local(tile.global_position)
+			floor_tiles[Vector2i(roundi(local_pos.x / TILE_SIZE), roundi(local_pos.z / TILE_SIZE))] = true
+	boss_gate = $DungeonLayout/BossGate
 
-	var floor_material := StandardMaterial3D.new()
-	floor_material.albedo_texture = preload("res://Assets/Maps/Texture/Ground085_1K-PNG_Color.png")
-	floor_material.albedo_color = Color(0.76, 0.69, 0.61)
-	floor_material.roughness = 1.0
-	floor_material.uv1_triplanar = true
-	floor_material.uv1_world_triplanar = true
-	floor_material.uv1_scale = Vector3(0.32, 0.32, 0.32)
-	var wall_material := StandardMaterial3D.new()
-	wall_material.albedo_texture = preload("res://Assets/Maps/Texture/Rock030_1K-PNG_Color.png")
-	wall_material.albedo_color = Color(0.78, 0.77, 0.73)
-	wall_material.roughness = 0.95
-	wall_material.uv1_triplanar = true
-	wall_material.uv1_world_triplanar = true
-	wall_material.uv1_scale = Vector3(0.4, 0.4, 0.4)
-	var tile_mesh := BoxMesh.new()
-	tile_mesh.size = Vector3(TILE_SIZE, 0.3, TILE_SIZE)
-	tile_mesh.material = floor_material
-	var wall_mesh := BoxMesh.new()
-	wall_mesh.size = Vector3(TILE_SIZE, 3.0, TILE_SIZE)
-	wall_mesh.material = wall_material
-	var walls := {}
-	for tile: Vector2i in floor_tiles:
-		for direction in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
-			var adjacent: Vector2i = tile + direction
-			if not floor_tiles.has(adjacent):
-				walls[adjacent] = true
-	_add_multimesh(tile_mesh, floor_tiles.keys(), -0.15)
-	_add_multimesh(wall_mesh, walls.keys(), 1.5)
-	var static_body := StaticBody3D.new()
-	static_body.name = "DungeonCollision"
-	add_child(static_body)
-	var floor_shape := BoxShape3D.new()
-	floor_shape.size = Vector3(90, 0.3, 90)
-	var floor_collision := CollisionShape3D.new()
-	floor_collision.shape = floor_shape
-	floor_collision.position.y = -0.15
-	static_body.add_child(floor_collision)
-	var wall_shape := BoxShape3D.new()
-	wall_shape.size = wall_mesh.size
-	for tile: Vector2i in walls:
-		var collision := CollisionShape3D.new()
-		collision.shape = wall_shape
-		collision.position = _world_tile(tile) + Vector3.UP * 1.5
-		static_body.add_child(collision)
-	_build_gate()
-
-func _add_multimesh(mesh: Mesh, tiles: Array, height: float) -> void:
-	var instances := MultiMesh.new()
-	instances.transform_format = MultiMesh.TRANSFORM_3D
-	instances.mesh = mesh
-	instances.instance_count = tiles.size()
-	for i in tiles.size():
-		instances.set_instance_transform(i, Transform3D(Basis.IDENTITY, _world_tile(tiles[i]) + Vector3.UP * height))
-	var visual := MultiMeshInstance3D.new()
-	visual.multimesh = instances
-	add_child(visual)
-
-func _build_gate() -> void:
-	boss_gate = StaticBody3D.new()
-	boss_gate.name = "BossGate"
-	boss_gate.position = _world_tile(Vector2i(0, -5)) + Vector3.UP * 1.5
-	add_child(boss_gate)
-	var gate_size := Vector3(TILE_SIZE * 3, 3, 0.5)
-	var iron := StandardMaterial3D.new()
-	iron.albedo_texture = preload("res://Assets/Maps/Texture/Rock030_1K-PNG_Color.png")
-	iron.albedo_color = Color(0.72, 0.61, 0.5)
-	iron.metallic = 0.55
-	iron.roughness = 0.75
-	iron.uv1_triplanar = true
-	iron.uv1_scale = Vector3(1.2, 1.2, 1.2)
-	# A portcullis retains the same invisible collision as the original gate.
-	for i in 13:
-		_add_gate_bar(Vector3(-4.2 + i * 0.7, 0, 0), Vector3(0.19, 3.0, 0.32), iron)
-	for y in [-1.1, 0.0, 1.1]:
-		_add_gate_bar(Vector3(0, y, 0), Vector3(9.0, 0.24, 0.42), iron)
-	for x in [-4.35, 4.35]:
-		_add_gate_bar(Vector3(x, 0, 0), Vector3(0.3, 3.0, 0.5), iron)
-	var shape := BoxShape3D.new()
-	shape.size = gate_size
-	var collision := CollisionShape3D.new()
-	collision.shape = shape
-	boss_gate.add_child(collision)
-
-
-func _add_gate_bar(at: Vector3, bar_size: Vector3, material: Material) -> void:
-	var mesh := BoxMesh.new()
-	mesh.size = bar_size
-	mesh.material = material
-	var visual := MeshInstance3D.new()
-	visual.position = at
-	visual.mesh = mesh
-	boss_gate.add_child(visual)
 
 func _spawn_enemies() -> void:
 	var rooms: Array[Vector2i] = []
@@ -190,9 +91,9 @@ func _spawn_enemies() -> void:
 			if not occupied.has(tile):
 				break
 		occupied[tile] = true
-		var enemy = (MELEE if i % 2 == 0 else RANGED).instantiate()
+		var enemy = [MELEE, RANGED, MAGIC][i % 3].instantiate()
 		enemy.position = _world_tile(tile)
-		if i % 2 == 0:
+		if i % 3 == 0:
 			enemy.exp_reward = 2
 		add_child(enemy)
 		enemies.append(enemy)

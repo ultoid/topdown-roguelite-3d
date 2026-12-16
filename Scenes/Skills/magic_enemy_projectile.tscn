@@ -1,0 +1,33 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://Scripts/Enemy/magic_enemy_projectile.gd" id="1"]
+[sub_resource type="StandardMaterial3D" id="glow"]
+shading_mode = 0
+albedo_color = Color(0.76, 0.25, 1, 1)
+emission_enabled = true
+emission = Color(0.55, 0.05, 1, 1)
+emission_energy_multiplier = 2.0
+[sub_resource type="SphereMesh" id="orb"]
+material = SubResource("glow")
+radius = 0.18
+height = 0.36
+[sub_resource type="SphereMesh" id="spark"]
+material = SubResource("glow")
+radius = 0.04
+height = 0.08
+[sub_resource type="ParticleProcessMaterial" id="particle"]
+direction = Vector3(0, 1, 0)
+spread = 180.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.2
+initial_velocity_max = 0.8
+scale_min = 0.5
+scale_max = 1.5
+[node name="MagicEnergy" type="Node3D"]
+script = ExtResource("1")
+[node name="Orb" type="MeshInstance3D" parent="."]
+mesh = SubResource("orb")
+[node name="Particles" type="GPUParticles3D" parent="."]
+amount = 24
+lifetime = 0.45
+process_material = SubResource("particle")
+draw_pass_1 = SubResource("spark")

@@ -14,7 +14,7 @@ const EXP_GEM := preload("res://Scenes/Items/exp_gem.tscn")
 const HitReaction := preload("res://Scripts/System/hit_reaction.gd")
 const LandingImpact := preload("res://Scripts/Enemy/bovian_impact.gd")
 
-@export var boss_name := "Bovian"
+@export var boss_name := "Minotaur"
 @export var speed := WALK_PACE
 @export var max_health := 200
 @export var damage := 15
