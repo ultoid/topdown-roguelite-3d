@@ -1,0 +1,196 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Cloth"]
+albedo_color = Color(0.24, 0.37, 0.52, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Skin"]
+albedo_color = Color(0.69, 0.43, 0.29, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Hair"]
+albedo_color = Color(0.24, 0.29, 0.34, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Boots"]
+albedo_color = Color(0.17, 0.2, 0.24, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Belt"]
+albedo_color = Color(0.3, 0.21, 0.16, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Metal"]
+albedo_color = Color(0.57, 0.67, 0.67, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Eye"]
+albedo_color = Color(0.096, 0.073, 0.064, 1)
+roughness = 0.88
+
+[sub_resource type="SphereMesh" id="Head"]
+material = SubResource("Skin")
+radius = 0.23
+height = 0.43
+radial_segments = 9
+rings = 5
+
+[sub_resource type="SphereMesh" id="Hair"]
+material = SubResource("Hair")
+radius = 0.24
+height = 0.23
+radial_segments = 9
+rings = 5
+
+[sub_resource type="BoxMesh" id="EyeLeftMesh"]
+material = SubResource("Eye")
+size = Vector3(0.034, 0.048, 0.021)
+
+[sub_resource type="BoxMesh" id="FootLeftMesh"]
+material = SubResource("Boots")
+size = Vector3(0.202, 0.23, 0.32)
+
+[sub_resource type="BoxMesh" id="LegLeftMesh"]
+material = SubResource("Boots")
+size = Vector3(0.175, 0.5, 0.195)
+
+[sub_resource type="BoxMesh" id="SleeveLeftMesh"]
+material = SubResource("Cloth")
+size = Vector3(0.15, 0.41, 0.21)
+
+[sub_resource type="BoxMesh" id="HandLeftMesh"]
+material = SubResource("Skin")
+size = Vector3(0.118, 0.16, 0.15)
+
+[sub_resource type="BoxMesh" id="EyeRightMesh"]
+material = SubResource("Eye")
+size = Vector3(0.034, 0.048, 0.021)
+
+[sub_resource type="BoxMesh" id="FootRightMesh"]
+material = SubResource("Boots")
+size = Vector3(0.202, 0.23, 0.32)
+
+[sub_resource type="BoxMesh" id="LegRightMesh"]
+material = SubResource("Boots")
+size = Vector3(0.175, 0.5, 0.195)
+
+[sub_resource type="BoxMesh" id="SleeveRightMesh"]
+material = SubResource("Cloth")
+size = Vector3(0.15, 0.41, 0.21)
+
+[sub_resource type="BoxMesh" id="HandRightMesh"]
+material = SubResource("Skin")
+size = Vector3(0.118, 0.16, 0.15)
+
+[sub_resource type="CylinderMesh" id="Coat"]
+material = SubResource("Cloth")
+top_radius = 0.295
+bottom_radius = 0.255
+height = 0.59
+radial_segments = 8
+
+[sub_resource type="BoxMesh" id="BeltMesh"]
+material = SubResource("Belt")
+size = Vector3(0.52, 0.085, 0.391)
+
+[sub_resource type="BoxMesh" id="BuckleMesh"]
+material = SubResource("Metal")
+size = Vector3(0.12, 0.1, 0.04)
+
+[sub_resource type="BoxMesh" id="ChestGuardMesh"]
+material = SubResource("Metal")
+size = Vector3(0.46, 0.37, 0.1)
+
+[sub_resource type="BoxMesh" id="HelmetRimMesh"]
+material = SubResource("Metal")
+size = Vector3(0.48, 0.08, 0.43)
+
+[sub_resource type="BoxMesh" id="ShieldMesh"]
+material = SubResource("Belt")
+size = Vector3(0.28, 0.49, 0.1)
+
+[sub_resource type="BoxMesh" id="ShieldBossMesh"]
+material = SubResource("Metal")
+size = Vector3(0.09, 0.12, 0.04)
+
+[node name="TownFolk" type="Node3D"]
+
+[node name="Head" type="MeshInstance3D" parent="."]
+mesh = SubResource("Head")
+position = Vector3(0, 1.58, 0)
+
+[node name="Hair" type="MeshInstance3D" parent="."]
+mesh = SubResource("Hair")
+position = Vector3(0, 1.73, -0.025)
+
+[node name="EyeLeft" type="MeshInstance3D" parent="."]
+mesh = SubResource("EyeLeftMesh")
+position = Vector3(-0.079, 1.602, 0.203)
+
+[node name="FootLeft" type="MeshInstance3D" parent="."]
+mesh = SubResource("FootLeftMesh")
+position = Vector3(-0.142, 0.12, 0.045)
+
+[node name="LegLeft" type="MeshInstance3D" parent="."]
+mesh = SubResource("LegLeftMesh")
+position = Vector3(-0.13, 0.405, 0)
+
+[node name="SleeveLeft" type="MeshInstance3D" parent="."]
+mesh = SubResource("SleeveLeftMesh")
+position = Vector3(-0.32, 1.077, 0)
+rotation = Vector3(0, 0, -0.13)
+
+[node name="HandLeft" type="MeshInstance3D" parent="."]
+mesh = SubResource("HandLeftMesh")
+position = Vector3(-0.35, 0.856, 0.018)
+
+[node name="EyeRight" type="MeshInstance3D" parent="."]
+mesh = SubResource("EyeRightMesh")
+position = Vector3(0.079, 1.602, 0.203)
+
+[node name="FootRight" type="MeshInstance3D" parent="."]
+mesh = SubResource("FootRightMesh")
+position = Vector3(0.142, 0.12, 0.045)
+
+[node name="LegRight" type="MeshInstance3D" parent="."]
+mesh = SubResource("LegRightMesh")
+position = Vector3(0.13, 0.405, 0)
+
+[node name="SleeveRight" type="MeshInstance3D" parent="."]
+mesh = SubResource("SleeveRightMesh")
+position = Vector3(0.32, 1.077, 0)
+rotation = Vector3(0, 0, 0.13)
+
+[node name="HandRight" type="MeshInstance3D" parent="."]
+mesh = SubResource("HandRightMesh")
+position = Vector3(0.35, 0.856, 0.018)
+
+[node name="Coat" type="MeshInstance3D" parent="."]
+mesh = SubResource("Coat")
+position = Vector3(0, 1.02, 0)
+scale = Vector3(1, 1, 0.65)
+
+[node name="Belt" type="MeshInstance3D" parent="."]
+mesh = SubResource("BeltMesh")
+position = Vector3(0, 0.86, 0)
+
+[node name="Buckle" type="MeshInstance3D" parent="."]
+mesh = SubResource("BuckleMesh")
+position = Vector3(0, 0.86, 0.204)
+
+[node name="ChestGuard" type="MeshInstance3D" parent="."]
+mesh = SubResource("ChestGuardMesh")
+position = Vector3(0, 1.155, 0.187)
+
+[node name="HelmetRim" type="MeshInstance3D" parent="."]
+mesh = SubResource("HelmetRimMesh")
+position = Vector3(0, 1.7, 0.043)
+
+[node name="Shield" type="MeshInstance3D" parent="."]
+mesh = SubResource("ShieldMesh")
+position = Vector3(-0.392, 0.97, 0.19)
+rotation = Vector3(0, 0, 0.12)
+
+[node name="ShieldBoss" type="MeshInstance3D" parent="."]
+mesh = SubResource("ShieldBossMesh")
+position = Vector3(-0.39, 0.99, 0.25)

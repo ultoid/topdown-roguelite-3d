@@ -1,4 +1,6 @@
 extends CharacterBody3D
+
+const Detection := preload("res://Scripts/Enemy/enemy_detection.gd")
 var modulate: Color = Color(1, 1, 1) # Dummy for 3D
 
 @export var speed: float = 0.8
@@ -7,8 +9,10 @@ var modulate: Color = Color(1, 1, 1) # Dummy for 3D
 @export_enum("netral", "api", "air", "tanah", "udara", "listrik", "es", "besi", "suara", "cahaya", "kegelapan") var element: String = "netral"
 @export var exp_reward: int = 1
 
-@export var chase_radius: float = 4.0
-@export var lose_interest_radius: float = 5.0
+@export var chase_radius: float = 7.0
+@export var lose_interest_radius: float = 12.0
+var alert_distance := 0.0
+@export var leash_radius: float = 20.0
 @export var animation_player: AnimationPlayer
 var is_chasing: bool = false
 
@@ -133,12 +137,13 @@ func _update_combat_movement(delta: float) -> bool:
 	var actual_chase_radius := chase_radius
 	if status_manager and status_manager.has_effect("blind"):
 		actual_chase_radius *= 0.2
-	if player.get("status_manager") and player.status_manager.has_effect("shadow_walk"):
+	if not Detection.within_leash(self, player, spawn_position, leash_radius) or (player.get("status_manager") and player.status_manager.has_effect("shadow_walk")):
 		is_chasing = false
 	elif is_chasing:
-		is_chasing = distance < lose_interest_radius
+		is_chasing = distance < maxf(lose_interest_radius, alert_distance)
 	else:
-		is_chasing = distance <= actual_chase_radius
+		alert_distance = 0.0
+		is_chasing = distance <= actual_chase_radius and Detection.can_see(self, player)
 
 	var move_speed := speed
 	var can_attack := not status_manager or status_manager.can_attack()

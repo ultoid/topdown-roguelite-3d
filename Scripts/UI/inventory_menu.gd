@@ -427,7 +427,7 @@ func _close_menu():
 	queue_free()
 
 func _unhandled_key_input(event):
-	if event.is_action_pressed("open_inventory"):
+	if event.is_action_pressed("open_inventory") or event.is_action_pressed("ui_cancel"):
 		_close_menu()
 		get_viewport().set_input_as_handled()
 

@@ -1,6 +1,8 @@
 extends Node
 
 const CharacterSave := preload("res://Scripts/System/character_save.gd")
+const STARTER_WEAPONS := {"fighter": "practice_sword", "apprentice": "practice_staff", "scout": "practice_long_bow"}
+const STARTER_POTIONS := ["potion", "ether", "energy_drink"]
 
 var coins: int = 0
 var level: int = 1
@@ -16,6 +18,8 @@ var sprint_toggle_enabled: bool = false
 var dungeon_intro_completed := false
 var character_save_path := CharacterSave.PATH
 var dungeon_checkpoint_checked := false
+var loaded_checkpoint := CharacterSave.CHECKPOINT_GATE
+var new_game_defaults := {}
 
 # Class Job System
 var current_class: String = "fighter"
@@ -97,10 +101,62 @@ func _ready():
 	var database = load("res://Data/game_database.tres")
 	CLASS_BASE_STATS = database.class_base_stats.duplicate(true)
 	ELEMENT_MULTIPLIERS = database.element_multipliers.duplicate(true)
+	for field in CharacterSave.COUNTER_MINIMUMS.keys() + CharacterSave.CLASS_COUNTER_MINIMUMS.keys() + CharacterSave.STRING_LISTS.keys() + CharacterSave.OTHER_FIELDS + CharacterSave.RESOURCES:
+		var value = get(field)
+		new_game_defaults[field] = value.duplicate(true) if value is Dictionary or value is Array else value
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_setup_inputs()
 	var controls = preload("res://Scripts/System/control_settings.gd").new()
 	add_child(controls)
+
+func start_new_game() -> void:
+	for field in new_game_defaults:
+		var value = new_game_defaults[field]
+		set(field, value.duplicate(true) if value is Dictionary or value is Array else value)
+	dungeon_intro_completed = false
+	loaded_checkpoint = CharacterSave.CHECKPOINT_GATE
+	dungeon_checkpoint_checked = true
+	farm_plots.clear()
+	is_crafting = false
+	craft_timer = 0.0
+	craft_duration = 0.0
+	craft_recipe_id = ""
+
+func load_selected_checkpoint() -> Error:
+	var checkpoint := CharacterSave.read_checkpoint(character_save_path, self)
+	if checkpoint.error != OK:
+		return checkpoint.error
+	CharacterSave.apply_checkpoint(checkpoint.document.character, self)
+	loaded_checkpoint = checkpoint.document.get("checkpoint", CharacterSave.CHECKPOINT_GATE)
+	dungeon_checkpoint_checked = true
+	return OK
+
+func give_dungeon_starter_kit(character_class: String) -> void:
+	equipment["main_weapon"] = STARTER_WEAPONS[character_class]
+	for i in STARTER_POTIONS.size():
+		var item_id: String = STARTER_POTIONS[i]
+		inventory[item_id] = 5
+		quick_items[i] = item_id
+	dungeon_intro_completed = true
+
+func start_town_game() -> void:
+	start_new_game()
+	inventory.clear()
+	give_dungeon_starter_kit(current_class)
+	for character_class in STARTER_WEAPONS:
+		if character_class != current_class:
+			inventory[STARTER_WEAPONS[character_class]] = 1
+
+func restore_resources(player: CharacterBody3D) -> void:
+	player.current_health = player.max_health
+	player.current_mana = player.max_mana
+	player.current_energy = player.max_energy
+	current_health = player.current_health
+	current_mana = player.current_mana
+	current_energy = player.current_energy
+	player.health_changed.emit(player.current_health, player.max_health)
+	player.mana_changed.emit(player.current_mana, player.max_mana)
+	player.energy_changed.emit(player.current_energy, player.max_energy)
 
 func load_dungeon_checkpoint() -> String:
 	if dungeon_checkpoint_checked:

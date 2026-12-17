@@ -103,6 +103,7 @@ func _deal_damage():
 			if enemy.has_method("take_damage"):
 				var reduced_damage := EnemyHurtbox.damage_after_defense(enemy, damage)
 				enemy.take_damage(reduced_damage, Vector3.ZERO, elements)
+				preload("res://Scripts/Enemy/enemy_detection.gd").alert_from_projectile(enemy)
 				if enemy.get("status_manager") != null:
 					enemy.status_manager.apply_effect("chill", 2.0)
 					enemy.status_manager.apply_effect("slow", 2.0, {"amount": 0.1})

@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Bark"]
+albedo_color = Color(0.25, 0.15, 0.1, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Lower"]
+albedo_color = Color(0.1, 0.29, 0.18, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Center"]
+albedo_color = Color(0.15, 0.39, 0.23, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Tip"]
+albedo_color = Color(0.21, 0.49, 0.27, 1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="Trunk"]
+material = SubResource("Bark")
+top_radius = 0.19
+bottom_radius = 0.29
+height = 2.4
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="LowerMesh"]
+material = SubResource("Lower")
+top_radius = 0.04
+bottom_radius = 1.69
+height = 2.18
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="CenterMesh"]
+material = SubResource("Center")
+top_radius = 0.04
+bottom_radius = 1.34
+height = 2.01
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="TipMesh"]
+material = SubResource("Tip")
+top_radius = 0.04
+bottom_radius = 0.96
+height = 1.93
+radial_segments = 7
+
+[node name="Pine" type="Node3D"]
+
+[node name="Trunk" type="MeshInstance3D" parent="."]
+mesh = SubResource("Trunk")
+position = Vector3(0, 1.2, 0)
+
+[node name="Lower" type="MeshInstance3D" parent="."]
+mesh = SubResource("LowerMesh")
+position = Vector3(0, 2.0, 0)
+
+[node name="Center" type="MeshInstance3D" parent="."]
+mesh = SubResource("CenterMesh")
+position = Vector3(0, 3.02, 0)
+
+[node name="Tip" type="MeshInstance3D" parent="."]
+mesh = SubResource("TipMesh")
+position = Vector3(0, 4.04, 0)

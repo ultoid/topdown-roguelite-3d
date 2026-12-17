@@ -4,6 +4,8 @@
 
 Pemain baru dapat memulai permainan, bertarung, mendapat EXP dan loot, meningkatkan karakter, lalu merasakan hasil peningkatannya pada pertarungan berikutnya. Fokus tahap ini adalah satu loop yang stabil dan bisa diuji dari awal sampai akhir.
 
+Dokumen ini mencatat delapan tahap pengembangan core loop, dari fondasi hingga playtest ulang setelah audit musuh. Seluruh tahap sudah selesai.
+
 ## Kondisi awal
 
 - Project sudah memiliki player, arena audit combat, musuh, EXP, stat point, inventory, equipment, dan skill. Keberadaan kode belum menjamin seluruh alur berfungsi setelah perubahan animasi.
@@ -108,27 +110,52 @@ Pengujian dapat dijalankan lewat `godot --headless --fixed-fps 60 res://Scenes/D
 
 - [x] Audit perpindahan scene dan game over. Kemenangan dan Ulangi Dungeon membawa progres serta HP, MP, dan EP. Coba Lagi setelah kalah membawa progres sesi dan mengisi HP, MP, serta EP.
 - [x] Tetapkan progres yang bertahan. Level, EXP, koin, stat, class, skill, inventory, equipment, quick slot, resep, dan data kustomisasi ikut berpindah. Musuh, gerbang boss, peta yang terungkap, posisi, status sementara, serta cooldown dimulai ulang pada run baru.
-- [x] Sambungkan Save Game di gerbang dan ruang istirahat. Simpan manual progres karakter beserta HP, MP, dan EP ke satu slot. Saat game dibuka kembali, muat slot tersebut dan mulai dari gerbang tanpa mengulang cutscene atau starter kit.
+- [x] Sambungkan Save Game di gerbang dan ruang istirahat. Simpan manual progres karakter beserta HP, MP, dan EP ke satu slot. Dari layar judul, Load Game melanjutkan dari safe zone tempat save dibuat, yaitu gerbang atau ruang istirahat. Save lama tanpa lokasi tetap dimuat di gerbang, tanpa mengulang cutscene atau starter kit.
 - [x] Uji proses Godot terpisah untuk awal tanpa save, simpan dari dua lokasi, buka ulang, pulihkan cadangan, tangani save rusak, lindungi versi lebih baru, dan pertahankan save saat penulisan gagal. Jalankan `godot --headless --script res://DevTools/character_save_audit.gd`.
 
 **Selesai jika:** state bertahan atau direset sesuai aturan yang disepakati, termasuk setelah game ditutup bila save permanen termasuk cakupan.
 
 ## 6. Uji loop lengkap dan lakukan balancing awal
 
-- [ ] Mulai dari kondisi pemain baru; selesaikan minimal dua pertarungan dengan satu peningkatan di antaranya.
-- [ ] Uji sekali sebagai pemain biasa tanpa debug, lalu minta orang lain mencoba tanpa penjelasan selama memungkinkan.
-- [ ] Catat apakah reward terlihat, menu mudah dipahami, peningkatan terasa, dan pemain tahu tujuan berikutnya.
-- [ ] Sesuaikan angka dasar HP, damage, biaya Energy, EXP, dan reward berdasarkan hasil uji. Simpan catatan perubahan dan alasannya.
-- [ ] Jalankan ulang pemeriksaan yang terdampak dan catat bug tersisa beserta tingkat prioritasnya.
+**Status: selesai berdasarkan penerimaan pemain.** Pemain menyatakan telah menjalankan game berkali-kali dan tidak menemukan masalah. Rincian setiap sesi, termasuk uji oleh pemain lain tanpa penjelasan, tidak tercatat.
 
-**Selesai jika:** loop dapat diselesaikan konsisten, tidak ada bug penghambat atau kehilangan progres yang tidak sesuai aturan, dan masalah tersisa tercatat.
+- Playtest pemain menyatakan loop, menu, save/load, drop, dan penanda safe zone aman. Informasi Base EXP, Class EXP, dan koin saat drop diambil kemudian ditambahkan dan dikonfirmasi aman oleh pemain.
+- Audit otomatis core loop, combat, alur dungeon ketiga class, menu, dan save/load lulus. Audit core loop memeriksa EXP, level, alokasi stat, dan equipment; audit dungeon memakai bantuan debug untuk sebagian alur sehingga tidak menggantikan playtest.
+- Balancing awal: pertahankan angka HP, damage, biaya Energy, EXP, dan reward yang ada; tidak ada keluhan atau temuan playtest yang memerlukan perubahan angka pada tahap ini. Baseline combat tercatat pada tahap 4.
+- Masalah tersisa: tidak ada bug penghambat atau kehilangan progres yang dilaporkan pada playtest. Uji oleh orang lain tanpa penjelasan belum tercatat dan dapat dilakukan pada playtest berikutnya.
 
-## Kelanjutan setelah pengembangan senjata
+## 7. Audit musuh berikutnya
 
-- Pedang satu tangan, longbow, dan staff sudah punya basic dan heavy attack yang dapat dimainkan. Witch menyediakan serangan magic untuk menguji defense pemain.
-- Audit Tahap 4 sudah mencakup sinkronisasi stat menu dan baseline tiga playstyle. Critical basic dan heavy sudah aktif pada ketiga playstyle. Playtest Goblin dengan defense selesai. Critical pada hit skill langsung dijadwalkan saat pengembangan skill.
-- Tahap 5 selesai. Save Game Aria menyimpan karakter, lalu game memuatnya di gerbang saat dibuka kembali.
+**Status: selesai berdasarkan audit headless di Godot 4.8 .NET pada 60 fps.**
+
+- [x] Tinjau deteksi, jarak kejar dan leash Spear Goblin, waktu lempar pada animasi, serta pemeriksaan tabrakan sepanjang lintasan tombak.
+- [x] Spear Goblin tidak mendeteksi pemain di balik dinding, membidik dan memberi damage sekali saat jalur terbuka, serta kehilangan proyektil tanpa melukai pemain saat dinding dipasang selama ancang-ancang. Dua hit fatal dalam satu frame menghasilkan satu kill, satu drop EXP, dan paling banyak satu drop koin.
+- [x] Minotaur memulai ayunan dan lompatan lewat AI di ruang boss. Ayunan mengenai pemain dalam jangkauan dan meleset saat pemain menjauh. Lompatan menampilkan area peringatan dan memberi damage saat mendarat pada target. Audit benturan terpisah juga menguji pendaratan yang meleset.
+- [x] Verifikasi kematian Minotaur, delapan drop di dekat posisi kematian, dan hadiah penyelesaian dungeon sekali. Audit intro boss melalui debug dan alur kalah/coba lagi juga lulus. Tidak ada bug penghambat yang ditemukan.
+
+Jalankan [audit dungeon](Scenes/DevTools/dungeon_audit.tscn) dan [audit benturan Minotaur](Scenes/DevTools/bovian_impact_audit.tscn) lewat F6 atau dengan `godot --headless --fixed-fps 60` diikuti path scene. Audit mengatur posisi pemain dan memicu hit fatal untuk mengisolasi pemeriksaan. Playtest satu run penuh masuk tahap 8.
+
+## 8. Uji ulang loop dan sesuaikan balancing
+
+**Status: selesai berdasarkan playtest pemain dan verifikasi satu run penuh.** Pemain melaporkan sudah bermain berkali-kali tanpa masalah. Uji oleh pemain lain tanpa arahan belum tercatat.
+
+- [x] Periksa layar judul, cutscene masuk, pilihan class lewat Aria, dan penghitung 12 musuh di jendela game. Run Apprentice dengan input gameplay mencapai kemenangan dan memperoleh reward. Verifikasi headless dengan pemilihan target otomatis juga menuntaskan New Game → 12 musuh → Minotaur → ruang istirahat. Gerbang, damage, kematian, reward, dan perpindahan scene berjalan lewat gameplay biasa.
+- [x] Di ruang istirahat, verifikasi progres level 3, 58 koin, dan 61/70 HP. Alokasi satu poin INT melalui menu menaikkan MATK dari 28 ke 30. Run berjendela juga memakai potion dan memulihkan HP.
+- [x] Pertahankan baseline HP, damage, biaya Energy, EXP, dan reward. Playtest pemain dan verifikasi run tidak memberi alasan untuk mengubah angka tahap ini.
+- [x] Jalankan ulang audit dungeon tiga class, core loop, layar judul, dan save/load. Semua pemeriksaan lulus.
+
+Temuan terbuka dengan prioritas rendah. Di jendela kecil, petunjuk gerak menampilkan label seperti `W - Physical` dan membungkus teks. Godot juga melaporkan objek UI yang tersisa saat proses audit headless ditutup. Keduanya tidak menghambat penyelesaian run.
+
+**Selesai jika** loop setelah audit musuh dapat diselesaikan tanpa bug penghambat atau kehilangan progres, dan keputusan balancing tercatat.
 
 ## Urutan kerja
 
-Kerjakan tahap 1–3 terlebih dahulu. Tahap 4 dan 5 mengikuti temuan audit serta keputusan desain, lalu tutup dengan tahap 6. Perbaiki bug prioritas tinggi segera saat ditemukan, kemudian ulangi pengujian yang relevan. Setelah kriteria selesai terpenuhi, lanjutkan ke vertical slice atau perluasan konten.
+Setelah tahap 8, lanjutkan ke vertical slice atau perluasan konten. Critical untuk skill yang memberikan hit langsung tetap menjadi bagian dari pengembangan skill.
+
+## Tindak lanjut Desa Rimbun dan percakapan NPC
+
+Desa menjadi lokasi awal dan checkpoint tambahan; bagian tahap 5 di atas mencatat cakupan audit pada saat tahap itu diselesaikan. Implementasi desa selanjutnya dan layanan Aria dicatat di [README](README.md) dan [catatan 17 Desember](Change%20Log/2026-12-17.md).
+
+- [x] Pasang model dan tekstur tetua, prajurit, serta penduduk perempuan dan laki-laki; aktifkan animasi idle dan lintasan pendek untuk Sari dan Damar.
+- [x] Terapkan kamera over-the-shoulder, pencahayaan wajah, orientasi NPC dan pose pemain, panel percakapan di sisi kiri, serta animasi yang tetap berjalan saat gameplay ter-pause. Pemeriksaan headless telah menguji bagian-bagian tersebut dan pemulihannya setelah dialog.
+- [ ] Playtest visual semua NPC dan layanan: arah hadap, pose tanpa senjata dan pemulihannya, kualitas idle dan berjalan, pencahayaan wajah, serta panel dan teks pada beberapa resolusi. Periksa percakapan Aria dan alur class/toko/istirahat secara langsung. Pemeriksaan headless belum menggantikan pengamatan visual atau konfirmasi pemain.

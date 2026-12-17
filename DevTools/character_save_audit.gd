@@ -21,6 +21,9 @@ func _run() -> void:
 	path = arguments[1]
 	globals = root.get_node("Global")
 	globals.character_save_path = path
+	if arguments[0] in ["title_primary", "title_backup"]:
+		await _check_title_checkpoint(arguments[0] == "title_backup")
+		return
 	change_scene_to_file(DUNGEON)
 	await scene_changed
 	var dungeon = current_scene
@@ -39,9 +42,9 @@ func _run_in_fresh_processes() -> void:
 	if DirAccess.make_dir_absolute(directory) != OK:
 		return _fail("Folder audit gagal dibuat")
 	path = directory.path_join("character.json")
-	var passed := _run_phase("save") and _run_phase("primary")
+	var passed := _run_phase("save") and _run_phase("primary") and _run_phase("title_primary")
 	if passed:
-		passed = _write_fixture(path, '{"version":1,"character":{"coins":99999}}') and _run_phase("backup")
+		passed = _write_fixture(path, '{"version":1,"character":{"coins":99999}}') and _run_phase("backup") and _run_phase("title_backup")
 	if passed:
 		DirAccess.remove_absolute(path + ".bak")
 		passed = _run_phase("corrupt")
@@ -67,6 +70,20 @@ func _run_phase(phase: String) -> bool:
 		return false
 	print("CHECKPOINT PASS ", phase)
 	return true
+
+func _check_title_checkpoint(backup: bool) -> void:
+	change_scene_to_file("res://Scenes/UI/title_screen.tscn")
+	await scene_changed
+	await process_frame
+	var load_button := current_scene.get_node("Menu/LoadGame") as Button
+	if load_button.disabled:
+		return _fail("Load Game tidak tersedia untuk checkpoint valid")
+	load_button.pressed.emit()
+	await scene_changed
+	var expected := DUNGEON if backup else REST_ROOM
+	if current_scene.scene_file_path != expected or globals.coins != (37 if backup else 60):
+		return _fail("Title screen memuat lokasi atau progres checkpoint yang salah")
+	_pass("title_backup" if backup else "title_primary")
 
 func _write_checkpoints(dungeon: Node) -> void:
 	if not globals.inventory.is_empty() or globals.dungeon_intro_completed or not dungeon.checkpoint_notice.is_empty():

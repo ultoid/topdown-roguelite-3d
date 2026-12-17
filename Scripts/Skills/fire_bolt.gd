@@ -51,7 +51,9 @@ func _apply_damage(body):
 	if body.is_in_group("Enemy"):
 		var hurtbox := body.get_node_or_null("Hurtbox") as EnemyHurtbox
 		if hurtbox:
-			hurtbox.receive_hit(damage, global_position, elements, 3.464, EnemyHurtbox.DamageType.MAGIC)
+			if hurtbox.receive_hit(damage, global_position, elements, 3.464, EnemyHurtbox.DamageType.MAGIC):
+				preload("res://Scripts/Enemy/enemy_detection.gd").alert_from_projectile(body)
 		elif body.has_method("take_damage"):
 			body.take_damage(damage, global_position, elements)
+			preload("res://Scripts/Enemy/enemy_detection.gd").alert_from_projectile(body)
 		queue_free()

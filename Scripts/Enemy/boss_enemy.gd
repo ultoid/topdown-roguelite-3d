@@ -1,5 +1,7 @@
 extends CharacterBody3D
 
+const Detection := preload("res://Scripts/Enemy/enemy_detection.gd")
+
 signal health_changed(current: int, maximum: int)
 signal boss_died
 
@@ -19,7 +21,10 @@ const LandingImpact := preload("res://Scripts/Enemy/bovian_impact.gd")
 @export var max_health := 200
 @export var damage := 15
 @export_enum("netral", "api", "air", "tanah", "udara", "listrik", "es", "besi", "suara", "cahaya", "kegelapan") var element: String = "netral"
-@export var chase_radius := 8.0
+@export var chase_radius := 11.0
+@export var lose_interest_radius := 18.0
+var alert_distance := 0.0
+@export var leash_radius := 25.0
 @export var melee_range := 3.0
 @export var slam_radius := 2.25
 @export var show_reward_shop := true
@@ -132,10 +137,11 @@ func _update_ground_motion(has_target: bool, can_attack: bool) -> void:
 	if has_target:
 		var offset := player.global_position - global_position
 		var aggro_range := chase_radius * (0.2 if status_manager.has_effect("blind") else 1.0)
-		if player.get("status_manager") and player.status_manager.has_effect("shadow_walk"):
+		if not Detection.within_leash(self, player, spawn_position, leash_radius) or (player.get("status_manager") and player.status_manager.has_effect("shadow_walk")):
 			chasing = false
 		else:
-			chasing = offset.length() <= aggro_range + (2.0 if chasing else 0.0)
+			if not chasing: alert_distance = 0.0
+			chasing = offset.length() <= maxf(lose_interest_radius, alert_distance) if chasing else offset.length() <= aggro_range and Detection.can_see(self, player)
 		if chasing:
 			var forward := Vector3(offset.x, 0.0, offset.z).normalized()
 			var distance := Vector2(offset.x, offset.z).length()

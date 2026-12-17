@@ -1,6 +1,7 @@
 extends CanvasLayer
 
 var player_ref: Node = null
+var reward_notifications: VBoxContainer
 
 @onready var health_bar = get_node_or_null("HealthBar")
 @onready var energy_bar = get_node_or_null("EnergyBar")
@@ -38,6 +39,38 @@ func _ready():
 	_set_skill_icon("DashIcon", "dash")
 	_set_skill_icon("HeavyIcon", "heavy")
 
+
+
+func show_pickup_reward(message: String, color: Color) -> void:
+	if not is_instance_valid(reward_notifications):
+		reward_notifications = VBoxContainer.new()
+		reward_notifications.name = "RewardNotifications"
+		reward_notifications.anchor_left = 1.0
+		reward_notifications.anchor_right = 1.0
+		reward_notifications.offset_left = -350.0
+		reward_notifications.offset_right = -20.0
+		reward_notifications.offset_top = 235.0
+		reward_notifications.offset_bottom = 235.0
+		reward_notifications.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		reward_notifications.add_theme_constant_override("separation", 4)
+		add_child(reward_notifications)
+	while reward_notifications.get_child_count() >= 5:
+		var oldest := reward_notifications.get_child(0)
+		reward_notifications.remove_child(oldest)
+		oldest.queue_free()
+	var label := Label.new()
+	label.text = message
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	label.add_theme_font_size_override("font_size", 20)
+	label.add_theme_color_override("font_color", color)
+	label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.95))
+	label.add_theme_constant_override("outline_size", 5)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	reward_notifications.add_child(label)
+	var fade := label.create_tween()
+	fade.tween_interval(2.5)
+	fade.tween_property(label, "modulate:a", 0.0, 0.5)
+	fade.tween_callback(label.queue_free)
 
 
 func _connect_to_player():
@@ -368,3 +401,4 @@ func update_class_ui():
 			class_exp_bar.value = Global.class_exp[cls]
 		if class_level_label:
 			class_level_label.text = cls.capitalize() + " Lv." + str(Global.class_levels[cls])
+

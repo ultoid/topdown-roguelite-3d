@@ -16,6 +16,15 @@ func _get_hud_canvas() -> CanvasLayer:
 
 
 
+func open_main_menu() -> void:
+	if player.is_dead or get_tree().paused or not is_instance_valid(get_tree().current_scene):
+		return
+	var menu = preload("res://Scripts/UI/main_menu.gd").new()
+	menu.name = "MainMenu"
+	get_tree().current_scene.add_child(menu)
+	menu.setup(player)
+
+
 func _open_inventory():
 	var existing = get_tree().current_scene.get_node_or_null("InventoryMenu")
 	if existing:

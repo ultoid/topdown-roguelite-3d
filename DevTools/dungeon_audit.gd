@@ -106,7 +106,30 @@ func _ready() -> void:
 		_fail("Sebagian lantai tidak terhubung")
 		return
 	var defeated: Array = dungeon.enemies.duplicate()
+	var spear_goblin: CharacterBody3D
+	for enemy in defeated:
+		enemy.set_physics_process(false)
+		if enemy.scene_file_path == "res://Scenes/Entities/ranged_enemy.tscn" and not spear_goblin:
+			spear_goblin = enemy
+	if not spear_goblin:
+		_fail("Spear Goblin tidak ditemukan di dungeon")
+		return
+	if not await _audit_spear(dungeon, spear_goblin):
+		return
 	var kills_before: int = dungeon.player.enemies_killed
+	var spear_position := spear_goblin.global_position
+	var before_spear_drops := _count_drops_near(spear_position, "res://Scenes/Items/exp_gem.tscn")
+	var before_spear_coins := _count_drops_near(spear_position, "res://Scenes/Items/coin.tscn")
+	spear_goblin.take_damage(10000)
+	spear_goblin.take_damage(10000)
+	await get_tree().process_frame
+	if dungeon.player.enemies_killed != kills_before + 1 or _count_drops_near(spear_position, "res://Scenes/Items/exp_gem.tscn") != before_spear_drops + 1:
+		_fail("Spear Goblin tidak memberi tepat satu kill dan satu drop EXP")
+		return
+	if _count_drops_near(spear_position, "res://Scenes/Items/coin.tscn") > before_spear_coins + 1:
+		_fail("Spear Goblin memberi lebih dari satu drop koin")
+		return
+	print("SPEAR GOBLIN AUDIT PASS: aim, damage, wall, kill and XP drop")
 	for enemy in defeated:
 		enemy.take_damage(10000)
 		if not enemy.is_dead or enemy.is_queued_for_deletion() or enemy.is_in_group("Enemy") or enemy.is_physics_processing() or enemy.health_display.visible:
@@ -179,6 +202,8 @@ func _ready() -> void:
 	if not minimap._is_enemy_visible(dungeon.boss):
 		_fail("Boss tidak terlihat setelah ruangannya dijelajahi")
 		return
+	if not await _audit_minotaur(dungeon.player, dungeon.boss):
+		return
 	var player = dungeon.player
 	player.position = saved_position
 	player.velocity = Vector3.ZERO
@@ -225,12 +250,136 @@ func _ready() -> void:
 	if Global.class_exp[Global.current_class] == class_exp and Global.class_levels[Global.current_class] == class_level:
 		_fail("Hadiah EXP tidak diberikan")
 		return
+	var rewarded_class_exp: int = Global.class_exp[Global.current_class]
+	var rewarded_class_level: int = Global.class_levels[Global.current_class]
 	dungeon._on_boss_died()
-	if player.coins != coins + 50:
+	if player.coins != coins + 50 or Global.class_exp[Global.current_class] != rewarded_class_exp or Global.class_levels[Global.current_class] != rewarded_class_level:
 		_fail("Hadiah diberikan lebih dari sekali")
 		return
 	print("DUNGEON AUDIT PASS: connected rooms, three enemy types, gate, boss and rewards")
 	get_tree().quit(0)
+
+func _audit_spear(dungeon, enemy) -> bool:
+	var player = dungeon.player
+	var saved_position: Vector3 = player.global_position
+	var health: int = player.current_health
+	var center: Vector3 = dungeon.to_global(dungeon._world_tile(Vector2i(0, 10)))
+	player.set_physics_process(false)
+	player.global_position = center + Vector3.RIGHT * 3.0
+	enemy.global_position = center + Vector3.LEFT * 3.0
+	enemy.spawn_position = enemy.global_position
+	var wall := StaticBody3D.new()
+	var wall_collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(0.2, 4, 4)
+	wall_collision.shape = shape
+	wall.add_child(wall_collision)
+	add_child(wall)
+	wall.global_position = center + Vector3.UP * 2.0
+	await get_tree().physics_frame
+	enemy.set_physics_process(true)
+	await get_tree().create_timer(0.2, false, true).timeout
+	if enemy.is_chasing or enemy.throwing:
+		_fail("Spear Goblin mendeteksi pemain melalui dinding")
+		return false
+	wall_collision.disabled = true
+	if not await _wait_for(func(): return enemy.throwing):
+		_fail("Spear Goblin tidak melempar saat jalur terbuka")
+		return false
+	var spear = await _wait_for_spear()
+	if not is_instance_valid(spear) or spear.direction.dot(spear.origin.direction_to(enemy.throw_target)) < 0.999:
+		_fail("Arah lemparan Spear Goblin meleset dari target")
+		return false
+	var first_spear: WeakRef = weakref(spear)
+	if not await _wait_for(func(): return first_spear.get_ref() == null):
+		_fail("Tombak tidak hilang setelah mengenai pemain")
+		return false
+	var expected := maxi(1, enemy.damage - player.physical_defense)
+	if health - player.current_health != expected:
+		_fail("Damage tombak pada pemain salah: %s, seharusnya %s" % [health - player.current_health, expected])
+		return false
+	var after_hit: int = player.current_health
+	if not await _wait_for(func(): return enemy.throwing and not enemy.spear_released):
+		_fail("Spear Goblin tidak memulai lemparan kedua")
+		return false
+	wall_collision.disabled = false
+	spear = await _wait_for_spear()
+	if not is_instance_valid(spear):
+		_fail("Tombak kedua tidak dilepas")
+		return false
+	for frame in range(45):
+		if not is_instance_valid(spear):
+			break
+		if spear.global_position.x > wall.global_position.x + 0.15:
+			_fail("Tombak menembus dinding")
+			return false
+		await get_tree().physics_frame
+	if is_instance_valid(spear) or player.current_health != after_hit:
+		_fail("Tombak terhalang tidak hilang atau tetap memberi damage")
+		return false
+	wall.queue_free()
+	enemy.set_physics_process(false)
+	player.current_health = health
+	player.global_position = saved_position
+	player.knockback_velocity = Vector3.ZERO
+	player.set_physics_process(true)
+	return true
+
+func _wait_for_spear() -> Node3D:
+	for frame in range(180):
+		for child in get_children():
+			if child.scene_file_path == "res://Scenes/Skills/spear_projectile.tscn":
+				return child
+		await get_tree().physics_frame
+	return null
+
+func _count_drops_near(position: Vector3, scene_path: String) -> int:
+	var count := 0
+	for child in get_children():
+		if child.scene_file_path == scene_path and child.global_position.distance_to(position) < 3.0:
+			count += 1
+	return count
+
+func _audit_minotaur(player, boss) -> bool:
+	var health: int = player.current_health
+	player.set_physics_process(false)
+	player.global_position = boss.global_position + Vector3.RIGHT * 2.5
+	boss.set_physics_process(true)
+	if not await _wait_for(func(): return boss.state == boss.State.SWING):
+		_fail("Minotaur tidak mengayun saat pemain dalam jangkauan")
+		return false
+	player.global_position = boss.global_position + Vector3.RIGHT * (boss.melee_range + 1.0)
+	if not await _wait_for(func(): return boss.state != boss.State.SWING) or player.current_health != health:
+		_fail("Ayunan Minotaur mengenai pemain di luar jangkauan")
+		return false
+	player.global_position = boss.global_position + Vector3.RIGHT * 2.5
+	if not await _wait_for(func(): return boss.state == boss.State.SWING):
+		_fail("Minotaur tidak kembali mengayun setelah pemain mendekat")
+		return false
+	if not await _wait_for(func(): return boss.state != boss.State.SWING) or health - player.current_health != maxi(1, boss.damage - player.physical_defense):
+		_fail("Ayunan Minotaur tidak memberi damage tepat sekali")
+		return false
+	player.current_health = health
+	player.global_position = boss.global_position + Vector3.RIGHT * 5.0
+	if not await _wait_for(func(): return boss.state == boss.State.JUMP_WINDUP) or not boss.landing_zone.visible:
+		_fail("Minotaur tidak menandai area lompatan")
+		return false
+	if not await _wait_for(func(): return boss.state == boss.State.LANDING) or health - player.current_health != maxi(1, roundi(boss.damage * 1.5) - player.physical_defense):
+		_fail("Pendaratan Minotaur tidak memberi damage tepat sekali")
+		return false
+	boss.set_physics_process(false)
+	player.current_health = health
+	player.knockback_velocity = Vector3.ZERO
+	player.set_physics_process(true)
+	print("MINOTAUR COMBAT AUDIT PASS: swing hit and miss, jump warning and landing damage")
+	return true
+
+func _wait_for(condition: Callable) -> bool:
+	for frame in range(300):
+		if condition.call():
+			return true
+		await get_tree().physics_frame
+	return false
 
 func _fail(message: String) -> void:
 	push_error("DUNGEON AUDIT FAIL: " + message)

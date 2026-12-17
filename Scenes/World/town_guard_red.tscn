@@ -1,0 +1,18 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://Assets/Models/NPC/SoldierRed/n111.fbx" id="1_model"]
+[ext_resource type="Texture2D" path="res://Assets/Models/NPC/SoldierRed/n111.png" id="2_texture"]
+
+[sub_resource type="StandardMaterial3D" id="SoldierMaterial"]
+albedo_texture = ExtResource("2_texture")
+texture_filter = 0
+
+[node name="TownGuard" type="Node3D"]
+
+[node name="SoldierRed" parent="." instance=ExtResource("1_model")]
+scale = Vector3(12, 12, 12)
+
+[node name="n111" parent="SoldierRed/Skeleton3D" index="0"]
+surface_material_override/0 = SubResource("SoldierMaterial")
+
+[editable path="SoldierRed"]

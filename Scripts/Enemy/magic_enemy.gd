@@ -1,10 +1,15 @@
 extends CharacterBody3D
 
+const Detection := preload("res://Scripts/Enemy/enemy_detection.gd")
+
 @export var speed := 1.6
 @export var max_health := 30
 @export var damage := 12
 @export var element := "kegelapan"
 @export var chase_radius := 10.0
+@export var lose_interest_radius := 16.0
+var alert_distance := 0.0
+@export var leash_radius := 23.0
 @export var ideal_min_dist := 3.5
 @export var ideal_max_dist := 7.0
 @export var attack_interval := 2.2
@@ -70,7 +75,8 @@ func _physics_process(delta: float) -> void:
   offset.y = 0.0
   var distance := offset.length()
   var radius := chase_radius * (0.2 if status_manager.has_effect("blind") else 1.0)
-  is_chasing = distance <= radius + (2.0 if is_chasing else 0.0) and not (player.status_manager and player.status_manager.has_effect("shadow_walk"))
+  if not is_chasing: alert_distance = 0.0
+  is_chasing = Detection.within_leash(self, player, spawn_position, leash_radius) and not (player.status_manager and player.status_manager.has_effect("shadow_walk")) and (distance <= maxf(lose_interest_radius, alert_distance) if is_chasing else distance <= radius and Detection.can_see(self, player))
   if is_chasing:
    var forward := offset.normalized()
    if not forward.is_zero_approx(): visuals.look_at(visuals.global_position + forward, Vector3.UP)

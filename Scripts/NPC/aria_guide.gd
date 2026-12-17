@@ -4,6 +4,7 @@ extends Node3D
 signal starter_class_selected(character_class: String)
 signal starter_dialogue_finished
 signal replay_requested
+signal town_requested
 
 const Service = preload("res://Scripts/UI/aria_services.gd").Service
 
@@ -12,6 +13,7 @@ const Service = preload("res://Scripts/UI/aria_services.gd").Service
 @export var hover_height := 0.22
 @export var hover_amplitude := 0.1
 @export var hover_speed := 2.0
+@export var spirit := false
 var hover_time := 0.0
 
 @onready var visuals: Node3D = $Visuals
@@ -20,6 +22,20 @@ var hover_time := 0.0
 var nearby_player: Node3D
 
 func _ready() -> void:
+ if spirit:
+  for child in visuals.find_children("*", "MeshInstance3D", true, false):
+   var mesh := child as MeshInstance3D
+   for surface in mesh.mesh.get_surface_count():
+    var source := mesh.get_active_material(surface) as StandardMaterial3D
+    if not source: continue
+    var ghost := source.duplicate() as StandardMaterial3D
+    ghost.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    ghost.albedo_color = Color(0.61, 0.9, 1.0, 0.55)
+    ghost.emission_enabled = true
+    ghost.emission = Color(0.16, 0.62, 0.95)
+    ghost.emission_energy_multiplier = 0.55
+    mesh.set_surface_override_material(surface, ghost)
+   mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
  if animation_player and animation_player.has_animation("anim0"):
   animation_player.get_animation("anim0").loop_mode = Animation.LOOP_LINEAR
   animation_player.play("anim0")

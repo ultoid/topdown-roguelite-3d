@@ -15,14 +15,9 @@ const REWARD_EXP := 30
 const REWARD_COINS := 50
 const START_ROOM := Vector2i(0, 1)
 const BOSS_ROOM := Vector2i(0, -1)
-const REST_ROOM := "res://Scenes/Dungeons/dungeon_rest_room.tscn"
+const Maps := preload("res://Scripts/World/map_transfer.gd")
 const ENTRANCE_SPAWN := Vector3(0, 0, 34)
-const STARTER_WEAPONS := {
-	"fighter": "practice_sword",
-	"apprentice": "practice_staff",
-	"scout": "practice_long_bow",
-}
-const STARTER_POTIONS := ["potion", "ether", "energy_drink"]
+const SAVE_ZONE_RADIUS := 5.0
 
 @export var story_enabled := true
 
@@ -60,6 +55,10 @@ func _ready() -> void:
 	if story_enabled:
 		$Aria.position = Vector3(1.8, 0, 32.5)
 		$Aria.service = $Aria.Service.ENTRANCE
+		var safe_zone := preload("res://Scripts/World/safe_zone_visual.gd").new()
+		add_child(safe_zone)
+		safe_zone.global_position = $Aria.global_position
+		safe_zone.setup(SAVE_ZONE_RADIUS)
 		player._cam3d.global_position = player.global_position + player._cam_offset
 	$DungeonUI/Minimap.setup(self, player)
 	player.player_died.connect(_on_player_died)
@@ -70,6 +69,13 @@ func _ready() -> void:
 		_play_entrance()
 	else:
 		_start_run()
+
+func can_save_game(candidate: Node3D) -> bool:
+	if not story_enabled or not run_started or completed or failed or not is_instance_valid(candidate):
+		return false
+	var offset: Vector3 = candidate.global_position - $Aria.global_position
+	offset.y = 0.0
+	return offset.length() <= SAVE_ZONE_RADIUS
 
 func _start_run() -> void:
 	run_started = true
@@ -109,12 +115,7 @@ func _move_entrance_shot(depth: float, camera: Camera3D) -> void:
 	camera.look_at(to_global(player.position + Vector3(0, 1.5, -2.5)), Vector3.UP)
 
 func _give_starter_kit(character_class: String) -> void:
-	Global.equipment["main_weapon"] = STARTER_WEAPONS[character_class]
-	for i in STARTER_POTIONS.size():
-		var item_id: String = STARTER_POTIONS[i]
-		Global.inventory[item_id] = 5
-		Global.quick_items[i] = item_id
-	Global.dungeon_intro_completed = true
+	Global.give_dungeon_starter_kit(character_class)
 	$Aria.service = $Aria.Service.ENTRANCE
 	player.recalculate_stats()
 	player.update_equipped_weapon()
@@ -279,7 +280,7 @@ func _on_boss_died() -> void:
 		player.process_mode = Node.PROCESS_MODE_DISABLED
 		player.animation_tree.process_mode = Node.PROCESS_MODE_ALWAYS
 		await get_tree().create_timer(2.0).timeout
-		get_tree().change_scene_to_file(REST_ROOM)
+		Maps.go(get_tree(), Maps.REST_ROOM)
 
 func _on_player_died(_time: float, _kills: int, _level: int, _coins: int) -> void:
 	if completed:

@@ -162,3 +162,4 @@ transform = Transform3D(-0.993445, 0, 0.11431152, 0, 1, 0, -0.11431152, 0, -0.99
 service = 3
 
 [connection signal="replay_requested" from="Aria" to="." method="_on_aria_replay_requested"]
+[connection signal="town_requested" from="Aria" to="." method="_on_aria_town_requested"]

@@ -1,6 +1,6 @@
 extends CanvasLayer
 
-enum Service { STANDARD, WELCOME, ENTRANCE, REST }
+enum Service { STANDARD, WELCOME, ENTRANCE, REST, TOWN_SAVE }
 
 const ARIA_DIALOGUE_LIGHT_MASK := 1 << 19
 
@@ -9,7 +9,7 @@ var player: CharacterBody3D
 var npc: Node3D
 var dialogue_camera: Camera3D
 var previous_camera: Camera3D
-var original_modes: Dictionary = {}
+var dialogue_animations: Node
 var manual_idle_players: Array[AnimationPlayer] = []
 var npc_rotation := Vector3.ZERO
 var player_animation_speed := 1.0
@@ -29,11 +29,13 @@ func _ready() -> void:
  $Panel/Margin/VBox/Options/Close.pressed.connect(_close)
  $Panel/Margin/VBox/Options/Save.pressed.connect(_save_game)
  $Panel/Margin/VBox/Options/Replay.pressed.connect(_replay)
+ $Panel/Margin/VBox/Options/Town.pressed.connect(_return_to_town)
  back_button.pressed.connect(_back)
  back_button.hide()
- $Panel/Margin/VBox/Options/Save.visible = service in [Service.ENTRANCE, Service.REST]
+ $Panel/Margin/VBox/Options/Save.visible = service in [Service.ENTRANCE, Service.REST, Service.TOWN_SAVE]
  $Panel/Margin/VBox/Options/Info.visible = service in [Service.STANDARD, Service.ENTRANCE]
  $Panel/Margin/VBox/Options/Replay.visible = service == Service.REST
+ $Panel/Margin/VBox/Options/Town.visible = service == Service.REST
  if service == Service.WELCOME:
   description.text = "Selamat datang. Pilih class, lalu akan kuberikan senjata dan bekal."
   $Panel/Margin/VBox/Options/Class.text = "Pilih class"
@@ -41,7 +43,11 @@ func _ready() -> void:
   $Panel/Margin/VBox/Options/Close.hide()
  elif service == Service.REST:
   description.text = "Minotaur sudah tumbang. Ada yang bisa kubantu?"
- $Panel/Margin/VBox/Options/Class.grab_focus()
+ elif service == Service.TOWN_SAVE:
+  description.text = "Cahayaku akan menuntunmu kembali ke desa. Mau menyimpan perjalananmu?"
+  $Panel/Margin/VBox/Options/Class.hide()
+  $Panel/Margin/VBox/Options/Heal.hide()
+ _focus_service()
  _begin_presentation()
 
 func _choose_class() -> void:
@@ -88,16 +94,9 @@ func _begin_presentation() -> void:
   var facing := player.global_position - npc.global_position
   facing.y = 0.0
   if not facing.is_zero_approx(): npc_visual.look_at(npc_visual.global_position + facing, Vector3.UP)
- _allow_during_pause(player.animation_tree)
- _allow_during_pause(npc)
- for enemy in get_tree().get_nodes_in_group("Enemy"):
-  var ap := enemy.find_child("AnimationPlayer", true, false) as AnimationPlayer
-  if not ap or not ap.is_playing(): continue
-  var clip := str(ap.current_animation).to_lower()
-  if not (clip.contains("idle") or clip == "anim0"): continue
-  _allow_during_pause(ap)
-  if ap.callback_mode_process == AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL:
-   manual_idle_players.append(ap)
+ dialogue_animations = preload("res://Scripts/System/dialogue_animation_scope.gd").new()
+ add_child(dialogue_animations)
+ dialogue_animations.begin(get_tree().current_scene)
  var ui := npc.get_parent().get_node_or_null("DungeonUI") as CanvasLayer
  var hud := get_node_or_null("/root/PlayerHUD") as CanvasLayer
  for layer in [ui, hud]:
@@ -134,16 +133,6 @@ func _add_face_light(forward: Vector3, right: Vector3) -> void:
  dialogue_camera.add_child(face_light)
  face_light.global_position = npc.global_position - forward * 1.25 + right * 0.45 + Vector3.UP * 1.65
 
-func _allow_during_pause(node: Node) -> void:
- if not is_instance_valid(node) or original_modes.has(node): return
- original_modes[node] = node.process_mode
- node.process_mode = Node.PROCESS_MODE_ALWAYS
-
-func _process(delta: float) -> void:
- if not get_tree().paused: return
- for ap in manual_idle_players:
-  if is_instance_valid(ap): ap.advance(delta)
-
 func _on_class_menu_closed() -> void:
  _restore_presentation()
  if service == Service.WELCOME and is_instance_valid(npc):
@@ -155,8 +144,10 @@ func _restore_presentation() -> void:
  restored = true
  if is_instance_valid(previous_camera): previous_camera.make_current()
  if is_instance_valid(dialogue_camera): dialogue_camera.queue_free()
- for node in original_modes:
-  if is_instance_valid(node): node.process_mode = original_modes[node]
+ if is_instance_valid(dialogue_animations):
+  dialogue_animations.restore()
+  dialogue_animations.queue_free()
+  dialogue_animations = null
  if is_instance_valid(player):
   if is_instance_valid(player.animation_player):
    player.animation_player.speed_scale = player_animation_speed
@@ -174,15 +165,7 @@ func _exit_tree() -> void:
 
 func _heal() -> void:
  if not is_instance_valid(player) or player.is_dead: return
- player.current_health = player.max_health
- player.current_mana = player.max_mana
- player.current_energy = player.max_energy
- Global.current_health = player.current_health
- Global.current_mana = player.current_mana
- Global.current_energy = player.current_energy
- player.emit_signal("health_changed", player.current_health, player.max_health)
- player.emit_signal("mana_changed", player.current_mana, player.max_mana)
- player.emit_signal("energy_changed", player.current_energy, player.max_energy)
+ Global.restore_resources(player)
  description.text = "HP, MP, dan EP sudah pulih."
 
 func _show_info() -> void:
@@ -195,13 +178,17 @@ func _back() -> void:
  description.text = "Minotaur sudah tumbang. Ada yang bisa kubantu?" if service == Service.REST else "Ada yang bisa kubantu?"
  back_button.hide()
  options.show()
- $Panel/Margin/VBox/Options/Class.grab_focus()
+ _focus_service()
+
+func _focus_service() -> void:
+ var button := "Save" if service == Service.TOWN_SAVE else "Class"
+ (options.get_node(button) as Button).grab_focus()
 
 func _save_game() -> void:
  var result := Global.save_dungeon_checkpoint(player)
  match result:
   OK:
-   description.text = "Progres karakter tersimpan. Saat game dibuka lagi, kamu akan kembali ke gerbang."
+   description.text = "Progres karakter tersimpan. Saat dimuat, kamu kembali ke tempat ini."
   ERR_FILE_UNRECOGNIZED:
    description.text = "Versi save yang ada belum didukung. File save dipertahankan."
   _:
@@ -213,6 +200,10 @@ func _save_game() -> void:
 func _replay() -> void:
  _close()
  npc.replay_requested.emit()
+
+func _return_to_town() -> void:
+ _close()
+ npc.town_requested.emit()
 
 func _close() -> void:
  _restore_presentation()

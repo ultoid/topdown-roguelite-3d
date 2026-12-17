@@ -1,0 +1,18 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://Assets/Models/NPC/VillagerManGreen/n011.fbx" id="1_model"]
+[ext_resource type="Texture2D" path="res://Assets/Models/NPC/VillagerManGreen/n011.png" id="2_texture"]
+
+[sub_resource type="StandardMaterial3D" id="VillagerMaterial"]
+albedo_texture = ExtResource("2_texture")
+texture_filter = 0
+
+[node name="TownFolk" type="Node3D"]
+
+[node name="VillagerMan" parent="." instance=ExtResource("1_model")]
+scale = Vector3(12.3, 12.3, 12.3)
+
+[node name="n011" parent="VillagerMan/Skeleton3D" index="0"]
+surface_material_override/0 = SubResource("VillagerMaterial")
+
+[editable path="VillagerMan"]

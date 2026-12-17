@@ -171,7 +171,10 @@ func _unhandled_key_input(event):
 				Global.class_skill_points[cls] = Global.class_skill_points.get(cls, 0) + 1
 				player.spawn_floating_text("Class Lv UP!", Color(1, 0.8, 0.2))
 
-	if event.is_action_pressed("open_inventory"):
+	if event.is_action_pressed("ui_cancel"):
+		player.player_ui_manager.open_main_menu()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("open_inventory"):
 		player._open_inventory()
 	elif event.is_action_pressed("open_menu"):
 		player.toggle_menu()

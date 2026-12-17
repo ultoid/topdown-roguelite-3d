@@ -4,7 +4,7 @@ Game action RPG roguelite 3D dengan kamera top-down, dikembangkan menggunakan Go
 
 ## Status proyek
 
-Proyek masih dalam pengembangan. Fokus saat ini adalah membangun kembali fondasi karakter dan combat secara bertahap: gerakan, serangan tangan kosong, senjata, lalu skill. Sistem lama untuk class, item, equipment, NPC, crafting, status effect, dan kustomisasi sudah ada, tetapi belum semuanya diaudit setelah perubahan animasi.
+Fondasi core loop, audit Spear Goblin dan Minotaur, serta playtest ulang sudah selesai. Hasil dan keputusan balancing ada di [action plan core loop](ACTION_PLAN_CORE_LOOP.md).
 
 Animasi lama telah dipindahkan ke arsip di luar direktori proyek. Skeleton `GeneralSkeleton` dipertahankan. Animasi aktif player meliputi idle, walk, run, pukulan, tendangan, lompat di tempat, dan roll. Animasi pedang satu tangan mencakup idle, tiga basic attack, dan heavy attack berputar. Longbow memiliki idle, draw, aim, dan recoil. Animasi senjata lain serta skill masih perlu disusun kembali.
 
@@ -12,21 +12,34 @@ Animasi lama telah dipindahkan ke arsip di luar direktori proyek. Skeleton `Gene
 
 1. Buka `project.godot` dengan Godot **4.8 .NET**. Proyek menggunakan fitur C# dan renderer Forward Plus.
 2. Untuk menguji combat tanpa memengaruhi map utama, buka `Scenes/DevTools/combat_audit_arena.tscn`, lalu tekan **F6**.
-3. Tekan **F5** untuk menjalankan dungeon sebagai scene utama.
+3. Tekan **F5** untuk membuka layar judul.
 4. Jika scene diubah di luar editor, amankan perubahan yang belum disimpan sebelum memuat ulang scene dari disk.
 
 Untuk menguji progresi Fighter level 1, buka `Scenes/DevTools/core_loop_arena.tscn` lalu tekan **F6**. Mulai dengan tangan kosong, kalahkan Goblin pertama, ambil gem EXP, lalu buka menu karakter (**C**) untuk memakai stat point dan mencoba Leather Armor. Cari Goblin kedua di ujung arena. Setup Fighter level 40 masih tersedia untuk debugging. Lihat [action plan](ACTION_PLAN_CORE_LOOP.md) untuk hasil audit dan pekerjaan berikutnya.
 
-Tekan **F5** untuk memulai dari gerbang. Aria menyambut pemain dan menawarkan Fighter dengan sword, Apprentice dengan staff, atau Scout dengan longbow. Dia juga memberikan 5 Potion (HP), 5 Ether (MP), dan 5 Energy Drink (EP). Kalahkan 12 musuh untuk membuka ruang Minotaur. Setelah menang, kamu menerima hadiah dan pindah ke ruang istirahat.
+Pilih **New Game** untuk mulai di Desa Rimbun sebagai Fighter. Bekal awal berisi 5 Potion, 5 Ether, dan 5 Energy Drink, serta senjata latihan untuk ketiga class. Temui Tetua Jati untuk memilih class lain, Rana untuk memulihkan HP, MP, dan EP, atau Bima dan Tegar untuk berbelanja. Tekan tombol interaksi (bawaan **Q**) di dekat NPC.
 
-Dekati Aria dan tekan **Q** untuk mengulangi dungeon, mengganti class, atau memulihkan HP, MP, dan EP. Saat mengulang, kamu kembali ke gerbang dengan progres sesi yang sama dan musuh baru. Aria di gerbang juga menawarkan informasi dungeon. Jika kalah, pilih **Coba Lagi** untuk kembali ke gerbang dengan HP, MP, dan EP penuh.
+Ikuti jalan ke utara dan berinteraksi dengan Penjaga Dungeon atau mulut gua untuk masuk. Kalahkan 12 musuh untuk membuka ruang Minotaur. Setelah menang, kamu menerima hadiah dan pindah ke ruang istirahat.
 
-Pilih **Save Game** di gerbang atau ruang istirahat untuk menyimpan progres karakter dan HP, MP, serta EP saat itu. Saat game dibuka lagi, save dimuat otomatis dan pemain muncul di gerbang dengan dungeon baru. Slot utama ada di `user://character_save.json`. Jika save utama rusak, game mencoba memuat salinan sebelumnya dari `user://character_save.json.bak`.
+Dekati Aria di ruang istirahat dan tekan **Q** untuk kembali ke desa, mengulangi dungeon, mengganti class, atau memulihkan HP, MP, dan EP. Saat mengulang, kamu kembali ke gerbang dengan progres sesi yang sama dan musuh baru. Jika kalah, pilih **Coba Lagi** untuk kembali ke gerbang dengan HP, MP, dan EP penuh.
+
+Pilih **Save Game** lewat Aria di desa, gerbang, atau ruang istirahat untuk menyimpan progres karakter dan HP, MP, serta EP saat itu. Pilih **Load Game** di layar judul untuk kembali ke safe zone tempat save dibuat. Save lama tanpa lokasi dimuat di gerbang. Slot utama ada di `user://character_save.json`. Jika save utama rusak, game mencoba memuat salinan sebelumnya dari `user://character_save.json.bak`.
 
 Audit loop dapat dijalankan dengan `godot --headless --fixed-fps 60 --script res://DevTools/dungeon_loop_audit.gd -- Fighter`. Ganti `Fighter` dengan `Apprentice` atau `Scout` untuk menguji class lain.
 
 Jalankan `godot --headless --script res://DevTools/character_save_audit.gd` untuk menguji save dan load dengan proses Godot terpisah.
 
+Jalankan `godot --headless --fixed-fps 60 --script res://DevTools/town_loop_audit.gd` untuk menguji layanan desa, perjalanan melalui gua, dan perpindahan kembali dari ruang istirahat.
+
+Peta desa dapat diedit di `Scenes/World/small_town.tscn`. Lima rumah menggunakan scene yang sama, dengan tekstur plester, kayu, dan genteng. Model warga dipasang sebagai anak `Visuals` pada tiap NPC. Ganti scene visual itu untuk mengganti model sambil mempertahankan dialog, layanan, dan posisi NPC.
+
+### Model dan percakapan NPC desa
+
+Tetua memakai Elder Topapa (`n521`), Raka memakai Soldier-Red (`n111`), Rana dan Sari memakai Villager-Maiden (`n022`), serta Bima, Tegar, dan Damar memakai Villager-Man-Green (`n011`). Aset dan informasi sumbernya ada di `Assets/Models/NPC/`. Scene visual memasang tekstur secara eksplisit. NPC memainkan animasi idle bawaan; Sari dan Damar berjalan bolak-balik pada lintasan pendek yang diatur lewat `wander_offset` di scene desa.
+
+Percakapan desa memakai kamera over-the-shoulder, lampu wajah, dan panel di sisi kiri. NPC dan pemain saling menghadap; senjata pemain disembunyikan selama dialog dan dipulihkan setelahnya. Gameplay berhenti sementara animasi tetap berjalan; pengaturan ini dikelola oleh `Scripts/System/dialogue_animation_scope.gd`, yang juga digunakan oleh Aria. Logika interaksi desa berada di `Scripts/NPC/town_npc.gd`.
+
+Pemeriksaan headless sudah mencakup pemuatan tekstur, animasi, arah NPC, lampu, kamera, pause, dan pemulihan senjata. Playtest visual masih diperlukan untuk memastikan pose, animasi jalan, pencahayaan, serta posisi panel pada berbagai ukuran layar.
 ## Mengedit dungeon
 
 Buka `Scenes/Dungeons/horde_dungeon.tscn`. Node `DungeonLayout` berisi `Entrance`, `Floors`, `Walls`, dan `BossGate`. Tiap tile lantai atau dinding memiliki mesh dan collision sebagai anak, sehingga keduanya ikut bergerak saat node tile dipindahkan. Tile memakai ukuran 3 × 3 meter; duplikasikan dan pindahkan mengikuti grid agar data lantai minimap tetap selaras. Resource mesh, bentuk collision, dan material dipakai bersama; gunakan **Make Unique** sebelum mengubah salah satunya untuk satu tile saja.

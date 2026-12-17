@@ -68,6 +68,7 @@ func _deal_damage(enemy_node):
 			if push_dir == Vector3.ZERO: push_dir = Vector3(0, 0, 1)
 			enemy_node.knockback_velocity = push_dir.normalized() * 2.449
 			
+		preload("res://Scripts/Enemy/enemy_detection.gd").alert_from_projectile(enemy_node)
 		var players = get_tree().get_nodes_in_group("Player")
 		if players.size() > 0:
 			var player = players[0]

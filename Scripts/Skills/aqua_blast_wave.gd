@@ -80,3 +80,4 @@ func _apply_damage(body):
 		if body.has_method("take_damage"):
 			var reduced_damage := EnemyHurtbox.damage_after_defense(body, damage, EnemyHurtbox.DamageType.MAGIC)
 			body.take_damage(reduced_damage, Vector3.ZERO, elements)
+			preload("res://Scripts/Enemy/enemy_detection.gd").alert_from_projectile(body)

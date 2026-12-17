@@ -1,0 +1,1137 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/World/town_house.tscn" id="House"]
+
+[ext_resource type="PackedScene" path="res://Scenes/World/town_pine.tscn" id="Pine"]
+
+[ext_resource type="PackedScene" path="res://Scenes/World/town_folk_man.tscn" id="man"]
+
+[ext_resource type="PackedScene" path="res://Scenes/World/town_folk_woman.tscn" id="woman"]
+
+[ext_resource type="PackedScene" path="res://Scenes/World/town_guard_red.tscn" id="guard_red"]
+
+[ext_resource type="PackedScene" path="res://Scenes/World/town_folk_elder.tscn" id="elder"]
+
+[ext_resource type="PackedScene" path="res://Scenes/Entities/player.tscn" id="Player"]
+
+[ext_resource type="PackedScene" path="res://Scenes/Entities/aria_guide.tscn" id="Aria"]
+
+[ext_resource type="Script" path="res://Scripts/NPC/town_npc.gd" id="Npc"]
+
+[ext_resource type="Script" path="res://Scripts/World/small_town.gd" id="Town"]
+
+[ext_resource type="Texture2D" path="res://Assets/Maps/Texture/Ground085_1K-PNG_Color.png" id="Ground"]
+
+[ext_resource type="Texture2D" path="res://Assets/Maps/Texture/Rock030_1K-PNG_Color.png" id="Stone"]
+
+[sub_resource type="StandardMaterial3D" id="Grass"]
+albedo_color = Color(0.4, 0.54, 0.28, 1)
+roughness = 0.88
+albedo_texture = ExtResource("Ground")
+uv1_triplanar = true
+uv1_scale = Vector3(0.65, 0.65, 0.65)
+
+[sub_resource type="StandardMaterial3D" id="Trail"]
+albedo_color = Color(0.8, 0.67, 0.47, 1)
+roughness = 0.88
+albedo_texture = ExtResource("Ground")
+uv1_triplanar = true
+uv1_scale = Vector3(0.65, 0.65, 0.65)
+
+[sub_resource type="StandardMaterial3D" id="Rock"]
+albedo_color = Color(0.64, 0.69, 0.65, 1)
+roughness = 0.88
+albedo_texture = ExtResource("Stone")
+uv1_triplanar = true
+uv1_scale = Vector3(0.65, 0.65, 0.65)
+
+[sub_resource type="StandardMaterial3D" id="RockMoss"]
+albedo_color = Color(0.44, 0.52, 0.35, 1)
+roughness = 0.88
+albedo_texture = ExtResource("Stone")
+uv1_triplanar = true
+uv1_scale = Vector3(0.65, 0.65, 0.65)
+
+[sub_resource type="StandardMaterial3D" id="Dark"]
+albedo_color = Color(0.033, 0.03, 0.033, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Plaque"]
+albedo_color = Color(0.23, 0.14, 0.08, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Trim"]
+albedo_color = Color(0.62, 0.4, 0.21, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Lantern"]
+albedo_color = Color(0.92, 0.62, 0.25, 1)
+roughness = 0.88
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 1
+background_color = Color(0.102, 0.16, 0.195, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.77, 0.85, 1, 1)
+ambient_light_energy = 0.65
+
+[sub_resource type="BoxMesh" id="GroundMesh"]
+material = SubResource("Grass")
+size = Vector3(43, 0.38, 48)
+
+[sub_resource type="BoxShape3D" id="GroundShape"]
+size = Vector3(43, 0.38, 48)
+
+[sub_resource type="BoxMesh" id="RoadMesh"]
+material = SubResource("Trail")
+size = Vector3(4.9, 0.024, 42)
+
+[sub_resource type="BoxMesh" id="PlazaMesh"]
+material = SubResource("Trail")
+size = Vector3(13.1, 0.026, 10.2)
+
+[sub_resource type="BoxShape3D" id="WestLimitShape"]
+size = Vector3(1, 4, 48)
+
+[sub_resource type="BoxShape3D" id="EastLimitShape"]
+size = Vector3(1, 4, 48)
+
+[sub_resource type="BoxShape3D" id="SouthLimitShape"]
+size = Vector3(40, 4, 1)
+
+[sub_resource type="BoxShape3D" id="NorthLimitShape"]
+size = Vector3(40, 4, 1)
+
+[sub_resource type="BoxMesh" id="Sign1Mesh"]
+material = SubResource("Plaque")
+size = Vector3(2.7, 0.46, 0.13)
+
+[sub_resource type="BoxMesh" id="Walk1Mesh"]
+material = SubResource("Trail")
+size = Vector3(7.1, 0.024, 1.6)
+
+[sub_resource type="BoxMesh" id="Sign2Mesh"]
+material = SubResource("Plaque")
+size = Vector3(2.7, 0.46, 0.13)
+
+[sub_resource type="BoxMesh" id="Walk2Mesh"]
+material = SubResource("Trail")
+size = Vector3(6.5, 0.024, 1.6)
+
+[sub_resource type="BoxMesh" id="Sign3Mesh"]
+material = SubResource("Plaque")
+size = Vector3(2.7, 0.46, 0.13)
+
+[sub_resource type="BoxMesh" id="Walk3Mesh"]
+material = SubResource("Trail")
+size = Vector3(7.1, 0.024, 1.6)
+
+[sub_resource type="BoxMesh" id="Sign4Mesh"]
+material = SubResource("Plaque")
+size = Vector3(2.7, 0.46, 0.13)
+
+[sub_resource type="BoxMesh" id="Walk4Mesh"]
+material = SubResource("Trail")
+size = Vector3(6.9, 0.024, 1.6)
+
+[sub_resource type="BoxMesh" id="Sign5Mesh"]
+material = SubResource("Plaque")
+size = Vector3(2.7, 0.46, 0.13)
+
+[sub_resource type="BoxMesh" id="Walk5Mesh"]
+material = SubResource("Trail")
+size = Vector3(6.5, 0.024, 1.6)
+
+[sub_resource type="BoxShape3D" id="TreeTrunk1Shape"]
+size = Vector3(0.75, 1.7, 0.75)
+
+[sub_resource type="BoxShape3D" id="TreeTrunk2Shape"]
+size = Vector3(0.75, 1.7, 0.75)
+
+[sub_resource type="BoxShape3D" id="TreeTrunk3Shape"]
+size = Vector3(0.75, 1.7, 0.75)
+
+[sub_resource type="BoxShape3D" id="TreeTrunk4Shape"]
+size = Vector3(0.75, 1.7, 0.75)
+
+[sub_resource type="BoxShape3D" id="TreeTrunk5Shape"]
+size = Vector3(0.75, 1.7, 0.75)
+
+[sub_resource type="BoxShape3D" id="TreeTrunk6Shape"]
+size = Vector3(0.75, 1.7, 0.75)
+
+[sub_resource type="BoxShape3D" id="TreeTrunk7Shape"]
+size = Vector3(0.75, 1.7, 0.75)
+
+[sub_resource type="BoxShape3D" id="TreeTrunk8Shape"]
+size = Vector3(0.75, 1.7, 0.75)
+
+[sub_resource type="BoxShape3D" id="TreeTrunk9Shape"]
+size = Vector3(0.75, 1.7, 0.75)
+
+[sub_resource type="BoxShape3D" id="TreeTrunk10Shape"]
+size = Vector3(0.75, 1.7, 0.75)
+
+[sub_resource type="BoxShape3D" id="TreeTrunk11Shape"]
+size = Vector3(0.75, 1.7, 0.75)
+
+[sub_resource type="BoxShape3D" id="TreeTrunk12Shape"]
+size = Vector3(0.75, 1.7, 0.75)
+
+[sub_resource type="SphereMesh" id="Boulder"]
+material = SubResource("Rock")
+radius = 1
+height = 2
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="MossBoulder"]
+material = SubResource("RockMoss")
+radius = 1
+height = 2
+radial_segments = 7
+rings = 4
+
+[sub_resource type="BoxMesh" id="CaveDarkMesh"]
+material = SubResource("Dark")
+size = Vector3(4.3, 3.2, 0.2)
+
+[sub_resource type="BoxShape3D" id="CaveDarkShape"]
+size = Vector3(4.3, 3.2, 0.2)
+
+[sub_resource type="BoxShape3D" id="WestRockShape"]
+size = Vector3(8.3, 3.6, 5.1)
+
+[sub_resource type="BoxShape3D" id="EastRockShape"]
+size = Vector3(8.3, 3.6, 5.1)
+
+[sub_resource type="BoxMesh" id="Torch0Mesh"]
+material = SubResource("Trim")
+size = Vector3(0.13, 1.65, 0.13)
+
+[sub_resource type="BoxMesh" id="Lantern0Mesh"]
+material = SubResource("Lantern")
+size = Vector3(0.28, 0.32, 0.3)
+
+[sub_resource type="BoxMesh" id="Torch1Mesh"]
+material = SubResource("Trim")
+size = Vector3(0.13, 1.65, 0.13)
+
+[sub_resource type="BoxMesh" id="Lantern1Mesh"]
+material = SubResource("Lantern")
+size = Vector3(0.28, 0.32, 0.3)
+
+[sub_resource type="CapsuleShape3D" id="InnShape"]
+radius = 0.31
+height = 1.55
+
+[sub_resource type="CapsuleShape3D" id="ElderShape"]
+radius = 0.31
+height = 1.55
+
+[sub_resource type="CapsuleShape3D" id="GeneralShopShape"]
+radius = 0.31
+height = 1.55
+
+[sub_resource type="CapsuleShape3D" id="ArmorerShape"]
+radius = 0.31
+height = 1.55
+
+[sub_resource type="CapsuleShape3D" id="GuardShape"]
+radius = 0.31
+height = 1.55
+
+[sub_resource type="CapsuleShape3D" id="VillagerWomanShape"]
+radius = 0.31
+height = 1.55
+
+[sub_resource type="CapsuleShape3D" id="VillagerManShape"]
+radius = 0.31
+height = 1.55
+
+[node name="SmallTown" type="Node3D"]
+script = ExtResource("Town")
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.91, -0.49, 0)
+light_color = Color(1, 0.82, 0.62, 1)
+light_energy = 1.12
+shadow_enabled = true
+
+[node name="Ground" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.19, -0.35)
+
+[node name="Collision" type="CollisionShape3D" parent="Ground"]
+shape = SubResource("GroundShape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Ground"]
+mesh = SubResource("GroundMesh")
+position = Vector3(0, 0, 0)
+
+[node name="Road" type="MeshInstance3D" parent="."]
+mesh = SubResource("RoadMesh")
+position = Vector3(0, 0.013, -0.2)
+
+[node name="Plaza" type="MeshInstance3D" parent="."]
+mesh = SubResource("PlazaMesh")
+position = Vector3(0, 0.016, 2.4)
+
+[node name="WestLimit" type="StaticBody3D" parent="."]
+position = Vector3(-20, 2, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="WestLimit"]
+shape = SubResource("WestLimitShape")
+
+[node name="EastLimit" type="StaticBody3D" parent="."]
+position = Vector3(20, 2, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="EastLimit"]
+shape = SubResource("EastLimitShape")
+
+[node name="SouthLimit" type="StaticBody3D" parent="."]
+position = Vector3(0, 2, 21.5)
+
+[node name="Collision" type="CollisionShape3D" parent="SouthLimit"]
+shape = SubResource("SouthLimitShape")
+
+[node name="NorthLimit" type="StaticBody3D" parent="."]
+position = Vector3(0, 2, -22)
+
+[node name="Collision" type="CollisionShape3D" parent="NorthLimit"]
+shape = SubResource("NorthLimitShape")
+
+[node name="Houses" type="Node3D" parent="."]
+
+[node name="House1" parent="Houses" instance=ExtResource("House")]
+position = Vector3(-9, 0, -8)
+
+[node name="Sign1" type="MeshInstance3D" parent="Houses"]
+mesh = SubResource("Sign1Mesh")
+position = Vector3(-9, 3.11, -5.6)
+
+[node name="ShopName1" type="Label3D" parent="Houses"]
+position = Vector3(-9, 3.12, -5.5)
+text = "Penginapan"
+font_size = 38
+outline_size = 8
+billboard = 1
+pixel_size = 0.006
+modulate = Color(1, 0.92, 0.76, 1)
+
+[node name="Walk1" type="MeshInstance3D" parent="Houses"]
+mesh = SubResource("Walk1Mesh")
+position = Vector3(-5.65, 0.017, -4.75)
+
+[node name="House2" parent="Houses" instance=ExtResource("House")]
+position = Vector3(8.4, 0, -8)
+
+[node name="Sign2" type="MeshInstance3D" parent="Houses"]
+mesh = SubResource("Sign2Mesh")
+position = Vector3(8.4, 3.11, -5.6)
+
+[node name="ShopName2" type="Label3D" parent="Houses"]
+position = Vector3(8.4, 3.12, -5.5)
+text = "Balai Tetua"
+font_size = 38
+outline_size = 8
+billboard = 1
+pixel_size = 0.006
+modulate = Color(1, 0.92, 0.76, 1)
+
+[node name="Walk2" type="MeshInstance3D" parent="Houses"]
+mesh = SubResource("Walk2Mesh")
+position = Vector3(5.35, 0.017, -4.75)
+
+[node name="House3" parent="Houses" instance=ExtResource("House")]
+position = Vector3(-9, 0, 2)
+
+[node name="Sign3" type="MeshInstance3D" parent="Houses"]
+mesh = SubResource("Sign3Mesh")
+position = Vector3(-9, 3.11, 4.4)
+
+[node name="ShopName3" type="Label3D" parent="Houses"]
+position = Vector3(-9, 3.12, 4.5)
+text = "Toko Umum"
+font_size = 38
+outline_size = 8
+billboard = 1
+pixel_size = 0.006
+modulate = Color(1, 0.92, 0.76, 1)
+
+[node name="Walk3" type="MeshInstance3D" parent="Houses"]
+mesh = SubResource("Walk3Mesh")
+position = Vector3(-5.65, 0.017, 5.25)
+
+[node name="House4" parent="Houses" instance=ExtResource("House")]
+position = Vector3(8.8, 0, 2)
+
+[node name="Sign4" type="MeshInstance3D" parent="Houses"]
+mesh = SubResource("Sign4Mesh")
+position = Vector3(8.8, 3.11, 4.4)
+
+[node name="ShopName4" type="Label3D" parent="Houses"]
+position = Vector3(8.8, 3.12, 4.5)
+text = "Pandai Besi"
+font_size = 38
+outline_size = 8
+billboard = 1
+pixel_size = 0.006
+modulate = Color(1, 0.92, 0.76, 1)
+
+[node name="Walk4" type="MeshInstance3D" parent="Houses"]
+mesh = SubResource("Walk4Mesh")
+position = Vector3(5.550000000000001, 0.017, 5.25)
+
+[node name="House5" parent="Houses" instance=ExtResource("House")]
+position = Vector3(-8.4, 0, 12)
+
+[node name="Sign5" type="MeshInstance3D" parent="Houses"]
+mesh = SubResource("Sign5Mesh")
+position = Vector3(-8.4, 3.11, 14.4)
+
+[node name="ShopName5" type="Label3D" parent="Houses"]
+position = Vector3(-8.4, 3.12, 14.5)
+text = "Rumah Perintis"
+font_size = 38
+outline_size = 8
+billboard = 1
+pixel_size = 0.006
+modulate = Color(1, 0.92, 0.76, 1)
+
+[node name="Walk5" type="MeshInstance3D" parent="Houses"]
+mesh = SubResource("Walk5Mesh")
+position = Vector3(-5.35, 0.017, 15.25)
+
+[node name="Woodland" type="Node3D" parent="."]
+
+[node name="Pine1" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(-17.8, 0, 20.27)
+rotation = Vector3(0, 1.49, 0)
+scale = Vector3(1.08, 1.08, 1.08)
+
+[node name="Pine2" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(-18.31, 0, -21.25)
+rotation = Vector3(0, 2.32, 0)
+scale = Vector3(1.2, 1.2, 1.2)
+
+[node name="Pine3" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(-14.7, 0, 20.6)
+rotation = Vector3(0, 4.31, 0)
+scale = Vector3(1.14, 1.14, 1.14)
+
+[node name="Pine4" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(-14.63, 0, -21.42)
+rotation = Vector3(0, 0.88, 0)
+scale = Vector3(1.16, 1.16, 1.16)
+
+[node name="Pine5" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(-11.79, 0, 20.56)
+rotation = Vector3(0, 0.23, 0)
+scale = Vector3(1.05, 1.05, 1.05)
+
+[node name="Pine6" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(-11.68, 0, -20.99)
+rotation = Vector3(0, 4.97, 0)
+scale = Vector3(0.96, 0.96, 0.96)
+
+[node name="Pine7" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(-8.92, 0, 20.4)
+rotation = Vector3(0, 2.46, 0)
+scale = Vector3(1.09, 1.09, 1.09)
+
+[node name="Pine8" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(-9.19, 0, -21.02)
+rotation = Vector3(0, 5.88, 0)
+scale = Vector3(1.2, 1.2, 1.2)
+
+[node name="Pine9" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(-5.55, 0, 20.29)
+rotation = Vector3(0, 1.15, 0)
+scale = Vector3(1.0, 1.0, 1.0)
+
+[node name="Pine10" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(-6.17, 0, -21.57)
+rotation = Vector3(0, 3.05, 0)
+scale = Vector3(0.8, 0.8, 0.8)
+
+[node name="Pine11" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(-3.12, 0, 20.86)
+rotation = Vector3(0, 0.46, 0)
+scale = Vector3(1.05, 1.05, 1.05)
+
+[node name="Pine12" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(0.05, 0, 20.88)
+rotation = Vector3(0, 4.59, 0)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="Pine13" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(3.3, 0, 20.91)
+rotation = Vector3(0, 1.55, 0)
+scale = Vector3(1.16, 1.16, 1.16)
+
+[node name="Pine14" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(5.74, 0, 20.29)
+rotation = Vector3(0, 1.59, 0)
+scale = Vector3(0.89, 0.89, 0.89)
+
+[node name="Pine15" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(5.6, 0, -21.37)
+rotation = Vector3(0, 0.04, 0)
+scale = Vector3(1.04, 1.04, 1.04)
+
+[node name="Pine16" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(8.64, 0, 20.69)
+rotation = Vector3(0, 1.34, 0)
+scale = Vector3(0.82, 0.82, 0.82)
+
+[node name="Pine17" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(8.84, 0, -20.98)
+rotation = Vector3(0, 0.18, 0)
+scale = Vector3(0.97, 0.97, 0.97)
+
+[node name="Pine18" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(11.83, 0, 20.52)
+rotation = Vector3(0, 1.91, 0)
+scale = Vector3(0.8, 0.8, 0.8)
+
+[node name="Pine19" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(11.95, 0, -21.56)
+rotation = Vector3(0, 3.54, 0)
+scale = Vector3(0.94, 0.94, 0.94)
+
+[node name="Pine20" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(14.87, 0, 20.67)
+rotation = Vector3(0, 4.53, 0)
+scale = Vector3(0.83, 0.83, 0.83)
+
+[node name="Pine21" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(15.29, 0, -21.55)
+rotation = Vector3(0, 2.28, 0)
+scale = Vector3(1.14, 1.14, 1.14)
+
+[node name="Pine22" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(17.91, 0, 20.49)
+rotation = Vector3(0, 0.81, 0)
+scale = Vector3(0.98, 0.98, 0.98)
+
+[node name="Pine23" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(17.62, 0, -20.99)
+rotation = Vector3(0, 5.14, 0)
+scale = Vector3(1.14, 1.14, 1.14)
+
+[node name="Pine24" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(-19.31, 0, -19.14)
+rotation = Vector3(0, 0.13, 0)
+scale = Vector3(1.05, 1.05, 1.05)
+
+[node name="Pine25" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(19.4, 0, -18.69)
+rotation = Vector3(0, 1.34, 0)
+scale = Vector3(1.14, 1.14, 1.14)
+
+[node name="Pine26" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(-18.86, 0, -15.61)
+rotation = Vector3(0, 5.0, 0)
+scale = Vector3(1.08, 1.08, 1.08)
+
+[node name="Pine27" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(19.29, 0, -16.16)
+rotation = Vector3(0, 4.55, 0)
+scale = Vector3(1.11, 1.11, 1.11)
+
+[node name="Pine28" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(-19.1, 0, -13.2)
+rotation = Vector3(0, 1.68, 0)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="Pine29" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(19.64, 0, -12.83)
+rotation = Vector3(0, 1.78, 0)
+scale = Vector3(1.22, 1.22, 1.22)
+
+[node name="Pine30" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(-19.56, 0, -10.31)
+rotation = Vector3(0, 3.55, 0)
+scale = Vector3(1.06, 1.06, 1.06)
+
+[node name="Pine31" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(19.03, 0, -10.06)
+rotation = Vector3(0, 5.28, 0)
+scale = Vector3(0.88, 0.88, 0.88)
+
+[node name="Pine32" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(-19.75, 0, -6.69)
+rotation = Vector3(0, 0.47, 0)
+scale = Vector3(1.05, 1.05, 1.05)
+
+[node name="Pine33" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(18.91, 0, -6.76)
+rotation = Vector3(0, 3.22, 0)
+scale = Vector3(0.95, 0.95, 0.95)
+
+[node name="Pine34" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(-19.34, 0, -4.01)
+rotation = Vector3(0, 2.39, 0)
+scale = Vector3(1.04, 1.04, 1.04)
+
+[node name="Pine35" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(18.99, 0, -4.07)
+rotation = Vector3(0, 6.22, 0)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="Pine36" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(-19.03, 0, -1.26)
+rotation = Vector3(0, 4.51, 0)
+scale = Vector3(0.83, 0.83, 0.83)
+
+[node name="Pine37" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(19.7, 0, -1.04)
+rotation = Vector3(0, 6.09, 0)
+scale = Vector3(0.94, 0.94, 0.94)
+
+[node name="Pine38" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(-19.2, 0, 1.75)
+rotation = Vector3(0, 5.23, 0)
+scale = Vector3(1.19, 1.19, 1.19)
+
+[node name="Pine39" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(19.24, 0, 2.37)
+rotation = Vector3(0, 2.58, 0)
+scale = Vector3(0.92, 0.92, 0.92)
+
+[node name="Pine40" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(-19.66, 0, 5.23)
+rotation = Vector3(0, 1.49, 0)
+scale = Vector3(1.13, 1.13, 1.13)
+
+[node name="Pine41" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(19.61, 0, 5.28)
+rotation = Vector3(0, 2.8, 0)
+scale = Vector3(1.03, 1.03, 1.03)
+
+[node name="Pine42" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(-19.14, 0, 7.87)
+rotation = Vector3(0, 0.62, 0)
+scale = Vector3(1.07, 1.07, 1.07)
+
+[node name="Pine43" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(19.76, 0, 7.82)
+rotation = Vector3(0, 4.59, 0)
+scale = Vector3(0.84, 0.84, 0.84)
+
+[node name="Pine44" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(-19.59, 0, 10.96)
+rotation = Vector3(0, 3.12, 0)
+scale = Vector3(1.0, 1.0, 1.0)
+
+[node name="Pine45" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(18.86, 0, 11.05)
+rotation = Vector3(0, 4.09, 0)
+scale = Vector3(1.1, 1.1, 1.1)
+
+[node name="Pine46" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(-19.3, 0, 14.31)
+rotation = Vector3(0, 5.21, 0)
+scale = Vector3(0.84, 0.84, 0.84)
+
+[node name="Pine47" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(19.39, 0, 14.33)
+rotation = Vector3(0, 4.66, 0)
+scale = Vector3(1.06, 1.06, 1.06)
+
+[node name="Pine48" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(-19.15, 0, 17.37)
+rotation = Vector3(0, 4.93, 0)
+scale = Vector3(0.99, 0.99, 0.99)
+
+[node name="Pine49" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(18.97, 0, 17.22)
+rotation = Vector3(0, 0.07, 0)
+scale = Vector3(1.19, 1.19, 1.19)
+
+[node name="Pine50" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(-13.66, 0, -13.79)
+rotation = Vector3(0, 5.73, 0)
+scale = Vector3(1.06, 1.06, 1.06)
+
+[node name="Pine51" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(14.31, 0, -11.8)
+rotation = Vector3(0, 3.46, 0)
+scale = Vector3(1.07, 1.07, 1.07)
+
+[node name="Pine52" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(-14.34, 0, 7.37)
+rotation = Vector3(0, 4.77, 0)
+scale = Vector3(0.89, 0.89, 0.89)
+
+[node name="Pine53" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(14.04, 0, 7.98)
+rotation = Vector3(0, 4.14, 0)
+scale = Vector3(1.17, 1.17, 1.17)
+
+[node name="Pine54" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(12.85, 0, 13.62)
+rotation = Vector3(0, 1.39, 0)
+scale = Vector3(0.83, 0.83, 0.83)
+
+[node name="Pine55" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(-12.96, 0, 16.29)
+rotation = Vector3(0, 4.49, 0)
+scale = Vector3(1.17, 1.17, 1.17)
+
+[node name="Pine56" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(-14.87, 0, 12.92)
+rotation = Vector3(0, 4.54, 0)
+scale = Vector3(1.01, 1.01, 1.01)
+
+[node name="Pine57" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(6.17, 0, 13.82)
+rotation = Vector3(0, 1.34, 0)
+scale = Vector3(0.87, 0.87, 0.87)
+
+[node name="Pine58" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(15.29, 0, -15.68)
+rotation = Vector3(0, 4.49, 0)
+scale = Vector3(1.1, 1.1, 1.1)
+
+[node name="Pine59" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(-12.89, 0, -16.83)
+rotation = Vector3(0, 2.25, 0)
+scale = Vector3(1.13, 1.13, 1.13)
+
+[node name="Pine60" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(-15.17, 0, -2.67)
+rotation = Vector3(0, 6.0, 0)
+scale = Vector3(0.87, 0.87, 0.87)
+
+[node name="Pine61" parent="Woodland" instance=ExtResource("Pine")]
+position = Vector3(15.25, 0, -3.26)
+rotation = Vector3(0, 6.16, 0)
+scale = Vector3(1.16, 1.16, 1.16)
+
+[node name="TreeTrunk1" type="StaticBody3D" parent="Woodland"]
+position = Vector3(-14, 0.85, -14)
+
+[node name="Collision" type="CollisionShape3D" parent="Woodland/TreeTrunk1"]
+shape = SubResource("TreeTrunk1Shape")
+
+[node name="TreeTrunk2" type="StaticBody3D" parent="Woodland"]
+position = Vector3(14, 0.85, -12)
+
+[node name="Collision" type="CollisionShape3D" parent="Woodland/TreeTrunk2"]
+shape = SubResource("TreeTrunk2Shape")
+
+[node name="TreeTrunk3" type="StaticBody3D" parent="Woodland"]
+position = Vector3(-14, 0.85, 7)
+
+[node name="Collision" type="CollisionShape3D" parent="Woodland/TreeTrunk3"]
+shape = SubResource("TreeTrunk3Shape")
+
+[node name="TreeTrunk4" type="StaticBody3D" parent="Woodland"]
+position = Vector3(14, 0.85, 8)
+
+[node name="Collision" type="CollisionShape3D" parent="Woodland/TreeTrunk4"]
+shape = SubResource("TreeTrunk4Shape")
+
+[node name="TreeTrunk5" type="StaticBody3D" parent="Woodland"]
+position = Vector3(13, 0.85, 14)
+
+[node name="Collision" type="CollisionShape3D" parent="Woodland/TreeTrunk5"]
+shape = SubResource("TreeTrunk5Shape")
+
+[node name="TreeTrunk6" type="StaticBody3D" parent="Woodland"]
+position = Vector3(-13, 0.85, 16)
+
+[node name="Collision" type="CollisionShape3D" parent="Woodland/TreeTrunk6"]
+shape = SubResource("TreeTrunk6Shape")
+
+[node name="TreeTrunk7" type="StaticBody3D" parent="Woodland"]
+position = Vector3(-15, 0.85, 13)
+
+[node name="Collision" type="CollisionShape3D" parent="Woodland/TreeTrunk7"]
+shape = SubResource("TreeTrunk7Shape")
+
+[node name="TreeTrunk8" type="StaticBody3D" parent="Woodland"]
+position = Vector3(6, 0.85, 14)
+
+[node name="Collision" type="CollisionShape3D" parent="Woodland/TreeTrunk8"]
+shape = SubResource("TreeTrunk8Shape")
+
+[node name="TreeTrunk9" type="StaticBody3D" parent="Woodland"]
+position = Vector3(15, 0.85, -16)
+
+[node name="Collision" type="CollisionShape3D" parent="Woodland/TreeTrunk9"]
+shape = SubResource("TreeTrunk9Shape")
+
+[node name="TreeTrunk10" type="StaticBody3D" parent="Woodland"]
+position = Vector3(-13, 0.85, -17)
+
+[node name="Collision" type="CollisionShape3D" parent="Woodland/TreeTrunk10"]
+shape = SubResource("TreeTrunk10Shape")
+
+[node name="TreeTrunk11" type="StaticBody3D" parent="Woodland"]
+position = Vector3(-15, 0.85, -3)
+
+[node name="Collision" type="CollisionShape3D" parent="Woodland/TreeTrunk11"]
+shape = SubResource("TreeTrunk11Shape")
+
+[node name="TreeTrunk12" type="StaticBody3D" parent="Woodland"]
+position = Vector3(15, 0.85, -3)
+
+[node name="Collision" type="CollisionShape3D" parent="Woodland/TreeTrunk12"]
+shape = SubResource("TreeTrunk12Shape")
+
+[node name="Mountain" type="Node3D" parent="."]
+
+[node name="Crag1" type="MeshInstance3D" parent="Mountain"]
+mesh = SubResource("Boulder")
+position = Vector3(-6.6, 2.6, -20)
+scale = Vector3(5.6, 6.6, 4.9)
+rotation = Vector3(-0.11106445040731266, -1.7552201139792087, 0.10209783305099326)
+
+[node name="Crag2" type="MeshInstance3D" parent="Mountain"]
+mesh = SubResource("Boulder")
+position = Vector3(5.8, 2.3, -20.6)
+scale = Vector3(5.5, 5.8, 5.9)
+rotation = Vector3(0.018689341494493972, -1.287907209592046, -0.08400275116616165)
+
+[node name="Crag3" type="MeshInstance3D" parent="Mountain"]
+mesh = SubResource("Boulder")
+position = Vector3(-3.1, 3.9, -22)
+scale = Vector3(4.2, 6.7, 5)
+rotation = Vector3(0.0817021028562464, -0.7829928898470135, -0.15088767563025626)
+
+[node name="Crag4" type="MeshInstance3D" parent="Mountain"]
+mesh = SubResource("Boulder")
+position = Vector3(2.7, 4.2, -22)
+scale = Vector3(4.8, 6.8, 4.8)
+rotation = Vector3(-0.09072822166207156, 1.6821530517696317, -0.1883479385720933)
+
+[node name="Crag5" type="MeshInstance3D" parent="Mountain"]
+mesh = SubResource("MossBoulder")
+position = Vector3(-9.4, 1.5, -19.4)
+scale = Vector3(3.7, 3.6, 2.8)
+rotation = Vector3(0.07416801463703171, -0.2552673653861275, -0.14091485355772224)
+
+[node name="Crag6" type="MeshInstance3D" parent="Mountain"]
+mesh = SubResource("MossBoulder")
+position = Vector3(9.5, 1.4, -19)
+scale = Vector3(4.1, 3.8, 3.3)
+rotation = Vector3(0.24535555447077495, 0.3973389032559105, 0.14490547266912465)
+
+[node name="Crag7" type="MeshInstance3D" parent="Mountain"]
+mesh = SubResource("Boulder")
+position = Vector3(-3.1, 1.58, -17.9)
+scale = Vector3(1.85, 3.4, 2.28)
+rotation = Vector3(0.20284414192110173, -0.8466376152149313, -0.0862243511754894)
+
+[node name="Crag8" type="MeshInstance3D" parent="Mountain"]
+mesh = SubResource("Boulder")
+position = Vector3(3.1, 1.55, -18.4)
+scale = Vector3(1.8, 3.1, 2.18)
+rotation = Vector3(0.13401549147038172, -1.7634580981013297, 0.1938124709443023)
+
+[node name="Crag9" type="MeshInstance3D" parent="Mountain"]
+mesh = SubResource("Boulder")
+position = Vector3(0, 4.1, -18.6)
+scale = Vector3(3.7, 1.9, 2.3)
+rotation = Vector3(-0.2339541613805395, -1.305526180438485, -0.007111687172887293)
+
+[node name="Crag10" type="MeshInstance3D" parent="Mountain"]
+mesh = SubResource("MossBoulder")
+position = Vector3(0, 6.1, -21.5)
+scale = Vector3(4.0, 2.6, 3.5)
+rotation = Vector3(-0.16708183635072532, -0.5496408479067001, 0.08835680587792735)
+
+[node name="CaveDark" type="StaticBody3D" parent="Mountain"]
+position = Vector3(0, 1.59, -20.15)
+
+[node name="Collision" type="CollisionShape3D" parent="Mountain/CaveDark"]
+shape = SubResource("CaveDarkShape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Mountain/CaveDark"]
+mesh = SubResource("CaveDarkMesh")
+position = Vector3(0, 0, 0)
+
+[node name="WestRock" type="StaticBody3D" parent="Mountain"]
+position = Vector3(-6.5, 1.8, -19)
+
+[node name="Collision" type="CollisionShape3D" parent="Mountain/WestRock"]
+shape = SubResource("WestRockShape")
+
+[node name="EastRock" type="StaticBody3D" parent="Mountain"]
+position = Vector3(6.5, 1.8, -19)
+
+[node name="Collision" type="CollisionShape3D" parent="Mountain/EastRock"]
+shape = SubResource("EastRockShape")
+
+[node name="CaveName" type="Label3D" parent="Mountain"]
+position = Vector3(0, 3.6, -14.8)
+text = "Gua Minotaur"
+font_size = 38
+outline_size = 8
+billboard = 1
+pixel_size = 0.008
+modulate = Color(1, 0.83, 0.47, 1)
+
+[node name="Torch0" type="MeshInstance3D" parent="Mountain"]
+mesh = SubResource("Torch0Mesh")
+position = Vector3(-2.03, 0.82, -16.9)
+
+[node name="Lantern0" type="MeshInstance3D" parent="Mountain"]
+mesh = SubResource("Lantern0Mesh")
+position = Vector3(-2.03, 1.72, -16.9)
+
+[node name="Glow0" type="OmniLight3D" parent="Mountain"]
+position = Vector3(-2.03, 1.88, -16.75)
+light_color = Color(1, 0.6, 0.28, 1)
+light_energy = 2.6
+omni_range = 5.0
+
+[node name="Torch1" type="MeshInstance3D" parent="Mountain"]
+mesh = SubResource("Torch1Mesh")
+position = Vector3(2.03, 0.82, -16.9)
+
+[node name="Lantern1" type="MeshInstance3D" parent="Mountain"]
+mesh = SubResource("Lantern1Mesh")
+position = Vector3(2.03, 1.72, -16.9)
+
+[node name="Glow1" type="OmniLight3D" parent="Mountain"]
+position = Vector3(2.03, 1.88, -16.75)
+light_color = Color(1, 0.6, 0.28, 1)
+light_energy = 2.6
+omni_range = 5.0
+
+[node name="Inn" type="Node3D" parent="." groups=["Interactable"]]
+position = Vector3(-7.25, 0, -4.8)
+script = ExtResource("Npc")
+role = 1
+display_name = "Rana · Penginapan"
+dialogue = "Singgahlah sebentar. Beristirahat di sini memulihkan HP, MP, dan EP."
+
+[node name="Visuals" parent="Inn" instance=ExtResource("woman")]
+
+[node name="Name" type="Label3D" parent="Inn"]
+position = Vector3(0, 2.25, 0)
+text = "Rana · Penginapan"
+font_size = 38
+outline_size = 8
+billboard = 1
+pixel_size = 0.005
+modulate = Color(1, 0.92, 0.76, 1)
+
+[node name="Body" type="StaticBody3D" parent="Inn"]
+collision_layer = 128
+collision_mask = 0
+
+[node name="Collision" type="CollisionShape3D" parent="Inn/Body"]
+shape = SubResource("InnShape")
+position = Vector3(0, 0.78, 0)
+
+[node name="Elder" type="Node3D" parent="." groups=["Interactable"]]
+position = Vector3(6.65, 0, -4.7)
+script = ExtResource("Npc")
+role = 2
+display_name = "Tetua Jati · Ganti Class"
+dialogue = ""
+
+[node name="Visuals" parent="Elder" instance=ExtResource("elder")]
+
+[node name="Name" type="Label3D" parent="Elder"]
+position = Vector3(0, 2.25, 0)
+text = "Tetua Jati · Ganti Class"
+font_size = 38
+outline_size = 8
+billboard = 1
+pixel_size = 0.005
+modulate = Color(1, 0.92, 0.76, 1)
+
+[node name="Body" type="StaticBody3D" parent="Elder"]
+collision_layer = 128
+collision_mask = 0
+
+[node name="Collision" type="CollisionShape3D" parent="Elder/Body"]
+shape = SubResource("ElderShape")
+position = Vector3(0, 0.78, 0)
+
+[node name="GeneralShop" type="Node3D" parent="." groups=["Interactable"]]
+position = Vector3(-7.3, 0, 5.3)
+script = ExtResource("Npc")
+role = 3
+display_name = "Bima · Toko Umum"
+dialogue = ""
+
+[node name="Visuals" parent="GeneralShop" instance=ExtResource("man")]
+
+[node name="Name" type="Label3D" parent="GeneralShop"]
+position = Vector3(0, 2.25, 0)
+text = "Bima · Toko Umum"
+font_size = 38
+outline_size = 8
+billboard = 1
+pixel_size = 0.005
+modulate = Color(1, 0.92, 0.76, 1)
+
+[node name="Body" type="StaticBody3D" parent="GeneralShop"]
+collision_layer = 128
+collision_mask = 0
+
+[node name="Collision" type="CollisionShape3D" parent="GeneralShop/Body"]
+shape = SubResource("GeneralShopShape")
+position = Vector3(0, 0.78, 0)
+
+[node name="Armorer" type="Node3D" parent="." groups=["Interactable"]]
+position = Vector3(7.05, 0, 5.4)
+script = ExtResource("Npc")
+role = 4
+display_name = "Tegar · Senjata & Armor"
+dialogue = ""
+
+[node name="Visuals" parent="Armorer" instance=ExtResource("man")]
+
+[node name="Name" type="Label3D" parent="Armorer"]
+position = Vector3(0, 2.25, 0)
+text = "Tegar · Senjata & Armor"
+font_size = 38
+outline_size = 8
+billboard = 1
+pixel_size = 0.005
+modulate = Color(1, 0.92, 0.76, 1)
+
+[node name="Body" type="StaticBody3D" parent="Armorer"]
+collision_layer = 128
+collision_mask = 0
+
+[node name="Collision" type="CollisionShape3D" parent="Armorer/Body"]
+shape = SubResource("ArmorerShape")
+position = Vector3(0, 0.78, 0)
+
+[node name="Guard" type="Node3D" parent="." groups=["Interactable"]]
+position = Vector3(-4.25, 0, -13.7)
+script = ExtResource("Npc")
+role = 5
+display_name = "Raka · Penjaga Dungeon"
+dialogue = "Gua di utara menuju dungeon Minotaur. Kalahkan semua musuh untuk membuka ruang boss. Siap berangkat?"
+
+[node name="Visuals" parent="Guard" instance=ExtResource("guard_red")]
+
+[node name="Name" type="Label3D" parent="Guard"]
+position = Vector3(0, 2.25, 0)
+text = "Raka · Penjaga Dungeon"
+font_size = 38
+outline_size = 8
+billboard = 1
+pixel_size = 0.005
+modulate = Color(1, 0.92, 0.76, 1)
+
+[node name="Body" type="StaticBody3D" parent="Guard"]
+collision_layer = 128
+collision_mask = 0
+
+[node name="Collision" type="CollisionShape3D" parent="Guard/Body"]
+shape = SubResource("GuardShape")
+position = Vector3(0, 0.78, 0)
+
+[node name="CaveEntrance" type="Node3D" parent="." groups=["Interactable"]]
+position = Vector3(0, 0, -17.1)
+script = ExtResource("Npc")
+role = 5
+display_name = "Pintu Gua"
+dialogue = "Di balik lorong ini ada dungeon Minotaur. Masuk sekarang?"
+
+[node name="Marker" type="Marker3D" parent="CaveEntrance"]
+
+[node name="VillagerWoman" type="Node3D" parent="." groups=["Interactable"]]
+position = Vector3(5.4, 0, 11.0)
+script = ExtResource("Npc")
+role = 0
+wander_offset = Vector3(1.2, 0, 0)
+display_name = "Sari · Warga Desa"
+dialogue = "Kalau jalan ke utara, ikuti lentera sampai ke gua. Rana bisa membantumu beristirahat sebelum berangkat."
+
+[node name="Visuals" parent="VillagerWoman" instance=ExtResource("woman")]
+
+[node name="Name" type="Label3D" parent="VillagerWoman"]
+position = Vector3(0, 2.25, 0)
+text = "Sari · Warga Desa"
+font_size = 38
+outline_size = 8
+billboard = 1
+pixel_size = 0.005
+modulate = Color(1, 0.92, 0.76, 1)
+
+[node name="Body" type="StaticBody3D" parent="VillagerWoman"]
+collision_layer = 128
+collision_mask = 0
+
+[node name="Collision" type="CollisionShape3D" parent="VillagerWoman/Body"]
+shape = SubResource("VillagerWomanShape")
+position = Vector3(0, 0.78, 0)
+
+[node name="VillagerMan" type="Node3D" parent="." groups=["Interactable"]]
+position = Vector3(-5.95, 0, 15.0)
+script = ExtResource("Npc")
+role = 0
+wander_offset = Vector3(-1.2, 0, 0)
+display_name = "Damar · Warga Desa"
+dialogue = "Tetua Jati biasa menunggu di depan balai. Dia bisa membantumu ganti class sebelum pergi ke dungeon."
+
+[node name="Visuals" parent="VillagerMan" instance=ExtResource("man")]
+
+[node name="Name" type="Label3D" parent="VillagerMan"]
+position = Vector3(0, 2.25, 0)
+text = "Damar · Warga Desa"
+font_size = 38
+outline_size = 8
+billboard = 1
+pixel_size = 0.005
+modulate = Color(1, 0.92, 0.76, 1)
+
+[node name="Body" type="StaticBody3D" parent="VillagerMan"]
+collision_layer = 128
+collision_mask = 0
+
+[node name="Collision" type="CollisionShape3D" parent="VillagerMan/Body"]
+shape = SubResource("VillagerManShape")
+position = Vector3(0, 0.78, 0)
+
+[node name="Aria" parent="." instance=ExtResource("Aria")]
+position = Vector3(3.25, 0, 0.2)
+service = 4
+spirit = true
+
+[node name="SpiritLight" type="OmniLight3D" parent="."]
+position = Vector3(3.25, 1.45, 0.2)
+light_color = Color(0.36, 0.78, 1, 1)
+light_energy = 1.75
+omni_range = 4.2
+
+[node name="Player" parent="." instance=ExtResource("Player")]
+position = Vector3(0, 0, 13.1)
+
+[node name="Camera3D" type="Camera3D" parent="Player"]
+position = Vector3(0, 10, 7.4)
+rotation = Vector3(-0.94, 0, 0)
+current = true
+fov = 56
+
+[node name="TownHUD" type="CanvasLayer" parent="."]
+layer = 4
+
+[node name="Title" type="Label" parent="TownHUD"]
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -250
+offset_top = 13
+offset_right = 250
+offset_bottom = 73
+horizontal_alignment = 1
+mouse_filter = 2
+text = "DESA RIMBUN\nGua Minotaur di utara · Q untuk berinteraksi"
+theme_override_colors/font_shadow_color = Color(0.1, 0.12, 0.1, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 20

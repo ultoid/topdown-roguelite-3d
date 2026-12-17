@@ -1,0 +1,242 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/Maps/Town/timber.png" id="timber"]
+
+[ext_resource type="Texture2D" path="res://Assets/Maps/Town/roof_tiles.png" id="roof_tiles"]
+
+[ext_resource type="Texture2D" path="res://Assets/Maps/Town/plaster.png" id="plaster"]
+
+[ext_resource type="Texture2D" path="res://Assets/Maps/Texture/Rock030_1K-PNG_Color.png" id="stone"]
+
+[sub_resource type="StandardMaterial3D" id="Walls"]
+albedo_color = Color(0.95, 0.93, 0.87, 1)
+roughness = 0.88
+albedo_texture = ExtResource("plaster")
+uv1_triplanar = true
+uv1_scale = Vector3(0.65, 0.65, 0.65)
+
+[sub_resource type="StandardMaterial3D" id="Frame"]
+albedo_color = Color(0.62, 0.5, 0.39, 1)
+roughness = 0.88
+albedo_texture = ExtResource("timber")
+uv1_triplanar = true
+uv1_scale = Vector3(0.65, 0.65, 0.65)
+
+[sub_resource type="StandardMaterial3D" id="Roof"]
+albedo_color = Color(0.85, 0.7, 0.65, 1)
+roughness = 0.88
+albedo_texture = ExtResource("roof_tiles")
+uv1_triplanar = true
+uv1_scale = Vector3(0.65, 0.65, 0.65)
+
+[sub_resource type="StandardMaterial3D" id="Stone"]
+albedo_color = Color(0.65, 0.59, 0.54, 1)
+roughness = 0.88
+albedo_texture = ExtResource("stone")
+uv1_triplanar = true
+uv1_scale = Vector3(0.65, 0.65, 0.65)
+
+[sub_resource type="StandardMaterial3D" id="Glass"]
+albedo_color = Color(0.36, 0.57, 0.62, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Brass"]
+albedo_color = Color(0.84, 0.51, 0.19, 1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="FoundationMesh"]
+material = SubResource("Stone")
+size = Vector3(5.7, 0.42, 4.6)
+
+[sub_resource type="BoxMesh" id="WallsMesh"]
+material = SubResource("Walls")
+size = Vector3(5.4, 3.5, 4.3)
+
+[sub_resource type="BoxShape3D" id="WallsShape"]
+size = Vector3(5.4, 3.5, 4.3)
+
+[sub_resource type="PrismMesh" id="Gable"]
+material = SubResource("Walls")
+size = Vector3(5.48, 1.47, 4.35)
+
+[sub_resource type="BoxMesh" id="RoofLeftMesh"]
+material = SubResource("Roof")
+size = Vector3(3.34, 0.23, 5.07)
+
+[sub_resource type="BoxMesh" id="CornerLeft0Mesh"]
+material = SubResource("Frame")
+size = Vector3(0.22, 3.51, 0.23)
+
+[sub_resource type="BoxMesh" id="CornerLeft1Mesh"]
+material = SubResource("Frame")
+size = Vector3(0.22, 3.51, 0.23)
+
+[sub_resource type="BoxMesh" id="WindowFrameLeftMesh"]
+material = SubResource("Frame")
+size = Vector3(1.22, 1.23, 0.17)
+
+[sub_resource type="BoxMesh" id="WindowLeftMesh"]
+material = SubResource("Glass")
+size = Vector3(0.96, 0.91, 0.065)
+
+[sub_resource type="BoxMesh" id="WindowBarLeftMesh"]
+material = SubResource("Frame")
+size = Vector3(0.08, 0.94, 0.06)
+
+[sub_resource type="BoxMesh" id="WindowSillLeftMesh"]
+material = SubResource("Frame")
+size = Vector3(1.22, 0.12, 0.21)
+
+[sub_resource type="BoxMesh" id="RoofRightMesh"]
+material = SubResource("Roof")
+size = Vector3(3.34, 0.23, 5.07)
+
+[sub_resource type="BoxMesh" id="CornerRight0Mesh"]
+material = SubResource("Frame")
+size = Vector3(0.22, 3.51, 0.23)
+
+[sub_resource type="BoxMesh" id="CornerRight1Mesh"]
+material = SubResource("Frame")
+size = Vector3(0.22, 3.51, 0.23)
+
+[sub_resource type="BoxMesh" id="WindowFrameRightMesh"]
+material = SubResource("Frame")
+size = Vector3(1.22, 1.23, 0.17)
+
+[sub_resource type="BoxMesh" id="WindowRightMesh"]
+material = SubResource("Glass")
+size = Vector3(0.96, 0.91, 0.065)
+
+[sub_resource type="BoxMesh" id="WindowBarRightMesh"]
+material = SubResource("Frame")
+size = Vector3(0.08, 0.94, 0.06)
+
+[sub_resource type="BoxMesh" id="WindowSillRightMesh"]
+material = SubResource("Frame")
+size = Vector3(1.22, 0.12, 0.21)
+
+[sub_resource type="BoxMesh" id="LintelMesh"]
+material = SubResource("Frame")
+size = Vector3(5.55, 0.25, 0.22)
+
+[sub_resource type="BoxMesh" id="DoorFrameMesh"]
+material = SubResource("Frame")
+size = Vector3(1.47, 2.26, 0.2)
+
+[sub_resource type="BoxMesh" id="DoorMesh"]
+material = SubResource("Frame")
+size = Vector3(1.2, 2.08, 0.105)
+
+[sub_resource type="BoxMesh" id="HandleMesh"]
+material = SubResource("Brass")
+size = Vector3(0.12, 0.11, 0.075)
+
+[sub_resource type="BoxMesh" id="ChimneyMesh"]
+material = SubResource("Stone")
+size = Vector3(0.63, 2, 0.68)
+
+[sub_resource type="BoxMesh" id="ChimneyCapMesh"]
+material = SubResource("Stone")
+size = Vector3(0.76, 0.22, 0.8)
+
+[node name="TownHouse" type="Node3D"]
+
+[node name="Foundation" type="MeshInstance3D" parent="."]
+mesh = SubResource("FoundationMesh")
+position = Vector3(0, 0.21, 0)
+
+[node name="Walls" type="StaticBody3D" parent="."]
+position = Vector3(0, 1.85, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="Walls"]
+shape = SubResource("WallsShape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls"]
+mesh = SubResource("WallsMesh")
+position = Vector3(0, 0, 0)
+
+[node name="Gable" type="MeshInstance3D" parent="."]
+mesh = SubResource("Gable")
+position = Vector3(0, 4.26, 0)
+
+[node name="RoofLeft" type="MeshInstance3D" parent="."]
+mesh = SubResource("RoofLeftMesh")
+position = Vector3(-1.42, 4.31, 0)
+rotation = Vector3(0, 0, 0.48)
+
+[node name="CornerLeft0" type="MeshInstance3D" parent="."]
+mesh = SubResource("CornerLeft0Mesh")
+position = Vector3(-2.65, 1.85, -2.17)
+
+[node name="CornerLeft1" type="MeshInstance3D" parent="."]
+mesh = SubResource("CornerLeft1Mesh")
+position = Vector3(-2.65, 1.85, 2.17)
+
+[node name="WindowFrameLeft" type="MeshInstance3D" parent="."]
+mesh = SubResource("WindowFrameLeftMesh")
+position = Vector3(-1.59, 2.05, 2.18)
+
+[node name="WindowLeft" type="MeshInstance3D" parent="."]
+mesh = SubResource("WindowLeftMesh")
+position = Vector3(-1.59, 2.05, 2.28)
+
+[node name="WindowBarLeft" type="MeshInstance3D" parent="."]
+mesh = SubResource("WindowBarLeftMesh")
+position = Vector3(-1.59, 2.05, 2.33)
+
+[node name="WindowSillLeft" type="MeshInstance3D" parent="."]
+mesh = SubResource("WindowSillLeftMesh")
+position = Vector3(-1.59, 1.54, 2.3)
+
+[node name="RoofRight" type="MeshInstance3D" parent="."]
+mesh = SubResource("RoofRightMesh")
+position = Vector3(1.42, 4.31, 0)
+rotation = Vector3(0, 0, -0.48)
+
+[node name="CornerRight0" type="MeshInstance3D" parent="."]
+mesh = SubResource("CornerRight0Mesh")
+position = Vector3(2.65, 1.85, -2.17)
+
+[node name="CornerRight1" type="MeshInstance3D" parent="."]
+mesh = SubResource("CornerRight1Mesh")
+position = Vector3(2.65, 1.85, 2.17)
+
+[node name="WindowFrameRight" type="MeshInstance3D" parent="."]
+mesh = SubResource("WindowFrameRightMesh")
+position = Vector3(1.59, 2.05, 2.18)
+
+[node name="WindowRight" type="MeshInstance3D" parent="."]
+mesh = SubResource("WindowRightMesh")
+position = Vector3(1.59, 2.05, 2.28)
+
+[node name="WindowBarRight" type="MeshInstance3D" parent="."]
+mesh = SubResource("WindowBarRightMesh")
+position = Vector3(1.59, 2.05, 2.33)
+
+[node name="WindowSillRight" type="MeshInstance3D" parent="."]
+mesh = SubResource("WindowSillRightMesh")
+position = Vector3(1.59, 1.54, 2.3)
+
+[node name="Lintel" type="MeshInstance3D" parent="."]
+mesh = SubResource("LintelMesh")
+position = Vector3(0, 3.39, 2.19)
+
+[node name="DoorFrame" type="MeshInstance3D" parent="."]
+mesh = SubResource("DoorFrameMesh")
+position = Vector3(0, 1.19, 2.23)
+
+[node name="Door" type="MeshInstance3D" parent="."]
+mesh = SubResource("DoorMesh")
+position = Vector3(0, 1.14, 2.36)
+
+[node name="Handle" type="MeshInstance3D" parent="."]
+mesh = SubResource("HandleMesh")
+position = Vector3(0.37, 1.21, 2.43)
+
+[node name="Chimney" type="MeshInstance3D" parent="."]
+mesh = SubResource("ChimneyMesh")
+position = Vector3(1.7, 4.68, -0.92)
+
+[node name="ChimneyCap" type="MeshInstance3D" parent="."]
+mesh = SubResource("ChimneyCapMesh")
+position = Vector3(1.7, 5.65, -0.92)

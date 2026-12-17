@@ -8,6 +8,8 @@ var player: Node3D = null
 var magnet_speed: float = 0.0
 var picked_up: bool = false
 var spawn_tween: Tween
+var visual_time := randf() * TAU
+@onready var visuals: Node3D = get_node_or_null("Visuals")
 
 # Jarak agar item mulai tersedot ke player
 const MAGNET_DISTANCE: float = 5.0
@@ -27,6 +29,13 @@ func _ready():
 		player = players[0]
 
 func _physics_process(delta):
+	if is_instance_valid(visuals):
+		visual_time += delta
+		visuals.position.y = 0.65 + sin(visual_time * 2.5) * 0.1
+		visuals.rotation.y += delta * (2.8 if type == ItemType.COIN else 1.7)
+		if type == ItemType.EXP:
+			var pulse := 1.0 + sin(visual_time * 4.0) * 0.1
+			visuals.scale = Vector3.ONE * pulse
 	if picked_up or not is_instance_valid(player):
 		return
 	
@@ -54,7 +63,14 @@ func _collect(body: Node3D):
 	if type == ItemType.COIN:
 		if body.has_method("add_coin"):
 			body.add_coin(amount)
+			_show_reward("+%d Koin" % amount, Color(1.0, 0.83, 0.35))
 	elif type == ItemType.EXP:
 		if body.has_method("add_exp"):
 			body.add_exp(amount)
+			_show_reward("+%d Base EXP   |   +%d Class EXP" % [amount, amount], Color(0.52, 0.87, 1.0))
 	queue_free()
+
+func _show_reward(message: String, color: Color) -> void:
+	var hud := get_node_or_null("/root/PlayerHUD")
+	if hud and hud.has_method("show_pickup_reward"):
+		hud.show_pickup_reward(message, color)

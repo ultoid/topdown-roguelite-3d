@@ -1,4 +1,6 @@
 extends CharacterBody3D
+
+const Detection := preload("res://Scripts/Enemy/enemy_detection.gd")
 var modulate: Color = Color(1, 1, 1) # Dummy for 3D
 
 @export var speed: float = 0.7
@@ -6,7 +8,10 @@ var modulate: Color = Color(1, 1, 1) # Dummy for 3D
 @export var damage: int = 5
 @export_enum("netral", "api", "air", "tanah", "udara", "listrik", "es", "besi", "suara", "cahaya", "kegelapan") var element: String = "netral"
 
-@export var chase_radius: float = 16.0
+@export var chase_radius: float = 12.0
+@export var lose_interest_radius: float = 18.0
+var alert_distance := 0.0
+@export var leash_radius: float = 25.0
 @export var ideal_min_dist: float = 2.3
 @export var ideal_max_dist: float = 12.0
 
@@ -110,12 +115,13 @@ func _update_position(can_move: bool, can_attack: bool, has_target: bool) -> voi
 		var aggro_range := chase_radius
 		if status_manager and status_manager.has_effect("blind"):
 			aggro_range *= 0.2
-		if player.get("status_manager") and player.status_manager.has_effect("shadow_walk"):
+		if not Detection.within_leash(self, player, spawn_position, leash_radius) or (player.get("status_manager") and player.status_manager.has_effect("shadow_walk")):
 			is_chasing = false
 		elif is_chasing:
-			is_chasing = target_distance <= aggro_range + 2.0
+			is_chasing = target_distance <= maxf(lose_interest_radius, alert_distance)
 		else:
-			is_chasing = target_distance <= aggro_range
+			alert_distance = 0.0
+			is_chasing = target_distance <= aggro_range and Detection.can_see(self, player)
 
 		if is_chasing:
 			_face_direction(forward)

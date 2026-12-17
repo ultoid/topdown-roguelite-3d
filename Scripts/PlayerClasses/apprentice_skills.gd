@@ -81,6 +81,7 @@ static func execute(p: Node3D, skill_id: String, data: Dictionary, t_pos: Vector
 				if body.has_method("take_damage"):
 					var reduced_damage := EnemyHurtbox.damage_after_defense(body, final_dmg, EnemyHurtbox.DamageType.MAGIC)
 					body.take_damage(reduced_damage, p.global_position, elements)
+					preload("res://Scripts/Enemy/enemy_detection.gd").alert_from_projectile(body)
 				if body.get("status_manager") != null:
 					var stun_dur = clamp(2.0 + (cur_lvl - 1) * 1.0, 2.0, 5.0)
 					body.status_manager.apply_effect("stun", stun_dur)
@@ -171,6 +172,7 @@ static func execute(p: Node3D, skill_id: String, data: Dictionary, t_pos: Vector
 				if e.has_method("take_damage"):
 					var reduced_damage := EnemyHurtbox.damage_after_defense(e, final_dmg, EnemyHurtbox.DamageType.MAGIC)
 					e.take_damage(reduced_damage, p.global_position, elements)
+					preload("res://Scripts/Enemy/enemy_detection.gd").alert_from_projectile(e)
 				total_heal += final_dmg
 				var soul = CSGSphere3D.new()
 				soul.radius = 0.2

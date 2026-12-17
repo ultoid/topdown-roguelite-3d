@@ -69,6 +69,7 @@ func _deal_damage():
 		if body.is_in_group("Enemy") and body.has_method("take_damage") and not hit_enemies.has(body):
 			var reduced_damage := EnemyHurtbox.damage_after_defense(body, damage, EnemyHurtbox.DamageType.MAGIC)
 			body.take_damage(reduced_damage, global_position, ["api"])
+			preload("res://Scripts/Enemy/enemy_detection.gd").alert_from_projectile(body)
 			hit_enemies.append(body)
 			has_hit = true
 			
@@ -78,6 +79,7 @@ func _deal_damage():
 		if parent and parent.is_in_group("Enemy") and parent.has_method("take_damage") and not hit_enemies.has(parent):
 			var reduced_damage := EnemyHurtbox.damage_after_defense(parent, damage, EnemyHurtbox.DamageType.MAGIC)
 			parent.take_damage(reduced_damage, global_position, ["api"])
+			preload("res://Scripts/Enemy/enemy_detection.gd").alert_from_projectile(parent)
 			hit_enemies.append(parent)
 			has_hit = true
 			

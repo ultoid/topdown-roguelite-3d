@@ -1,23 +1,59 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://Scripts/World/collectible.gd" id="1_coin"]
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_coin"]
-size = Vector3(1, 1, 1)
+[sub_resource type="SphereShape3D" id="shape"]
+radius = 0.5
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_coin"]
-albedo_color = Color(1, 0.84, 0, 1)
+[sub_resource type="StandardMaterial3D" id="rim_mat"]
+albedo_color = Color(0.64, 0.36, 0.055, 1)
+metallic = 0.8
+roughness = 0.26
 
-[sub_resource type="BoxMesh" id="BoxMesh_coin"]
-material = SubResource("StandardMaterial3D_coin")
-size = Vector3(0.2, 0.2, 0.2)
+[sub_resource type="CylinderMesh" id="rim"]
+material = SubResource("rim_mat")
+top_radius = 0.23
+bottom_radius = 0.23
+height = 0.075
+radial_segments = 32
+
+[sub_resource type="StandardMaterial3D" id="face_mat"]
+albedo_color = Color(1, 0.76, 0.21, 1)
+metallic = 0.7
+roughness = 0.3
+
+[sub_resource type="CylinderMesh" id="face"]
+material = SubResource("face_mat")
+top_radius = 0.185
+bottom_radius = 0.185
+height = 0.083
+radial_segments = 32
+
+[sub_resource type="CylinderMesh" id="center"]
+material = SubResource("rim_mat")
+top_radius = 0.075
+bottom_radius = 0.075
+height = 0.09
+radial_segments = 6
 
 [node name="Coin" type="Area3D"]
 script = ExtResource("1_coin")
 type = 0
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
-mesh = SubResource("BoxMesh_coin")
+[node name="Visuals" type="Node3D" parent="."]
+position = Vector3(0, 0.65, 0)
+
+[node name="Rim" type="MeshInstance3D" parent="Visuals"]
+rotation = Vector3(1.570796, 0, 0)
+mesh = SubResource("rim")
+
+[node name="Face" type="MeshInstance3D" parent="Visuals"]
+rotation = Vector3(1.570796, 0, 0)
+mesh = SubResource("face")
+
+[node name="Emblem" type="MeshInstance3D" parent="Visuals"]
+rotation = Vector3(1.570796, 0, 0)
+mesh = SubResource("center")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-shape = SubResource("BoxShape3D_coin")
+shape = SubResource("shape")

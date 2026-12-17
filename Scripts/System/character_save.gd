@@ -2,6 +2,10 @@ extends RefCounted
 
 const PATH := "user://character_save.json"
 const VERSION := 1
+const CHECKPOINT_GATE := "gate"
+const CHECKPOINT_REST := "rest_room"
+const CHECKPOINT_TOWN := "town"
+const Maps := preload("res://Scripts/World/map_transfer.gd")
 const CLASSES := ["fighter", "apprentice", "scout"]
 const COUNTER_MINIMUMS := {
 	"coins": 0, "level": 1, "current_exp": 0, "max_exp": 1, "stat_points": 0,
@@ -57,7 +61,12 @@ static func save_checkpoint(path: String, globals: Node, player: Node) -> Error:
 			pass
 		_:
 			return primary.error
-	return _replace_file(path, JSON.stringify({"version": VERSION, "character": state}, "", true, true))
+	var checkpoint := CHECKPOINT_GATE
+	if player.is_inside_tree() and player.get_tree().current_scene:
+		match player.get_tree().current_scene.scene_file_path:
+			Maps.REST_ROOM: checkpoint = CHECKPOINT_REST
+			Maps.TOWN: checkpoint = CHECKPOINT_TOWN
+	return _replace_file(path, JSON.stringify({"version": VERSION, "character": state, "checkpoint": checkpoint}, "", true, true))
 
 
 static func _read(path: String, globals: Node) -> Dictionary:
@@ -75,6 +84,9 @@ static func _read(path: String, globals: Node) -> Dictionary:
 	if version != VERSION:
 		return {"error": ERR_FILE_UNRECOGNIZED}
 
+	var checkpoint: Variant = document.get("checkpoint", CHECKPOINT_GATE)
+	if not checkpoint is String or checkpoint not in [CHECKPOINT_GATE, CHECKPOINT_REST, CHECKPOINT_TOWN]:
+		return {"error": ERR_FILE_CORRUPT}
 	var state: Variant = document.get("character")
 	if not state is Dictionary or not _validate(state, globals):
 		return {"error": ERR_FILE_CORRUPT}

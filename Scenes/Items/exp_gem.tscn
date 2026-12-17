@@ -1,23 +1,64 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://Scripts/World/collectible.gd" id="1_exp"]
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_exp"]
-size = Vector3(1, 1, 1)
+[sub_resource type="SphereShape3D" id="shape"]
+radius = 0.5
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_exp"]
-albedo_color = Color(0, 0.5, 1, 1)
+[sub_resource type="StandardMaterial3D" id="core_mat"]
+albedo_color = Color(0.45, 0.92, 1, 1)
+shading_mode = 0
+emission_enabled = true
+emission = Color(0.1, 0.7, 1, 1)
+emission_energy_multiplier = 2.5
 
-[sub_resource type="BoxMesh" id="BoxMesh_exp"]
-material = SubResource("StandardMaterial3D_exp")
-size = Vector3(0.2, 0.2, 0.2)
+[sub_resource type="SphereMesh" id="core"]
+material = SubResource("core_mat")
+radius = 0.14
+height = 0.28
+
+[sub_resource type="StandardMaterial3D" id="glow_mat"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.1, 0.7, 1, 0.19)
+emission_enabled = true
+emission = Color(0.05, 0.55, 1, 1)
+emission_energy_multiplier = 1.5
+
+[sub_resource type="SphereMesh" id="glow"]
+material = SubResource("glow_mat")
+radius = 0.26
+height = 0.52
+
+[sub_resource type="SphereMesh" id="spark"]
+material = SubResource("core_mat")
+radius = 0.042
+height = 0.084
 
 [node name="ExpGem" type="Area3D"]
 script = ExtResource("1_exp")
 type = 1
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
-mesh = SubResource("BoxMesh_exp")
+[node name="Visuals" type="Node3D" parent="."]
+position = Vector3(0, 0.65, 0)
+
+[node name="Glow" type="MeshInstance3D" parent="Visuals"]
+mesh = SubResource("glow")
+
+[node name="Core" type="MeshInstance3D" parent="Visuals"]
+mesh = SubResource("core")
+
+[node name="Spark1" type="MeshInstance3D" parent="Visuals"]
+position = Vector3(0.28, 0.12, 0)
+mesh = SubResource("spark")
+
+[node name="Spark2" type="MeshInstance3D" parent="Visuals"]
+position = Vector3(-0.2, -0.11, 0.18)
+mesh = SubResource("spark")
+
+[node name="Spark3" type="MeshInstance3D" parent="Visuals"]
+position = Vector3(0, 0.19, -0.24)
+mesh = SubResource("spark")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-shape = SubResource("BoxShape3D_exp")
+shape = SubResource("shape")

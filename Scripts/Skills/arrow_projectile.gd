@@ -67,6 +67,7 @@ func _deal_damage(enemy_node):
 		else:
 			enemy_node.take_damage(damage, global_position, atk_elements)
 		
+		preload("res://Scripts/Enemy/enemy_detection.gd").alert_from_projectile(enemy_node)
 		var players = get_tree().get_nodes_in_group("Player")
 		if players.size() > 0:
 			var player = players[0]

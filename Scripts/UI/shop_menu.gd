@@ -10,6 +10,7 @@ extends CanvasLayer
 
 var current_mode = "BUY"
 var shop_items: Array[String] = ["potion", "ether"]
+var shop_title := "Toko"
 
 func setup(items: Array[String]):
 	if items.size() > 0:
@@ -18,6 +19,7 @@ func setup(items: Array[String]):
 
 func _ready():
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	$Panel/Heading.text = shop_title
 	
 	btn_buy.pressed.connect(func(): _set_mode("BUY"))
 	btn_sell.pressed.connect(func(): _set_mode("SELL"))
@@ -32,6 +34,7 @@ func _set_mode(mode: String):
 func _update_ui():
 	# Bersihkan list
 	for child in item_vbox.get_children():
+		item_vbox.remove_child(child)
 		child.queue_free()
 		
 	if not get_node_or_null("/root/ItemDB"): return
@@ -74,6 +77,7 @@ func _update_ui():
 		btn.add_theme_stylebox_override("hover", style)
 		btn.add_theme_stylebox_override("pressed", style)
 		btn.add_theme_stylebox_override("disabled", style)
+		btn.custom_minimum_size.y = 42.0
 			
 		item_vbox.add_child(btn)
 	
@@ -93,7 +97,9 @@ func _on_item_pressed(item_id: String):
 	if not get_node_or_null("/root/Global") or not get_node_or_null("/root/ItemDB"): return
 	
 	var item_data = ItemDB.get_item(item_id)
+	if item_id not in shop_items or item_data.is_empty(): return
 	var price = item_data.get("price", 0)
+	if price <= 0: return
 	var sell_price = int(price / 2)
 	
 	if current_mode == "BUY":
@@ -103,7 +109,11 @@ func _on_item_pressed(item_id: String):
 			_sync_player_coins()
 	elif current_mode == "SELL":
 		if Global.inventory.get(item_id, 0) > 0:
-			Global.inventory[item_id] -= 1
+			var remaining: int = Global.inventory[item_id] - 1
+			if remaining > 0:
+				Global.inventory[item_id] = remaining
+			else:
+				Global.inventory.erase(item_id)
 			Global.coins += sell_price
 			_sync_player_coins()
 			
@@ -118,3 +128,8 @@ func _sync_player_coins():
 func _close_menu():
 	get_tree().paused = false
 	queue_free()
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		_close_menu()
