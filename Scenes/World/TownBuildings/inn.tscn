@@ -1,0 +1,81 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Assets/PSX_Modular_Medieval/Building blocks/plaster_wall_stone_base.glb" id="Module_plaster_wall_stone_base"]
+[ext_resource type="PackedScene" path="res://Assets/PSX_Modular_Medieval/Building blocks/plaster_wall_alt.glb" id="Module_plaster_wall_alt"]
+[ext_resource type="PackedScene" path="res://Assets/PSX_Modular_Medieval/Roofs/roof_red.glb" id="Module_roof_red"]
+[ext_resource type="PackedScene" path="res://Assets/PSX_Modular_Medieval/Roofs/roof_red_end.glb" id="Module_roof_red_end"]
+[ext_resource type="PackedScene" path="res://Assets/PSX_Modular_Medieval/Decorations/door_wood_double.glb" id="Module_door_wood_double"]
+[ext_resource type="PackedScene" path="res://Assets/PSX_Modular_Medieval/Decorations/window_square.glb" id="Module_window_square"]
+[ext_resource type="PackedScene" path="res://Assets/PSX_Modular_Medieval/Decorations/flower_box_alt.glb" id="Module_flower_box_alt"]
+[ext_resource type="PackedScene" path="res://Assets/PSX_Modular_Medieval/Decorations/chimney_end.glb" id="Module_chimney_end"]
+
+[sub_resource type="BoxShape3D" id="WallsShape"]
+size = Vector3(5.6, 3.5, 4.3)
+
+[node name="ModularInn" type="Node3D"]
+
+[node name="GroundStorey" parent="." instance=ExtResource("Module_plaster_wall_stone_base")]
+position = Vector3(-2.8, 0, 2.15)
+scale = Vector3(1.4, 1, 1.075)
+
+[node name="UpperStorey" parent="." instance=ExtResource("Module_plaster_wall_alt")]
+position = Vector3(-2.94, 3, 2.28)
+scale = Vector3(1.47, 0.5266667, 1.14)
+
+[node name="Roof" type="Node3D" parent="."]
+position = Vector3(0, 4.58, 0)
+scale = Vector3(1.47, 0.9, 1.14)
+
+[node name="Ridge" parent="Roof" instance=ExtResource("Module_roof_red")]
+position = Vector3(-2, 0, 2)
+
+[node name="LeftEnd" parent="Roof" instance=ExtResource("Module_roof_red_end")]
+position = Vector3(-2, 0, -2)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="RightEnd" parent="Roof" instance=ExtResource("Module_roof_red_end")]
+position = Vector3(2, 0, 2)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="FrontDoor" parent="." instance=ExtResource("Module_door_wood_double")]
+position = Vector3(0, 0.02, 2.29)
+scale = Vector3(0.86, 1, 1)
+
+[node name="LeftWindow" parent="." instance=ExtResource("Module_window_square")]
+position = Vector3(-1.79, 1.38, 2.22)
+scale = Vector3(0.92, 0.96, 1)
+
+[node name="RightWindow" parent="." instance=ExtResource("Module_window_square")]
+position = Vector3(1.79, 1.38, 2.22)
+scale = Vector3(0.92, 0.96, 1)
+
+[node name="UpperLeftWindow" parent="." instance=ExtResource("Module_window_square")]
+position = Vector3(-1.47, 3.38, 2.34)
+scale = Vector3(0.89, 0.94, 1)
+
+[node name="UpperRightWindow" parent="." instance=ExtResource("Module_window_square")]
+position = Vector3(1.47, 3.38, 2.34)
+scale = Vector3(0.89, 0.94, 1)
+
+[node name="RoadsideWindow" parent="." instance=ExtResource("Module_window_square")]
+position = Vector3(2.88, 1.52, 0)
+rotation = Vector3(0, 1.570796, 0)
+scale = Vector3(0.94, 1, 1)
+
+[node name="LeftFlowerBox" parent="." instance=ExtResource("Module_flower_box_alt")]
+position = Vector3(-1.79, 1.15, 2.4)
+scale = Vector3(0.82, 0.76, 0.82)
+
+[node name="RightFlowerBox" parent="." instance=ExtResource("Module_flower_box_alt")]
+position = Vector3(1.79, 1.15, 2.4)
+scale = Vector3(0.82, 0.76, 0.82)
+
+[node name="Chimney" parent="." instance=ExtResource("Module_chimney_end")]
+position = Vector3(1.64, 4.34, -0.58)
+scale = Vector3(0.69, 0.78, 0.69)
+
+[node name="Walls" type="StaticBody3D" parent="."]
+position = Vector3(0, 1.75, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="Walls"]
+shape = SubResource("WallsShape")

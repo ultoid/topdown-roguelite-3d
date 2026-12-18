@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Assets/PSX_Modular_Medieval/Building blocks/stone_square_1m.glb" id="Module_stone_square_1m"]
+[ext_resource type="PackedScene" path="res://Assets/PSX_Modular_Medieval/Building blocks/plaster_wall_stone_base_alt.glb" id="Module_plaster_wall_stone_base_alt"]
+[ext_resource type="PackedScene" path="res://Assets/PSX_Modular_Medieval/Roofs/roof_blue_square_fancy.glb" id="Module_roof_blue_square_fancy"]
+[ext_resource type="PackedScene" path="res://Assets/PSX_Modular_Medieval/Decorations/door_stone_double.glb" id="Module_door_stone_double"]
+[ext_resource type="PackedScene" path="res://Assets/PSX_Modular_Medieval/Decorations/window_rounded.glb" id="Module_window_rounded"]
+[ext_resource type="PackedScene" path="res://Assets/PSX_Modular_Medieval/Decorations/window_round.glb" id="Module_window_round"]
+[ext_resource type="PackedScene" path="res://Assets/PSX_Modular_Medieval/Market/terracotta_vase.glb" id="Module_terracotta_vase"]
+
+[sub_resource type="BoxShape3D" id="WallsShape"]
+size = Vector3(5.5, 3.5, 4.3)
+
+[node name="ModularElderHall" type="Node3D"]
+
+[node name="StonePlinth" parent="." instance=ExtResource("Module_stone_square_1m")]
+position = Vector3(-2.75, 0, 2.15)
+scale = Vector3(1.375, 0.3933333, 1.075)
+
+[node name="Hall" parent="." instance=ExtResource("Module_plaster_wall_stone_base_alt")]
+position = Vector3(-2.75, 0.39, 2.15)
+scale = Vector3(1.375, 1.173333, 1.075)
+
+[node name="Roof" parent="." instance=ExtResource("Module_roof_blue_square_fancy")]
+position = Vector3(-2.75, 3.91, 2.15)
+scale = Vector3(1.375, 1.06, 1.075)
+
+[node name="CeremonialDoor" parent="." instance=ExtResource("Module_door_stone_double")]
+position = Vector3(0, 0.08, 2.32)
+scale = Vector3(1.03, 1.05, 1)
+
+[node name="LeftArchedWindow" parent="." instance=ExtResource("Module_window_rounded")]
+position = Vector3(-1.85, 1.31, 2.26)
+scale = Vector3(0.85, 0.91, 1)
+
+[node name="RightArchedWindow" parent="." instance=ExtResource("Module_window_rounded")]
+position = Vector3(1.85, 1.31, 2.26)
+scale = Vector3(0.85, 0.91, 1)
+
+[node name="RoadsideOculus" parent="." instance=ExtResource("Module_window_round")]
+position = Vector3(-2.86, 2.28, 0)
+rotation = Vector3(0, -1.570796, 0)
+scale = Vector3(1.05, 1.05, 0.8)
+
+[node name="LeftUrn" parent="." instance=ExtResource("Module_terracotta_vase")]
+position = Vector3(-2.21, 0, 2.43)
+scale = Vector3(0.61, 0.74, 0.61)
+
+[node name="RightUrn" parent="." instance=ExtResource("Module_terracotta_vase")]
+position = Vector3(2.21, 0, 2.43)
+scale = Vector3(0.61, 0.74, 0.61)
+
+[node name="Walls" type="StaticBody3D" parent="."]
+position = Vector3(0, 1.75, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="Walls"]
+shape = SubResource("WallsShape")

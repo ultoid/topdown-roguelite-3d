@@ -1,0 +1,2562 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Assets/tree_pack_1.1/models/bush02.fbx" id="bush02"]
+[ext_resource type="Texture2D" path="res://Assets/tree_pack_1.1/textures/bush02.png" id="bush02_texture"]
+[ext_resource type="PackedScene" path="res://Assets/tree_pack_1.1/models/bush04.fbx" id="bush04"]
+[ext_resource type="Texture2D" path="res://Assets/tree_pack_1.1/textures/bush04.png" id="bush04_texture"]
+[ext_resource type="PackedScene" path="res://Assets/tree_pack_1.1/models/bush06.fbx" id="bush06"]
+[ext_resource type="Texture2D" path="res://Assets/tree_pack_1.1/textures/bush06.png" id="bush06_texture"]
+[ext_resource type="PackedScene" path="res://Assets/tree_pack_1.1/models/bush07.fbx" id="bush07"]
+[ext_resource type="Texture2D" path="res://Assets/tree_pack_1.1/textures/bush07.png" id="bush07_texture"]
+[ext_resource type="PackedScene" path="res://Assets/tree_pack_1.1/models/bush08.fbx" id="bush08"]
+[ext_resource type="Texture2D" path="res://Assets/tree_pack_1.1/textures/bush08.png" id="bush08_texture"]
+[ext_resource type="PackedScene" path="res://Assets/tree_pack_1.1/models/tree05.fbx" id="tree05"]
+[ext_resource type="Texture2D" path="res://Assets/tree_pack_1.1/textures/tree05.png" id="tree05_texture"]
+[ext_resource type="PackedScene" path="res://Assets/tree_pack_1.1/models/tree07.fbx" id="tree07"]
+[ext_resource type="Texture2D" path="res://Assets/tree_pack_1.1/textures/tree07.png" id="tree07_texture"]
+[ext_resource type="PackedScene" path="res://Assets/tree_pack_1.1/models/tree08.fbx" id="tree08"]
+[ext_resource type="Texture2D" path="res://Assets/tree_pack_1.1/textures/tree08.png" id="tree08_texture"]
+[ext_resource type="PackedScene" path="res://Assets/tree_pack_1.1/models/tree09.fbx" id="tree09"]
+[ext_resource type="Texture2D" path="res://Assets/tree_pack_1.1/textures/tree09.png" id="tree09_texture"]
+[ext_resource type="PackedScene" path="res://Assets/tree_pack_1.1/models/tree10.fbx" id="tree10"]
+[ext_resource type="Texture2D" path="res://Assets/tree_pack_1.1/textures/tree10.png" id="tree10_texture"]
+[ext_resource type="PackedScene" path="res://Assets/tree_pack_1.1/models/tree11.fbx" id="tree11"]
+[ext_resource type="Texture2D" path="res://Assets/tree_pack_1.1/textures/tree11.png" id="tree11_texture"]
+[ext_resource type="PackedScene" path="res://Assets/tree_pack_1.1/models/tree14.fbx" id="tree14"]
+[ext_resource type="Texture2D" path="res://Assets/tree_pack_1.1/textures/tree14.png" id="tree14_texture"]
+[ext_resource type="PackedScene" path="res://Assets/tree_pack_1.1/models/tree17.fbx" id="tree17"]
+[ext_resource type="Texture2D" path="res://Assets/tree_pack_1.1/textures/tree17.png" id="tree17_texture"]
+[ext_resource type="PackedScene" path="res://Assets/tree_pack_1.1/models/tree19.fbx" id="tree19"]
+[ext_resource type="Texture2D" path="res://Assets/tree_pack_1.1/textures/tree19.png" id="tree19_texture"]
+[ext_resource type="PackedScene" path="res://Assets/tree_pack_1.1/models/tree22.fbx" id="tree22"]
+[ext_resource type="Texture2D" path="res://Assets/tree_pack_1.1/textures/tree22.png" id="tree22_texture"]
+[ext_resource type="PackedScene" path="res://Assets/tree_pack_1.1/models/tree23.fbx" id="tree23"]
+[ext_resource type="Texture2D" path="res://Assets/tree_pack_1.1/textures/tree23.png" id="tree23_texture"]
+[ext_resource type="PackedScene" path="res://Assets/tree_pack_1.1/models/tree25.fbx" id="tree25"]
+[ext_resource type="Texture2D" path="res://Assets/tree_pack_1.1/textures/tree25.png" id="tree25_texture"]
+[ext_resource type="PackedScene" path="res://Assets/tree_pack_1.1/models/tree28.fbx" id="tree28"]
+[ext_resource type="Texture2D" path="res://Assets/tree_pack_1.1/textures/tree28.png" id="tree28_texture"]
+[ext_resource type="PackedScene" path="res://Assets/tree_pack_1.1/models/tree32.fbx" id="tree32"]
+[ext_resource type="Texture2D" path="res://Assets/tree_pack_1.1/textures/tree32.png" id="tree32_texture"]
+[ext_resource type="PackedScene" path="res://Assets/tree_pack_1.1/models/tree35.fbx" id="tree35"]
+[ext_resource type="Texture2D" path="res://Assets/tree_pack_1.1/textures/tree35.png" id="tree35_texture"]
+
+[sub_resource type="StandardMaterial3D" id="bush02_foliage"]
+transparency = 2
+alpha_scissor_threshold = 0.42
+cull_mode = 2
+albedo_texture = ExtResource("bush02_texture")
+texture_filter = 2
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="bush04_foliage"]
+transparency = 2
+alpha_scissor_threshold = 0.42
+cull_mode = 2
+albedo_texture = ExtResource("bush04_texture")
+texture_filter = 2
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="bush06_foliage"]
+transparency = 2
+alpha_scissor_threshold = 0.42
+cull_mode = 2
+albedo_texture = ExtResource("bush06_texture")
+texture_filter = 2
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="bush07_foliage"]
+transparency = 2
+alpha_scissor_threshold = 0.42
+cull_mode = 2
+albedo_texture = ExtResource("bush07_texture")
+texture_filter = 2
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="bush08_foliage"]
+transparency = 2
+alpha_scissor_threshold = 0.42
+cull_mode = 2
+albedo_texture = ExtResource("bush08_texture")
+texture_filter = 2
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="tree05_foliage"]
+transparency = 2
+alpha_scissor_threshold = 0.42
+cull_mode = 2
+albedo_texture = ExtResource("tree05_texture")
+texture_filter = 2
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="tree07_foliage"]
+transparency = 2
+alpha_scissor_threshold = 0.42
+cull_mode = 2
+albedo_texture = ExtResource("tree07_texture")
+texture_filter = 2
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="tree08_foliage"]
+transparency = 2
+alpha_scissor_threshold = 0.42
+cull_mode = 2
+albedo_texture = ExtResource("tree08_texture")
+texture_filter = 2
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="tree09_foliage"]
+transparency = 2
+alpha_scissor_threshold = 0.42
+cull_mode = 2
+albedo_texture = ExtResource("tree09_texture")
+texture_filter = 2
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="tree10_foliage"]
+transparency = 2
+alpha_scissor_threshold = 0.42
+cull_mode = 2
+albedo_texture = ExtResource("tree10_texture")
+texture_filter = 2
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="tree11_foliage"]
+transparency = 2
+alpha_scissor_threshold = 0.42
+cull_mode = 2
+albedo_texture = ExtResource("tree11_texture")
+texture_filter = 2
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="tree14_foliage"]
+transparency = 2
+alpha_scissor_threshold = 0.42
+cull_mode = 2
+albedo_texture = ExtResource("tree14_texture")
+texture_filter = 2
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="tree17_foliage"]
+transparency = 2
+alpha_scissor_threshold = 0.42
+cull_mode = 2
+albedo_texture = ExtResource("tree17_texture")
+texture_filter = 2
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="tree19_foliage"]
+transparency = 2
+alpha_scissor_threshold = 0.42
+cull_mode = 2
+albedo_texture = ExtResource("tree19_texture")
+texture_filter = 2
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="tree22_foliage"]
+transparency = 2
+alpha_scissor_threshold = 0.42
+cull_mode = 2
+albedo_texture = ExtResource("tree22_texture")
+texture_filter = 2
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="tree23_foliage"]
+transparency = 2
+alpha_scissor_threshold = 0.42
+cull_mode = 2
+albedo_texture = ExtResource("tree23_texture")
+texture_filter = 2
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="tree25_foliage"]
+transparency = 2
+alpha_scissor_threshold = 0.42
+cull_mode = 2
+albedo_texture = ExtResource("tree25_texture")
+texture_filter = 2
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="tree28_foliage"]
+transparency = 2
+alpha_scissor_threshold = 0.42
+cull_mode = 2
+albedo_texture = ExtResource("tree28_texture")
+texture_filter = 2
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="tree32_foliage"]
+transparency = 2
+alpha_scissor_threshold = 0.42
+cull_mode = 2
+albedo_texture = ExtResource("tree32_texture")
+texture_filter = 2
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="tree35_foliage"]
+transparency = 2
+alpha_scissor_threshold = 0.42
+cull_mode = 2
+albedo_texture = ExtResource("tree35_texture")
+texture_filter = 2
+roughness = 1.0
+
+[sub_resource type="CylinderShape3D" id="SmallTrunk"]
+height = 1.9
+radius = 0.17
+
+[sub_resource type="CylinderShape3D" id="MediumTrunk"]
+height = 1.9
+radius = 0.24
+
+[sub_resource type="CylinderShape3D" id="WideTrunk"]
+height = 1.9
+radius = 0.34
+
+[node name="Woodland" type="Node3D"]
+
+[node name="Foothills" type="Node3D" parent="."]
+
+[node name="Tree22_01" type="StaticBody3D" parent="Foothills"]
+position = Vector3(-15.98, 1.60474, -28.66)
+rotation = Vector3(0, 0.6522, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="Foothills/Tree22_01"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="Foothills/Tree22_01" instance=ExtResource("tree22")]
+position = Vector3(0, -0.02763, 0)
+scale = Vector3(0.4563, 0.4759, 0.4563)
+
+[node name="tree22" parent="Foothills/Tree22_01/Model" index="0"]
+material_override = SubResource("tree22_foliage")
+
+[node name="Tree05_01" type="StaticBody3D" parent="Foothills"]
+position = Vector3(-27.11, 1.41081, -24.91)
+rotation = Vector3(0, 0.1095, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="Foothills/Tree05_01"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="Foothills/Tree05_01" instance=ExtResource("tree05")]
+position = Vector3(0, -0.02087, 0)
+scale = Vector3(0.4288, 0.4046, 0.4288)
+
+[node name="tree05" parent="Foothills/Tree05_01/Model" index="0"]
+material_override = SubResource("tree05_foliage")
+
+[node name="Tree25_01" type="StaticBody3D" parent="Foothills"]
+position = Vector3(-20.33, 1.88566, -17.76)
+rotation = Vector3(0, 2.4166, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="Foothills/Tree25_01"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="Foothills/Tree25_01" instance=ExtResource("tree25")]
+position = Vector3(0, -0.03662, 0)
+scale = Vector3(0.4975, 0.529, 0.4975)
+
+[node name="tree25" parent="Foothills/Tree25_01/Model" index="0"]
+material_override = SubResource("tree25_foliage")
+
+[node name="Tree08_01" type="StaticBody3D" parent="Foothills"]
+position = Vector3(-24.03, 1.42127, -29.56)
+rotation = Vector3(0, -0.6911, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="Foothills/Tree08_01"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="Foothills/Tree08_01" instance=ExtResource("tree08")]
+position = Vector3(0, -0.02463, 0)
+scale = Vector3(0.4901, 0.5333, 0.4901)
+
+[node name="tree08" parent="Foothills/Tree08_01/Model" index="0"]
+material_override = SubResource("tree08_foliage")
+
+[node name="Tree17_01" type="StaticBody3D" parent="Foothills"]
+position = Vector3(-27.54, 1.47975, -19.79)
+rotation = Vector3(0, -0.0085, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="Foothills/Tree17_01"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("WideTrunk")
+
+[node name="Model" parent="Foothills/Tree17_01" instance=ExtResource("tree17")]
+position = Vector3(0, -0.12285, 0)
+scale = Vector3(0.6129, 0.6018, 0.6129)
+
+[node name="tree17" parent="Foothills/Tree17_01/Model" index="0"]
+material_override = SubResource("tree17_foliage")
+
+[node name="Tree10_01" type="StaticBody3D" parent="Foothills"]
+position = Vector3(-15.91, 1.61243, -20.15)
+rotation = Vector3(0, 0.8971, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="Foothills/Tree10_01"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="Foothills/Tree10_01" instance=ExtResource("tree10")]
+scale = Vector3(0.3915, 0.394, 0.3915)
+
+[node name="tree10" parent="Foothills/Tree10_01/Model" index="0"]
+material_override = SubResource("tree10_foliage")
+
+[node name="Tree11_01" type="StaticBody3D" parent="Foothills"]
+position = Vector3(-20.23, 2.02408, -23.03)
+rotation = Vector3(0, -2.1167, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="Foothills/Tree11_01"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="Foothills/Tree11_01" instance=ExtResource("tree11")]
+scale = Vector3(0.5176, 0.5185, 0.5176)
+
+[node name="tree11" parent="Foothills/Tree11_01/Model" index="0"]
+material_override = SubResource("tree11_foliage")
+
+[node name="Tree08_02" type="StaticBody3D" parent="Foothills"]
+position = Vector3(-24, 1.99347, -17.95)
+rotation = Vector3(0, 0.9899, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="Foothills/Tree08_02"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="Foothills/Tree08_02" instance=ExtResource("tree08")]
+position = Vector3(0, -0.01836, 0)
+scale = Vector3(0.4515, 0.5172, 0.4515)
+
+[node name="tree08" parent="Foothills/Tree08_02/Model" index="0"]
+material_override = SubResource("tree08_foliage")
+
+[node name="Tree07_01" type="StaticBody3D" parent="Foothills"]
+position = Vector3(-15.63, 1.48597, -13.42)
+rotation = Vector3(0, -0.3203, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="Foothills/Tree07_01"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="Foothills/Tree07_01" instance=ExtResource("tree07")]
+position = Vector3(0, -0.01823, 0)
+scale = Vector3(0.4092, 0.4413, 0.4092)
+
+[node name="tree07" parent="Foothills/Tree07_01/Model" index="0"]
+material_override = SubResource("tree07_foliage")
+
+[node name="Tree07_02" type="StaticBody3D" parent="Foothills"]
+position = Vector3(-19.34, 2.01808, -13.46)
+rotation = Vector3(0, 0.7314, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="Foothills/Tree07_02"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="Foothills/Tree07_02" instance=ExtResource("tree07")]
+position = Vector3(0, -0.04987, 0)
+scale = Vector3(0.6321, 0.6024, 0.6321)
+
+[node name="tree07" parent="Foothills/Tree07_02/Model" index="0"]
+material_override = SubResource("tree07_foliage")
+
+[node name="Tree14_01" type="StaticBody3D" parent="Foothills"]
+position = Vector3(-24.29, 1.76099, -21.67)
+rotation = Vector3(0, 1.0074, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="Foothills/Tree14_01"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("WideTrunk")
+
+[node name="Model" parent="Foothills/Tree14_01" instance=ExtResource("tree14")]
+position = Vector3(0, -0.03480, 0)
+scale = Vector3(0.417, 0.4741, 0.417)
+
+[node name="tree14" parent="Foothills/Tree14_01/Model" index="0"]
+material_override = SubResource("tree14_foliage")
+
+[node name="Tree25_02" type="StaticBody3D" parent="Foothills"]
+position = Vector3(-20.92, 1.83861, -27.41)
+rotation = Vector3(0, -1.656, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="Foothills/Tree25_02"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="Foothills/Tree25_02" instance=ExtResource("tree25")]
+position = Vector3(0, -0.05006, 0)
+scale = Vector3(0.5399, 0.5248, 0.5399)
+
+[node name="tree25" parent="Foothills/Tree25_02/Model" index="0"]
+material_override = SubResource("tree25_foliage")
+
+[node name="Tree22_02" type="StaticBody3D" parent="Foothills"]
+position = Vector3(-18.7, 1.53086, -31.32)
+rotation = Vector3(0, -2.941, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="Foothills/Tree22_02"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="Foothills/Tree22_02" instance=ExtResource("tree22")]
+position = Vector3(0, -0.03062, 0)
+scale = Vector3(0.6238, 0.5958, 0.6238)
+
+[node name="tree22" parent="Foothills/Tree22_02/Model" index="0"]
+material_override = SubResource("tree22_foliage")
+
+[node name="Tree14_02" type="StaticBody3D" parent="Foothills"]
+position = Vector3(27.65, 2.32529, -20.04)
+rotation = Vector3(0, -1.4714, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="Foothills/Tree14_02"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("WideTrunk")
+
+[node name="Model" parent="Foothills/Tree14_02" instance=ExtResource("tree14")]
+position = Vector3(0, -0.03848, 0)
+scale = Vector3(0.4031, 0.4315, 0.4031)
+
+[node name="tree14" parent="Foothills/Tree14_02/Model" index="0"]
+material_override = SubResource("tree14_foliage")
+
+[node name="Tree17_02" type="StaticBody3D" parent="Foothills"]
+position = Vector3(28.3, 1.44949, -25.74)
+rotation = Vector3(0, 2.5452, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="Foothills/Tree17_02"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("WideTrunk")
+
+[node name="Model" parent="Foothills/Tree17_02" instance=ExtResource("tree17")]
+position = Vector3(0, -0.07115, 0)
+scale = Vector3(0.4027, 0.4386, 0.4027)
+
+[node name="tree17" parent="Foothills/Tree17_02/Model" index="0"]
+material_override = SubResource("tree17_foliage")
+
+[node name="Tree23_01" type="StaticBody3D" parent="Foothills"]
+position = Vector3(28.99, 2.42025, -16.3)
+rotation = Vector3(0, -3.0438, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="Foothills/Tree23_01"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="Foothills/Tree23_01" instance=ExtResource("tree23")]
+position = Vector3(0, -0.04498, 0)
+scale = Vector3(0.5093, 0.5634, 0.5093)
+
+[node name="tree23" parent="Foothills/Tree23_01/Model" index="0"]
+material_override = SubResource("tree23_foliage")
+
+[node name="Tree09_01" type="StaticBody3D" parent="Foothills"]
+position = Vector3(18.31, 2.99513, -15.67)
+rotation = Vector3(0, -2.674, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="Foothills/Tree09_01"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="Foothills/Tree09_01" instance=ExtResource("tree09")]
+scale = Vector3(0.5654, 0.5775, 0.5654)
+
+[node name="tree09" parent="Foothills/Tree09_01/Model" index="0"]
+material_override = SubResource("tree09_foliage")
+
+[node name="Tree07_03" type="StaticBody3D" parent="Foothills"]
+position = Vector3(18.1, 3.78928, -23.41)
+rotation = Vector3(0, 1.953, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="Foothills/Tree07_03"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="Foothills/Tree07_03" instance=ExtResource("tree07")]
+position = Vector3(0, -0.01776, 0)
+scale = Vector3(0.4561, 0.4662, 0.4561)
+
+[node name="tree07" parent="Foothills/Tree07_03/Model" index="0"]
+material_override = SubResource("tree07_foliage")
+
+[node name="Tree19_01" type="StaticBody3D" parent="Foothills"]
+position = Vector3(14.32, 3.38372, -26.09)
+rotation = Vector3(0, -1.6824, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="Foothills/Tree19_01"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="Foothills/Tree19_01" instance=ExtResource("tree19")]
+position = Vector3(0, -0.07079, 0)
+scale = Vector3(0.3743, 0.3772, 0.3743)
+
+[node name="tree19" parent="Foothills/Tree19_01/Model" index="0"]
+material_override = SubResource("tree19_foliage")
+
+[node name="Tree22_03" type="StaticBody3D" parent="Foothills"]
+position = Vector3(21.6, 2.52184, -29.42)
+rotation = Vector3(0, 2.1317, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="Foothills/Tree22_03"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="Foothills/Tree22_03" instance=ExtResource("tree22")]
+position = Vector3(0, -0.09972, 0)
+scale = Vector3(0.5293, 0.5541, 0.5293)
+
+[node name="tree22" parent="Foothills/Tree22_03/Model" index="0"]
+material_override = SubResource("tree22_foliage")
+
+[node name="Tree10_02" type="StaticBody3D" parent="Foothills"]
+position = Vector3(21.99, 3.08220, -12.4)
+rotation = Vector3(0, 1.5812, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="Foothills/Tree10_02"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="Foothills/Tree10_02" instance=ExtResource("tree10")]
+scale = Vector3(0.4173, 0.4027, 0.4173)
+
+[node name="tree10" parent="Foothills/Tree10_02/Model" index="0"]
+material_override = SubResource("tree10_foliage")
+
+[node name="Tree07_04" type="StaticBody3D" parent="Foothills"]
+position = Vector3(21.47, 3.12943, -21.46)
+rotation = Vector3(0, 0.0217, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="Foothills/Tree07_04"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="Foothills/Tree07_04" instance=ExtResource("tree07")]
+position = Vector3(0, -0.04144, 0)
+scale = Vector3(0.5275, 0.5009, 0.5275)
+
+[node name="tree07" parent="Foothills/Tree07_04/Model" index="0"]
+material_override = SubResource("tree07_foliage")
+
+[node name="Tree05_02" type="StaticBody3D" parent="Foothills"]
+position = Vector3(23.75, 2.79197, -16.41)
+rotation = Vector3(0, 1.3116, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="Foothills/Tree05_02"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="Foothills/Tree05_02" instance=ExtResource("tree05")]
+position = Vector3(0, -0.01947, 0)
+scale = Vector3(0.5194, 0.5026, 0.5194)
+
+[node name="tree05" parent="Foothills/Tree05_02/Model" index="0"]
+material_override = SubResource("tree05_foliage")
+
+[node name="Tree07_05" type="StaticBody3D" parent="Foothills"]
+position = Vector3(27.47, 1.31282, -29.78)
+rotation = Vector3(0, 1.2871, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="Foothills/Tree07_05"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="Foothills/Tree07_05" instance=ExtResource("tree07")]
+scale = Vector3(0.442, 0.4433, 0.442)
+
+[node name="tree07" parent="Foothills/Tree07_05/Model" index="0"]
+material_override = SubResource("tree07_foliage")
+
+[node name="Tree14_03" type="StaticBody3D" parent="Foothills"]
+position = Vector3(30.96, 2.04587, -21.17)
+rotation = Vector3(0, 0.0086, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="Foothills/Tree14_03"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("WideTrunk")
+
+[node name="Model" parent="Foothills/Tree14_03" instance=ExtResource("tree14")]
+position = Vector3(0, -0.04202, 0)
+scale = Vector3(0.4095, 0.4096, 0.4095)
+
+[node name="tree14" parent="Foothills/Tree14_03/Model" index="0"]
+material_override = SubResource("tree14_foliage")
+
+[node name="Tree05_03" type="StaticBody3D" parent="Foothills"]
+position = Vector3(16.83, 3.22750, -19.11)
+rotation = Vector3(0, 0.1474, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="Foothills/Tree05_03"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="Foothills/Tree05_03" instance=ExtResource("tree05")]
+position = Vector3(0, -0.04009, 0)
+scale = Vector3(0.4857, 0.5337, 0.4857)
+
+[node name="tree05" parent="Foothills/Tree05_03/Model" index="0"]
+material_override = SubResource("tree05_foliage")
+
+[node name="Tree10_03" type="StaticBody3D" parent="Foothills"]
+position = Vector3(6.78, 1.72657, -31.85)
+rotation = Vector3(0, 2.611, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="Foothills/Tree10_03"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="Foothills/Tree10_03" instance=ExtResource("tree10")]
+position = Vector3(0, -0.01554, 0)
+scale = Vector3(0.5772, 0.6298, 0.5772)
+
+[node name="tree10" parent="Foothills/Tree10_03/Model" index="0"]
+material_override = SubResource("tree10_foliage")
+
+[node name="Tree14_04" type="StaticBody3D" parent="Foothills"]
+position = Vector3(-1.9, 1.52642, -32.75)
+rotation = Vector3(0, -2.8914, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="Foothills/Tree14_04"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("WideTrunk")
+
+[node name="Model" parent="Foothills/Tree14_04" instance=ExtResource("tree14")]
+scale = Vector3(0.5377, 0.5097, 0.5377)
+
+[node name="tree14" parent="Foothills/Tree14_04/Model" index="0"]
+material_override = SubResource("tree14_foliage")
+
+[node name="Tree09_02" type="StaticBody3D" parent="Foothills"]
+position = Vector3(-7.2, 1.31387, -32.57)
+rotation = Vector3(0, 0.4412, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="Foothills/Tree09_02"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="Foothills/Tree09_02" instance=ExtResource("tree09")]
+position = Vector3(0, -0.01630, 0)
+scale = Vector3(0.491, 0.5309, 0.491)
+
+[node name="tree09" parent="Foothills/Tree09_02/Model" index="0"]
+material_override = SubResource("tree09_foliage")
+
+[node name="Tree08_03" type="StaticBody3D" parent="Foothills"]
+position = Vector3(1.93, 1.55578, -33.54)
+rotation = Vector3(0, -0.0155, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="Foothills/Tree08_03"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="Foothills/Tree08_03" instance=ExtResource("tree08")]
+scale = Vector3(0.5982, 0.6275, 0.5982)
+
+[node name="tree08" parent="Foothills/Tree08_03/Model" index="0"]
+material_override = SubResource("tree08_foliage")
+
+[node name="Tree08_04" type="StaticBody3D" parent="Foothills"]
+position = Vector3(-12.48, 1.50498, -32.51)
+rotation = Vector3(0, -1.8672, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="Foothills/Tree08_04"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="Foothills/Tree08_04" instance=ExtResource("tree08")]
+position = Vector3(0, -0.02598, 0)
+scale = Vector3(0.4821, 0.5423, 0.4821)
+
+[node name="tree08" parent="Foothills/Tree08_04/Model" index="0"]
+material_override = SubResource("tree08_foliage")
+
+[node name="Tree10_04" type="StaticBody3D" parent="Foothills"]
+position = Vector3(11.35, 1.60003, -32.41)
+rotation = Vector3(0, -1.9685, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="Foothills/Tree10_04"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="Foothills/Tree10_04" instance=ExtResource("tree10")]
+position = Vector3(0, -0.03996, 0)
+scale = Vector3(0.6552, 0.6313, 0.6552)
+
+[node name="tree10" parent="Foothills/Tree10_04/Model" index="0"]
+material_override = SubResource("tree10_foliage")
+
+[node name="Bush04_01" parent="Foothills" instance=ExtResource("bush04")]
+position = Vector3(-14.85, 1.33308, -14.7)
+rotation = Vector3(0, 1.0899, 0)
+scale = Vector3(0.0983, 0.1031, 0.0983)
+
+[node name="bush04" parent="Foothills/Bush04_01" index="0"]
+material_override = SubResource("bush04_foliage")
+
+[node name="Bush02_01" parent="Foothills" instance=ExtResource("bush02")]
+position = Vector3(-16.72, 1.65372, -13.12)
+rotation = Vector3(0, -2.2546, 0)
+scale = Vector3(0.1393, 0.1391, 0.1393)
+
+[node name="bush02" parent="Foothills/Bush02_01" index="0"]
+material_override = SubResource("bush02_foliage")
+
+[node name="Bush06_01" parent="Foothills" instance=ExtResource("bush06")]
+position = Vector3(-14.15, 1.37940, -17.51)
+rotation = Vector3(0, 2.1954, 0)
+scale = Vector3(0.1624, 0.1615, 0.1624)
+
+[node name="bush06" parent="Foothills/Bush06_01" index="0"]
+material_override = SubResource("bush06_foliage")
+
+[node name="Bush02_02" parent="Foothills" instance=ExtResource("bush02")]
+position = Vector3(-17.93, 1.62724, -15.34)
+rotation = Vector3(0, -1.3763, 0)
+scale = Vector3(0.1559, 0.1686, 0.1559)
+
+[node name="bush02" parent="Foothills/Bush02_02" index="0"]
+material_override = SubResource("bush02_foliage")
+
+[node name="Bush06_02" parent="Foothills" instance=ExtResource("bush06")]
+position = Vector3(-19.55, 1.80918, -17.1)
+rotation = Vector3(0, -0.375, 0)
+scale = Vector3(0.0894, 0.0944, 0.0894)
+
+[node name="bush06" parent="Foothills/Bush06_02" index="0"]
+material_override = SubResource("bush06_foliage")
+
+[node name="Bush04_02" parent="Foothills" instance=ExtResource("bush04")]
+position = Vector3(16.62, 2.93503, -15.88)
+rotation = Vector3(0, 3.0443, 0)
+scale = Vector3(0.0945, 0.1085, 0.0945)
+
+[node name="bush04" parent="Foothills/Bush04_02" index="0"]
+material_override = SubResource("bush04_foliage")
+
+[node name="Bush04_03" parent="Foothills" instance=ExtResource("bush04")]
+position = Vector3(13.9, 2.65535, -16.01)
+rotation = Vector3(0, -0.9495, 0)
+scale = Vector3(0.1617, 0.165, 0.1617)
+
+[node name="bush04" parent="Foothills/Bush04_03" index="0"]
+material_override = SubResource("bush04_foliage")
+
+[node name="Bush04_04" parent="Foothills" instance=ExtResource("bush04")]
+position = Vector3(14.57, 2.78574, -16.92)
+rotation = Vector3(0, -2.3823, 0)
+scale = Vector3(0.1395, 0.1446, 0.1395)
+
+[node name="bush04" parent="Foothills/Bush04_04" index="0"]
+material_override = SubResource("bush04_foliage")
+
+[node name="Bush06_03" parent="Foothills" instance=ExtResource("bush06")]
+position = Vector3(16.85, 2.91786, -12.46)
+rotation = Vector3(0, 1.6764, 0)
+scale = Vector3(0.165, 0.1561, 0.165)
+
+[node name="bush06" parent="Foothills/Bush06_03" index="0"]
+material_override = SubResource("bush06_foliage")
+
+[node name="Bush06_04" parent="Foothills" instance=ExtResource("bush06")]
+position = Vector3(14.03, 2.64617, -14.81)
+rotation = Vector3(0, -2.8224, 0)
+scale = Vector3(0.123, 0.1172, 0.123)
+
+[node name="bush06" parent="Foothills/Bush06_04" index="0"]
+material_override = SubResource("bush06_foliage")
+
+[node name="WestGrove" type="Node3D" parent="."]
+
+[node name="Tree11_02" type="StaticBody3D" parent="WestGrove"]
+position = Vector3(-23.39, 3.12989, -6.38)
+rotation = Vector3(0, -1.1546, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="WestGrove/Tree11_02"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("SmallTrunk")
+
+[node name="Model" parent="WestGrove/Tree11_02" instance=ExtResource("tree11")]
+scale = Vector3(0.3619, 0.3718, 0.3619)
+
+[node name="tree11" parent="WestGrove/Tree11_02/Model" index="0"]
+material_override = SubResource("tree11_foliage")
+
+[node name="Tree14_05" type="StaticBody3D" parent="WestGrove"]
+position = Vector3(-25.35, 2.73093, -2.88)
+rotation = Vector3(0, -2.8843, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="WestGrove/Tree14_05"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("WideTrunk")
+
+[node name="Model" parent="WestGrove/Tree14_05" instance=ExtResource("tree14")]
+position = Vector3(0, -0.04131, 0)
+scale = Vector3(0.4654, 0.452, 0.4654)
+
+[node name="tree14" parent="WestGrove/Tree14_05/Model" index="0"]
+material_override = SubResource("tree14_foliage")
+
+[node name="Tree19_02" type="StaticBody3D" parent="WestGrove"]
+position = Vector3(-20.94, 2.92900, -3.78)
+rotation = Vector3(0, 2.8549, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="WestGrove/Tree19_02"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("WideTrunk")
+
+[node name="Model" parent="WestGrove/Tree19_02" instance=ExtResource("tree19")]
+position = Vector3(0, -0.02532, 0)
+scale = Vector3(0.4141, 0.4434, 0.4141)
+
+[node name="tree19" parent="WestGrove/Tree19_02/Model" index="0"]
+material_override = SubResource("tree19_foliage")
+
+[node name="Tree10_05" type="StaticBody3D" parent="WestGrove"]
+position = Vector3(-21.93, 2.56136, -0.26)
+rotation = Vector3(0, 0.259, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="WestGrove/Tree10_05"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="WestGrove/Tree10_05" instance=ExtResource("tree10")]
+position = Vector3(0, -0.01805, 0)
+scale = Vector3(0.5166, 0.5461, 0.5166)
+
+[node name="tree10" parent="WestGrove/Tree10_05/Model" index="0"]
+material_override = SubResource("tree10_foliage")
+
+[node name="Tree19_03" type="StaticBody3D" parent="WestGrove"]
+position = Vector3(-25.16, 2.24595, 1.79)
+rotation = Vector3(0, 1.9408, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="WestGrove/Tree19_03"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="WestGrove/Tree19_03" instance=ExtResource("tree19")]
+position = Vector3(0, -0.02789, 0)
+scale = Vector3(0.3484, 0.3893, 0.3484)
+
+[node name="tree19" parent="WestGrove/Tree19_03/Model" index="0"]
+material_override = SubResource("tree19_foliage")
+
+[node name="Tree22_04" type="StaticBody3D" parent="WestGrove"]
+position = Vector3(-30.13, 2.15145, -7.2)
+rotation = Vector3(0, 0.2734, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="WestGrove/Tree22_04"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="WestGrove/Tree22_04" instance=ExtResource("tree22")]
+position = Vector3(0, -0.10091, 0)
+scale = Vector3(0.5369, 0.5101, 0.5369)
+
+[node name="tree22" parent="WestGrove/Tree22_04/Model" index="0"]
+material_override = SubResource("tree22_foliage")
+
+[node name="Tree11_03" type="StaticBody3D" parent="WestGrove"]
+position = Vector3(-19.53, 2.86765, -8.28)
+rotation = Vector3(0, -0.2615, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="WestGrove/Tree11_03"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("SmallTrunk")
+
+[node name="Model" parent="WestGrove/Tree11_03" instance=ExtResource("tree11")]
+position = Vector3(0, -0.02120, 0)
+scale = Vector3(0.3209, 0.3683, 0.3209)
+
+[node name="tree11" parent="WestGrove/Tree11_03/Model" index="0"]
+material_override = SubResource("tree11_foliage")
+
+[node name="Tree19_04" type="StaticBody3D" parent="WestGrove"]
+position = Vector3(-26.01, 2.78636, -11.76)
+rotation = Vector3(0, 2.8325, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="WestGrove/Tree19_04"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("WideTrunk")
+
+[node name="Model" parent="WestGrove/Tree19_04" instance=ExtResource("tree19")]
+position = Vector3(0, -0.05850, 0)
+scale = Vector3(0.5053, 0.488, 0.5053)
+
+[node name="tree19" parent="WestGrove/Tree19_04/Model" index="0"]
+material_override = SubResource("tree19_foliage")
+
+[node name="Tree17_03" type="StaticBody3D" parent="WestGrove"]
+position = Vector3(-18.55, 2.41114, 0.75)
+rotation = Vector3(0, -0.0283, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="WestGrove/Tree17_03"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="WestGrove/Tree17_03" instance=ExtResource("tree17")]
+position = Vector3(0, -0.05804, 0)
+scale = Vector3(0.3835, 0.3784, 0.3835)
+
+[node name="tree17" parent="WestGrove/Tree17_03/Model" index="0"]
+material_override = SubResource("tree17_foliage")
+
+[node name="Tree10_06" type="StaticBody3D" parent="WestGrove"]
+position = Vector3(-29.46, 2.24968, -1.73)
+rotation = Vector3(0, 0.6053, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="WestGrove/Tree10_06"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="WestGrove/Tree10_06" instance=ExtResource("tree10")]
+position = Vector3(0, -0.01652, 0)
+scale = Vector3(0.3885, 0.3949, 0.3885)
+
+[node name="tree10" parent="WestGrove/Tree10_06/Model" index="0"]
+material_override = SubResource("tree10_foliage")
+
+[node name="Tree32_01" type="StaticBody3D" parent="WestGrove"]
+position = Vector3(-22.11, 1.10716, 17.54)
+rotation = Vector3(0, 2.5966, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="WestGrove/Tree32_01"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="WestGrove/Tree32_01" instance=ExtResource("tree32")]
+position = Vector3(0, -0.04801, 0)
+scale = Vector3(0.4713, 0.5095, 0.4713)
+
+[node name="tree32" parent="WestGrove/Tree32_01/Model" index="0"]
+material_override = SubResource("tree32_foliage")
+
+[node name="Tree08_05" type="StaticBody3D" parent="WestGrove"]
+position = Vector3(-28.98, 0.90894, 11.28)
+rotation = Vector3(0, -0.6487, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="WestGrove/Tree08_05"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="WestGrove/Tree08_05" instance=ExtResource("tree08")]
+position = Vector3(0, -0.01937, 0)
+scale = Vector3(0.3541, 0.3949, 0.3541)
+
+[node name="tree08" parent="WestGrove/Tree08_05/Model" index="0"]
+material_override = SubResource("tree08_foliage")
+
+[node name="Tree23_02" type="StaticBody3D" parent="WestGrove"]
+position = Vector3(-29.78, 0.56210, 17.7)
+rotation = Vector3(0, -0.3265, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="WestGrove/Tree23_02"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="WestGrove/Tree23_02" instance=ExtResource("tree23")]
+position = Vector3(0, -0.09043, 0)
+scale = Vector3(0.4354, 0.4732, 0.4354)
+
+[node name="tree23" parent="WestGrove/Tree23_02/Model" index="0"]
+material_override = SubResource("tree23_foliage")
+
+[node name="Tree19_05" type="StaticBody3D" parent="WestGrove"]
+position = Vector3(-16.91, 1.56908, 10.13)
+rotation = Vector3(0, -2.8851, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="WestGrove/Tree19_05"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("WideTrunk")
+
+[node name="Model" parent="WestGrove/Tree19_05" instance=ExtResource("tree19")]
+position = Vector3(0, -0.08772, 0)
+scale = Vector3(0.5385, 0.516, 0.5385)
+
+[node name="tree19" parent="WestGrove/Tree19_05/Model" index="0"]
+material_override = SubResource("tree19_foliage")
+
+[node name="Tree08_06" type="StaticBody3D" parent="WestGrove"]
+position = Vector3(-20.88, 2.12526, 6.44)
+rotation = Vector3(0, 0.242, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="WestGrove/Tree08_06"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="WestGrove/Tree08_06" instance=ExtResource("tree08")]
+scale = Vector3(0.3606, 0.3936, 0.3606)
+
+[node name="tree08" parent="WestGrove/Tree08_06/Model" index="0"]
+material_override = SubResource("tree08_foliage")
+
+[node name="Tree17_04" type="StaticBody3D" parent="WestGrove"]
+position = Vector3(-24.45, 1.63204, 12.43)
+rotation = Vector3(0, 3.1407, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="WestGrove/Tree17_04"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("WideTrunk")
+
+[node name="Model" parent="WestGrove/Tree17_04" instance=ExtResource("tree17")]
+position = Vector3(0, -0.09193, 0)
+scale = Vector3(0.4707, 0.5278, 0.4707)
+
+[node name="tree17" parent="WestGrove/Tree17_04/Model" index="0"]
+material_override = SubResource("tree17_foliage")
+
+[node name="Tree10_07" type="StaticBody3D" parent="WestGrove"]
+position = Vector3(-28.54, 1.22416, 7.41)
+rotation = Vector3(0, -1.3641, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="WestGrove/Tree10_07"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="WestGrove/Tree10_07" instance=ExtResource("tree10")]
+position = Vector3(0, -0.02790, 0)
+scale = Vector3(0.4871, 0.4646, 0.4871)
+
+[node name="tree10" parent="WestGrove/Tree10_07/Model" index="0"]
+material_override = SubResource("tree10_foliage")
+
+[node name="Tree14_06" type="StaticBody3D" parent="WestGrove"]
+position = Vector3(-17.8, 1.01056, 14.16)
+rotation = Vector3(0, 0.6112, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="WestGrove/Tree14_06"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("WideTrunk")
+
+[node name="Model" parent="WestGrove/Tree14_06" instance=ExtResource("tree14")]
+position = Vector3(0, -0.12891, 0)
+scale = Vector3(0.5028, 0.5223, 0.5028)
+
+[node name="tree14" parent="WestGrove/Tree14_06/Model" index="0"]
+material_override = SubResource("tree14_foliage")
+
+[node name="Tree23_03" type="StaticBody3D" parent="WestGrove"]
+position = Vector3(-17.1, 1.95686, 5.41)
+rotation = Vector3(0, 3.1216, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="WestGrove/Tree23_03"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="WestGrove/Tree23_03" instance=ExtResource("tree23")]
+position = Vector3(0, -0.05609, 0)
+scale = Vector3(0.3853, 0.4345, 0.3853)
+
+[node name="tree23" parent="WestGrove/Tree23_03/Model" index="0"]
+material_override = SubResource("tree23_foliage")
+
+[node name="Tree17_05" type="StaticBody3D" parent="WestGrove"]
+position = Vector3(-24.35, 1.78041, 7.18)
+rotation = Vector3(0, -1.4265, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="WestGrove/Tree17_05"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("WideTrunk")
+
+[node name="Model" parent="WestGrove/Tree17_05" instance=ExtResource("tree17")]
+position = Vector3(0, -0.08573, 0)
+scale = Vector3(0.401, 0.4123, 0.401)
+
+[node name="tree17" parent="WestGrove/Tree17_05/Model" index="0"]
+material_override = SubResource("tree17_foliage")
+
+[node name="Tree19_06" type="StaticBody3D" parent="WestGrove"]
+position = Vector3(-25.58, 1.04239, 18.48)
+rotation = Vector3(0, -0.1841, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="WestGrove/Tree19_06"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("SmallTrunk")
+
+[node name="Model" parent="WestGrove/Tree19_06" instance=ExtResource("tree19")]
+position = Vector3(0, -0.04984, 0)
+scale = Vector3(0.35, 0.3712, 0.35)
+
+[node name="tree19" parent="WestGrove/Tree19_06/Model" index="0"]
+material_override = SubResource("tree19_foliage")
+
+[node name="Tree22_05" type="StaticBody3D" parent="WestGrove"]
+position = Vector3(-19.11, -0.37494, 20.59)
+rotation = Vector3(0, 3.1026, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="WestGrove/Tree22_05"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="WestGrove/Tree22_05" instance=ExtResource("tree22")]
+position = Vector3(0, -0.10992, 0)
+scale = Vector3(0.445, 0.4512, 0.445)
+
+[node name="tree22" parent="WestGrove/Tree22_05/Model" index="0"]
+material_override = SubResource("tree22_foliage")
+
+[node name="Bush06_05" parent="WestGrove" instance=ExtResource("bush06")]
+position = Vector3(-18.03, 2.79179, -6.98)
+rotation = Vector3(0, -2.5469, 0)
+scale = Vector3(0.1843, 0.1743, 0.1843)
+
+[node name="bush06" parent="WestGrove/Bush06_05" index="0"]
+material_override = SubResource("bush06_foliage")
+
+[node name="Bush02_03" parent="WestGrove" instance=ExtResource("bush02")]
+position = Vector3(-16.25, 2.70523, -4.85)
+rotation = Vector3(0, -2.382, 0)
+scale = Vector3(0.1755, 0.1703, 0.1755)
+
+[node name="bush02" parent="WestGrove/Bush02_03" index="0"]
+material_override = SubResource("bush02_foliage")
+
+[node name="Bush06_06" parent="WestGrove" instance=ExtResource("bush06")]
+position = Vector3(-18.04, 2.86397, -5.68)
+rotation = Vector3(0, -1.2217, 0)
+scale = Vector3(0.1779, 0.1743, 0.1779)
+
+[node name="bush06" parent="WestGrove/Bush06_06" index="0"]
+material_override = SubResource("bush06_foliage")
+
+[node name="Bush04_05" parent="WestGrove" instance=ExtResource("bush04")]
+position = Vector3(-23.09, 2.63240, -1.12)
+rotation = Vector3(0, -1.207, 0)
+scale = Vector3(0.1134, 0.1205, 0.1134)
+
+[node name="bush04" parent="WestGrove/Bush04_05" index="0"]
+material_override = SubResource("bush04_foliage")
+
+[node name="Bush04_06" parent="WestGrove" instance=ExtResource("bush04")]
+position = Vector3(-18.81, 2.85459, -3.78)
+rotation = Vector3(0, 2.0887, 0)
+scale = Vector3(0.1628, 0.1639, 0.1628)
+
+[node name="bush04" parent="WestGrove/Bush04_06" index="0"]
+material_override = SubResource("bush04_foliage")
+
+[node name="Bush04_07" parent="WestGrove" instance=ExtResource("bush04")]
+position = Vector3(-19.8, 1.81607, 11.39)
+rotation = Vector3(0, -2.9745, 0)
+scale = Vector3(0.0974, 0.0946, 0.0974)
+
+[node name="bush04" parent="WestGrove/Bush04_07" index="0"]
+material_override = SubResource("bush04_foliage")
+
+[node name="Bush06_07" parent="WestGrove" instance=ExtResource("bush06")]
+position = Vector3(-17.07, 1.84517, 7.06)
+rotation = Vector3(0, -0.1092, 0)
+scale = Vector3(0.1585, 0.1682, 0.1585)
+
+[node name="bush06" parent="WestGrove/Bush06_07" index="0"]
+material_override = SubResource("bush06_foliage")
+
+[node name="Bush08_01" parent="WestGrove" instance=ExtResource("bush08")]
+position = Vector3(-18.27, 1.56497, 11.53)
+rotation = Vector3(0, 2.895, 0)
+scale = Vector3(0.1298, 0.149, 0.1298)
+
+[node name="bush08" parent="WestGrove/Bush08_01" index="0"]
+material_override = SubResource("bush08_foliage")
+
+[node name="Bush06_08" parent="WestGrove" instance=ExtResource("bush06")]
+position = Vector3(-17.78, 1.69211, 10.19)
+rotation = Vector3(0, 1.7962, 0)
+scale = Vector3(0.1245, 0.1155, 0.1245)
+
+[node name="bush06" parent="WestGrove/Bush06_08" index="0"]
+material_override = SubResource("bush06_foliage")
+
+[node name="Bush02_04" parent="WestGrove" instance=ExtResource("bush02")]
+position = Vector3(-16.05, 1.23804, 11.2)
+rotation = Vector3(0, -3.0267, 0)
+scale = Vector3(0.1312, 0.1341, 0.1312)
+
+[node name="bush02" parent="WestGrove/Bush02_04" index="0"]
+material_override = SubResource("bush02_foliage")
+
+[node name="Bush06_09" parent="WestGrove" instance=ExtResource("bush06")]
+position = Vector3(-16.04, 0.91660, 12.71)
+rotation = Vector3(0, 1.3439, 0)
+scale = Vector3(0.1108, 0.1266, 0.1108)
+
+[node name="bush06" parent="WestGrove/Bush06_09" index="0"]
+material_override = SubResource("bush06_foliage")
+
+[node name="Bush08_02" parent="WestGrove" instance=ExtResource("bush08")]
+position = Vector3(-24.48, 1.47536, 15.76)
+rotation = Vector3(0, -1.0872, 0)
+scale = Vector3(0.1002, 0.1004, 0.1002)
+
+[node name="bush08" parent="WestGrove/Bush08_02" index="0"]
+material_override = SubResource("bush08_foliage")
+
+[node name="Bush06_10" parent="WestGrove" instance=ExtResource("bush06")]
+position = Vector3(-27.39, 0.32730, 20.84)
+rotation = Vector3(0, 0.9599, 0)
+scale = Vector3(0.1023, 0.0997, 0.1023)
+
+[node name="bush06" parent="WestGrove/Bush06_10" index="0"]
+material_override = SubResource("bush06_foliage")
+
+[node name="Bush08_03" parent="WestGrove" instance=ExtResource("bush08")]
+position = Vector3(-26.37, 0.13604, 21.81)
+rotation = Vector3(0, 1.4924, 0)
+scale = Vector3(0.1555, 0.1512, 0.1555)
+
+[node name="bush08" parent="WestGrove/Bush08_03" index="0"]
+material_override = SubResource("bush08_foliage")
+
+[node name="Bush04_08" parent="WestGrove" instance=ExtResource("bush04")]
+position = Vector3(-22.3, 1.36016, 16.4)
+rotation = Vector3(0, -0.5341, 0)
+scale = Vector3(0.1324, 0.1493, 0.1324)
+
+[node name="bush04" parent="WestGrove/Bush04_08" index="0"]
+material_override = SubResource("bush04_foliage")
+
+[node name="Bush04_09" parent="WestGrove" instance=ExtResource("bush04")]
+position = Vector3(-23.64, -0.04896, 22.57)
+rotation = Vector3(0, 1.5377, 0)
+scale = Vector3(0.1186, 0.1294, 0.1186)
+
+[node name="bush04" parent="WestGrove/Bush04_09" index="0"]
+material_override = SubResource("bush04_foliage")
+
+[node name="EastGrove" type="Node3D" parent="."]
+
+[node name="Tree22_06" type="StaticBody3D" parent="EastGrove"]
+position = Vector3(23.07, 1.87679, -1.76)
+rotation = Vector3(0, -0.9109, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="EastGrove/Tree22_06"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="EastGrove/Tree22_06" instance=ExtResource("tree22")]
+position = Vector3(0, -0.09407, 0)
+scale = Vector3(0.497, 0.5058, 0.497)
+
+[node name="tree22" parent="EastGrove/Tree22_06/Model" index="0"]
+material_override = SubResource("tree22_foliage")
+
+[node name="Tree09_03" type="StaticBody3D" parent="EastGrove"]
+position = Vector3(21.65, 0.80279, 3.68)
+rotation = Vector3(0, -2.8028, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="EastGrove/Tree09_03"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="EastGrove/Tree09_03" instance=ExtResource("tree09")]
+position = Vector3(0, -0.02244, 0)
+scale = Vector3(0.4434, 0.4501, 0.4434)
+
+[node name="tree09" parent="EastGrove/Tree09_03/Model" index="0"]
+material_override = SubResource("tree09_foliage")
+
+[node name="Tree25_03" type="StaticBody3D" parent="EastGrove"]
+position = Vector3(28.98, 0.99919, -0.5)
+rotation = Vector3(0, -2.3767, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="EastGrove/Tree25_03"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="EastGrove/Tree25_03" instance=ExtResource("tree25")]
+position = Vector3(0, -0.09024, 0)
+scale = Vector3(0.4381, 0.447, 0.4381)
+
+[node name="tree25" parent="EastGrove/Tree25_03/Model" index="0"]
+material_override = SubResource("tree25_foliage")
+
+[node name="Tree23_04" type="StaticBody3D" parent="EastGrove"]
+position = Vector3(16.59, 1.91230, -5.37)
+rotation = Vector3(0, -0.1193, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="EastGrove/Tree23_04"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="EastGrove/Tree23_04" instance=ExtResource("tree23")]
+position = Vector3(0, -0.12714, 0)
+scale = Vector3(0.4284, 0.4222, 0.4284)
+
+[node name="tree23" parent="EastGrove/Tree23_04/Model" index="0"]
+material_override = SubResource("tree23_foliage")
+
+[node name="Tree17_06" type="StaticBody3D" parent="EastGrove"]
+position = Vector3(28.37, 1.86133, -4.42)
+rotation = Vector3(0, -1.6256, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="EastGrove/Tree17_06"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("WideTrunk")
+
+[node name="Model" parent="EastGrove/Tree17_06" instance=ExtResource("tree17")]
+position = Vector3(0, -0.20140, 0)
+scale = Vector3(0.5037, 0.4804, 0.5037)
+
+[node name="tree17" parent="EastGrove/Tree17_06/Model" index="0"]
+material_override = SubResource("tree17_foliage")
+
+[node name="Tree19_07" type="StaticBody3D" parent="EastGrove"]
+position = Vector3(21.23, 3.17606, -8.7)
+rotation = Vector3(0, -1.9797, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="EastGrove/Tree19_07"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("WideTrunk")
+
+[node name="Model" parent="EastGrove/Tree19_07" instance=ExtResource("tree19")]
+position = Vector3(0, -0.03206, 0)
+scale = Vector3(0.5589, 0.5176, 0.5589)
+
+[node name="tree19" parent="EastGrove/Tree19_07/Model" index="0"]
+material_override = SubResource("tree19_foliage")
+
+[node name="Tree22_07" type="StaticBody3D" parent="EastGrove"]
+position = Vector3(25.25, 2.93513, -9.94)
+rotation = Vector3(0, 0.1878, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="EastGrove/Tree22_07"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="EastGrove/Tree22_07" instance=ExtResource("tree22")]
+position = Vector3(0, -0.04340, 0)
+scale = Vector3(0.385, 0.391, 0.385)
+
+[node name="tree22" parent="EastGrove/Tree22_07/Model" index="0"]
+material_override = SubResource("tree22_foliage")
+
+[node name="Tree19_08" type="StaticBody3D" parent="EastGrove"]
+position = Vector3(17.86, 1.32017, -2.04)
+rotation = Vector3(0, -1.8578, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="EastGrove/Tree19_08"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("WideTrunk")
+
+[node name="Model" parent="EastGrove/Tree19_08" instance=ExtResource("tree19")]
+position = Vector3(0, -0.07367, 0)
+scale = Vector3(0.3969, 0.4474, 0.3969)
+
+[node name="tree19" parent="EastGrove/Tree19_08/Model" index="0"]
+material_override = SubResource("tree19_foliage")
+
+[node name="Tree17_07" type="StaticBody3D" parent="EastGrove"]
+position = Vector3(23.52, 2.80568, -5.53)
+rotation = Vector3(0, -0.6354, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="EastGrove/Tree17_07"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("WideTrunk")
+
+[node name="Model" parent="EastGrove/Tree17_07" instance=ExtResource("tree17")]
+position = Vector3(0, -0.11557, 0)
+scale = Vector3(0.4011, 0.4099, 0.4011)
+
+[node name="tree17" parent="EastGrove/Tree17_07/Model" index="0"]
+material_override = SubResource("tree17_foliage")
+
+[node name="Tree25_04" type="StaticBody3D" parent="EastGrove"]
+position = Vector3(18.34, 3.03782, -10.71)
+rotation = Vector3(0, -2.9673, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="EastGrove/Tree25_04"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("SmallTrunk")
+
+[node name="Model" parent="EastGrove/Tree25_04" instance=ExtResource("tree25")]
+position = Vector3(0, -0.02587, 0)
+scale = Vector3(0.3154, 0.3571, 0.3154)
+
+[node name="tree25" parent="EastGrove/Tree25_04/Model" index="0"]
+material_override = SubResource("tree25_foliage")
+
+[node name="Tree11_04" type="StaticBody3D" parent="EastGrove"]
+position = Vector3(29.98, 0.10124, 7.01)
+rotation = Vector3(0, -1.529, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="EastGrove/Tree11_04"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="EastGrove/Tree11_04" instance=ExtResource("tree11")]
+scale = Vector3(0.4243, 0.4383, 0.4243)
+
+[node name="tree11" parent="EastGrove/Tree11_04/Model" index="0"]
+material_override = SubResource("tree11_foliage")
+
+[node name="Tree09_04" type="StaticBody3D" parent="EastGrove"]
+position = Vector3(27.22, 0.29619, 11.92)
+rotation = Vector3(0, 1.3559, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="EastGrove/Tree09_04"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="EastGrove/Tree09_04" instance=ExtResource("tree09")]
+position = Vector3(0, -0.02267, 0)
+scale = Vector3(0.4986, 0.4666, 0.4986)
+
+[node name="tree09" parent="EastGrove/Tree09_04/Model" index="0"]
+material_override = SubResource("tree09_foliage")
+
+[node name="Tree28_01" type="StaticBody3D" parent="EastGrove"]
+position = Vector3(23.39, 0.01061, 11.13)
+rotation = Vector3(0, 2.8867, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="EastGrove/Tree28_01"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="EastGrove/Tree28_01" instance=ExtResource("tree28")]
+position = Vector3(0, -0.02450, 0)
+scale = Vector3(0.3981, 0.405, 0.3981)
+
+[node name="tree28" parent="EastGrove/Tree28_01/Model" index="0"]
+material_override = SubResource("tree28_foliage")
+
+[node name="Tree10_08" type="StaticBody3D" parent="EastGrove"]
+position = Vector3(15.98, -0.51093, 10.26)
+rotation = Vector3(0, -2.1236, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="EastGrove/Tree10_08"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="EastGrove/Tree10_08" instance=ExtResource("tree10")]
+position = Vector3(0, -0.04958, 0)
+scale = Vector3(0.5044, 0.5707, 0.5044)
+
+[node name="tree10" parent="EastGrove/Tree10_08/Model" index="0"]
+material_override = SubResource("tree10_foliage")
+
+[node name="Tree09_05" type="StaticBody3D" parent="EastGrove"]
+position = Vector3(16.23, -1.52857, 14.91)
+rotation = Vector3(0, 1.7225, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="EastGrove/Tree09_05"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("SmallTrunk")
+
+[node name="Model" parent="EastGrove/Tree09_05" instance=ExtResource("tree09")]
+position = Vector3(0, -0.02507, 0)
+scale = Vector3(0.3642, 0.3718, 0.3642)
+
+[node name="tree09" parent="EastGrove/Tree09_05/Model" index="0"]
+material_override = SubResource("tree09_foliage")
+
+[node name="Tree35_01" type="StaticBody3D" parent="EastGrove"]
+position = Vector3(24.12, -0.41847, 15.71)
+rotation = Vector3(0, 0.6617, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="EastGrove/Tree35_01"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="EastGrove/Tree35_01" instance=ExtResource("tree35")]
+position = Vector3(0, -0.04413, 0)
+scale = Vector3(0.4655, 0.4827, 0.4655)
+
+[node name="tree35" parent="EastGrove/Tree35_01/Model" index="0"]
+material_override = SubResource("tree35_foliage")
+
+[node name="Tree14_07" type="StaticBody3D" parent="EastGrove"]
+position = Vector3(22.16, -1.08784, 19.26)
+rotation = Vector3(0, 2.3788, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="EastGrove/Tree14_07"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="EastGrove/Tree14_07" instance=ExtResource("tree14")]
+position = Vector3(0, -0.07437, 0)
+scale = Vector3(0.3967, 0.3891, 0.3967)
+
+[node name="tree14" parent="EastGrove/Tree14_07/Model" index="0"]
+material_override = SubResource("tree14_foliage")
+
+[node name="Tree17_08" type="StaticBody3D" parent="EastGrove"]
+position = Vector3(20.01, -0.54845, 12.09)
+rotation = Vector3(0, 0.4219, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="EastGrove/Tree17_08"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("WideTrunk")
+
+[node name="Model" parent="EastGrove/Tree17_08" instance=ExtResource("tree17")]
+position = Vector3(0, -0.17602, 0)
+scale = Vector3(0.441, 0.5017, 0.441)
+
+[node name="tree17" parent="EastGrove/Tree17_08/Model" index="0"]
+material_override = SubResource("tree17_foliage")
+
+[node name="Tree17_09" type="StaticBody3D" parent="EastGrove"]
+position = Vector3(19.8, -1.44292, 16.42)
+rotation = Vector3(0, -1.0268, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="EastGrove/Tree17_09"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("WideTrunk")
+
+[node name="Model" parent="EastGrove/Tree17_09" instance=ExtResource("tree17")]
+position = Vector3(0, -0.12004, 0)
+scale = Vector3(0.4889, 0.5583, 0.4889)
+
+[node name="tree17" parent="EastGrove/Tree17_09/Model" index="0"]
+material_override = SubResource("tree17_foliage")
+
+[node name="Tree32_02" type="StaticBody3D" parent="EastGrove"]
+position = Vector3(18.42, 0.49433, 5.99)
+rotation = Vector3(0, -2.6934, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="EastGrove/Tree32_02"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="EastGrove/Tree32_02" instance=ExtResource("tree32")]
+position = Vector3(0, -0.02116, 0)
+scale = Vector3(0.4694, 0.4889, 0.4694)
+
+[node name="tree32" parent="EastGrove/Tree32_02/Model" index="0"]
+material_override = SubResource("tree32_foliage")
+
+[node name="Bush04_10" parent="EastGrove" instance=ExtResource("bush04")]
+position = Vector3(14.32, 0.63139, -0.74)
+rotation = Vector3(0, 2.8852, 0)
+scale = Vector3(0.1353, 0.1336, 0.1353)
+
+[node name="bush04" parent="EastGrove/Bush04_10" index="0"]
+material_override = SubResource("bush04_foliage")
+
+[node name="Bush08_04" parent="EastGrove" instance=ExtResource("bush08")]
+position = Vector3(22.08, 1.54569, -0.86)
+rotation = Vector3(0, -1.9656, 0)
+scale = Vector3(0.1535, 0.1445, 0.1535)
+
+[node name="bush08" parent="EastGrove/Bush08_04" index="0"]
+material_override = SubResource("bush08_foliage")
+
+[node name="Bush06_11" parent="EastGrove" instance=ExtResource("bush06")]
+position = Vector3(20.8, 1.15741, 0.86)
+rotation = Vector3(0, 1.2266, 0)
+scale = Vector3(0.109, 0.1111, 0.109)
+
+[node name="bush06" parent="EastGrove/Bush06_11" index="0"]
+material_override = SubResource("bush06_foliage")
+
+[node name="Bush08_05" parent="EastGrove" instance=ExtResource("bush08")]
+position = Vector3(17.12, 0.96646, -1.05)
+rotation = Vector3(0, 0.2182, 0)
+scale = Vector3(0.1137, 0.1062, 0.1137)
+
+[node name="bush08" parent="EastGrove/Bush08_05" index="0"]
+material_override = SubResource("bush08_foliage")
+
+[node name="Bush02_05" parent="EastGrove" instance=ExtResource("bush02")]
+position = Vector3(20.63, 1.45885, -0.75)
+rotation = Vector3(0, 1.5589, 0)
+scale = Vector3(0.1795, 0.168, 0.1795)
+
+[node name="bush02" parent="EastGrove/Bush02_05" index="0"]
+material_override = SubResource("bush02_foliage")
+
+[node name="Bush02_06" parent="EastGrove" instance=ExtResource("bush02")]
+position = Vector3(19.19, 1.46536, -1.67)
+rotation = Vector3(0, 2.7827, 0)
+scale = Vector3(0.1544, 0.1527, 0.1544)
+
+[node name="bush02" parent="EastGrove/Bush02_06" index="0"]
+material_override = SubResource("bush02_foliage")
+
+[node name="Bush04_11" parent="EastGrove" instance=ExtResource("bush04")]
+position = Vector3(19.2, -0.19058, 10.28)
+rotation = Vector3(0, -2.5455, 0)
+scale = Vector3(0.1566, 0.1488, 0.1566)
+
+[node name="bush04" parent="EastGrove/Bush04_11" index="0"]
+material_override = SubResource("bush04_foliage")
+
+[node name="Bush08_06" parent="EastGrove" instance=ExtResource("bush08")]
+position = Vector3(18.62, -1.71696, 18.27)
+rotation = Vector3(0, 1.3144, 0)
+scale = Vector3(0.1113, 0.104, 0.1113)
+
+[node name="bush08" parent="EastGrove/Bush08_06" index="0"]
+material_override = SubResource("bush08_foliage")
+
+[node name="Bush06_12" parent="EastGrove" instance=ExtResource("bush06")]
+position = Vector3(14.12, -0.96813, 11.51)
+rotation = Vector3(0, -1.6076, 0)
+scale = Vector3(0.1279, 0.1291, 0.1279)
+
+[node name="bush06" parent="EastGrove/Bush06_12" index="0"]
+material_override = SubResource("bush06_foliage")
+
+[node name="Bush06_13" parent="EastGrove" instance=ExtResource("bush06")]
+position = Vector3(17.01, -1.55593, 15.27)
+rotation = Vector3(0, 2.0063, 0)
+scale = Vector3(0.1323, 0.1332, 0.1323)
+
+[node name="bush06" parent="EastGrove/Bush06_13" index="0"]
+material_override = SubResource("bush06_foliage")
+
+[node name="Bush08_07" parent="EastGrove" instance=ExtResource("bush08")]
+position = Vector3(18.87, -1.22782, 14.05)
+rotation = Vector3(0, -2.7782, 0)
+scale = Vector3(0.1628, 0.1516, 0.1628)
+
+[node name="bush08" parent="EastGrove/Bush08_07" index="0"]
+material_override = SubResource("bush08_foliage")
+
+[node name="Bush06_14" parent="EastGrove" instance=ExtResource("bush06")]
+position = Vector3(13.98, -1.35981, 13.68)
+rotation = Vector3(0, -3.0285, 0)
+scale = Vector3(0.1238, 0.1386, 0.1238)
+
+[node name="bush06" parent="EastGrove/Bush06_14" index="0"]
+material_override = SubResource("bush06_foliage")
+
+[node name="Bush04_12" parent="EastGrove" instance=ExtResource("bush04")]
+position = Vector3(13.98, -1.53116, 15.16)
+rotation = Vector3(0, -1.0895, 0)
+scale = Vector3(0.123, 0.1174, 0.123)
+
+[node name="bush04" parent="EastGrove/Bush04_12" index="0"]
+material_override = SubResource("bush04_foliage")
+
+[node name="SouthEdge" type="Node3D" parent="."]
+
+[node name="Tree25_05" type="StaticBody3D" parent="SouthEdge"]
+position = Vector3(-11.92, -1.30539, 26.8)
+rotation = Vector3(0, -1.2615, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="SouthEdge/Tree25_05"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="SouthEdge/Tree25_05" instance=ExtResource("tree25")]
+position = Vector3(0, -0.05078, 0)
+scale = Vector3(0.4899, 0.4677, 0.4899)
+
+[node name="tree25" parent="SouthEdge/Tree25_05/Model" index="0"]
+material_override = SubResource("tree25_foliage")
+
+[node name="Tree17_10" type="StaticBody3D" parent="SouthEdge"]
+position = Vector3(-24.37, -0.89567, 26.24)
+rotation = Vector3(0, -2.7928, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="SouthEdge/Tree17_10"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("WideTrunk")
+
+[node name="Model" parent="SouthEdge/Tree17_10" instance=ExtResource("tree17")]
+position = Vector3(0, -0.13929, 0)
+scale = Vector3(0.4941, 0.4741, 0.4941)
+
+[node name="tree17" parent="SouthEdge/Tree17_10/Model" index="0"]
+material_override = SubResource("tree17_foliage")
+
+[node name="Tree14_08" type="StaticBody3D" parent="SouthEdge"]
+position = Vector3(-20.11, -1.66823, 29.22)
+rotation = Vector3(0, -3.1016, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="SouthEdge/Tree14_08"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="SouthEdge/Tree14_08" instance=ExtResource("tree14")]
+scale = Vector3(0.3825, 0.3902, 0.3825)
+
+[node name="tree14" parent="SouthEdge/Tree14_08/Model" index="0"]
+material_override = SubResource("tree14_foliage")
+
+[node name="Tree07_06" type="StaticBody3D" parent="SouthEdge"]
+position = Vector3(-9.33, -0.93575, 31.91)
+rotation = Vector3(0, -2.9977, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="SouthEdge/Tree07_06"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="SouthEdge/Tree07_06" instance=ExtResource("tree07")]
+scale = Vector3(0.5062, 0.526, 0.5062)
+
+[node name="tree07" parent="SouthEdge/Tree07_06/Model" index="0"]
+material_override = SubResource("tree07_foliage")
+
+[node name="Tree07_07" type="StaticBody3D" parent="SouthEdge"]
+position = Vector3(-24.34, -1.23495, 31.57)
+rotation = Vector3(0, 0.9035, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="SouthEdge/Tree07_07"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="SouthEdge/Tree07_07" instance=ExtResource("tree07")]
+position = Vector3(0, -0.01835, 0)
+scale = Vector3(0.4088, 0.4101, 0.4088)
+
+[node name="tree07" parent="SouthEdge/Tree07_07/Model" index="0"]
+material_override = SubResource("tree07_foliage")
+
+[node name="Tree07_08" type="StaticBody3D" parent="SouthEdge"]
+position = Vector3(-27.84, -0.75710, 25.8)
+rotation = Vector3(0, 0.0271, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="SouthEdge/Tree07_08"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("SmallTrunk")
+
+[node name="Model" parent="SouthEdge/Tree07_08" instance=ExtResource("tree07")]
+scale = Vector3(0.3227, 0.3389, 0.3227)
+
+[node name="tree07" parent="SouthEdge/Tree07_08/Model" index="0"]
+material_override = SubResource("tree07_foliage")
+
+[node name="Tree07_09" type="StaticBody3D" parent="SouthEdge"]
+position = Vector3(-15.67, -1.28243, 32.52)
+rotation = Vector3(0, -1.917, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="SouthEdge/Tree07_09"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="SouthEdge/Tree07_09" instance=ExtResource("tree07")]
+position = Vector3(0, -0.02558, 0)
+scale = Vector3(0.5194, 0.4813, 0.5194)
+
+[node name="tree07" parent="SouthEdge/Tree07_09/Model" index="0"]
+material_override = SubResource("tree07_foliage")
+
+[node name="Tree07_10" type="StaticBody3D" parent="SouthEdge"]
+position = Vector3(-20.8, -0.95126, 24.41)
+rotation = Vector3(0, 2.4553, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="SouthEdge/Tree07_10"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="SouthEdge/Tree07_10" instance=ExtResource("tree07")]
+position = Vector3(0, -0.04162, 0)
+scale = Vector3(0.4053, 0.4069, 0.4053)
+
+[node name="tree07" parent="SouthEdge/Tree07_10/Model" index="0"]
+material_override = SubResource("tree07_foliage")
+
+[node name="Tree25_06" type="StaticBody3D" parent="SouthEdge"]
+position = Vector3(-16.7, -1.65884, 27.38)
+rotation = Vector3(0, -2.2885, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="SouthEdge/Tree25_06"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="SouthEdge/Tree25_06" instance=ExtResource("tree25")]
+scale = Vector3(0.5039, 0.5094, 0.5039)
+
+[node name="tree25" parent="SouthEdge/Tree25_06/Model" index="0"]
+material_override = SubResource("tree25_foliage")
+
+[node name="Tree14_09" type="StaticBody3D" parent="SouthEdge"]
+position = Vector3(-10, -1.34499, 23.79)
+rotation = Vector3(0, -2.5021, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="SouthEdge/Tree14_09"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("WideTrunk")
+
+[node name="Model" parent="SouthEdge/Tree14_09" instance=ExtResource("tree14")]
+position = Vector3(0, -0.03503, 0)
+scale = Vector3(0.5219, 0.4964, 0.5219)
+
+[node name="tree14" parent="SouthEdge/Tree14_09/Model" index="0"]
+material_override = SubResource("tree14_foliage")
+
+[node name="Tree35_02" type="StaticBody3D" parent="SouthEdge"]
+position = Vector3(-15.02, -1.58676, 23.99)
+rotation = Vector3(0, 3.1331, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="SouthEdge/Tree35_02"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="SouthEdge/Tree35_02" instance=ExtResource("tree35")]
+scale = Vector3(0.3624, 0.4127, 0.3624)
+
+[node name="tree35" parent="SouthEdge/Tree35_02/Model" index="0"]
+material_override = SubResource("tree35_foliage")
+
+[node name="Tree05_04" type="StaticBody3D" parent="SouthEdge"]
+position = Vector3(-27.58, -0.94917, 29.44)
+rotation = Vector3(0, 0.9934, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="SouthEdge/Tree05_04"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="SouthEdge/Tree05_04" instance=ExtResource("tree05")]
+position = Vector3(0, -0.01448, 0)
+scale = Vector3(0.4789, 0.458, 0.4789)
+
+[node name="tree05" parent="SouthEdge/Tree05_04/Model" index="0"]
+material_override = SubResource("tree05_foliage")
+
+[node name="Tree11_05" type="StaticBody3D" parent="SouthEdge"]
+position = Vector3(10.42, -1.21530, 28.59)
+rotation = Vector3(0, 0.1731, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="SouthEdge/Tree11_05"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="SouthEdge/Tree11_05" instance=ExtResource("tree11")]
+scale = Vector3(0.3682, 0.4003, 0.3682)
+
+[node name="tree11" parent="SouthEdge/Tree11_05/Model" index="0"]
+material_override = SubResource("tree11_foliage")
+
+[node name="Tree23_05" type="StaticBody3D" parent="SouthEdge"]
+position = Vector3(13.34, -1.42620, 25.37)
+rotation = Vector3(0, 2.9381, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="SouthEdge/Tree23_05"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="SouthEdge/Tree23_05" instance=ExtResource("tree23")]
+position = Vector3(0, -0.03683, 0)
+scale = Vector3(0.451, 0.4802, 0.451)
+
+[node name="tree23" parent="SouthEdge/Tree23_05/Model" index="0"]
+material_override = SubResource("tree23_foliage")
+
+[node name="Tree19_09" type="StaticBody3D" parent="SouthEdge"]
+position = Vector3(5.84, -0.96539, 29.82)
+rotation = Vector3(0, -0.3393, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="SouthEdge/Tree19_09"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("SmallTrunk")
+
+[node name="Model" parent="SouthEdge/Tree19_09" instance=ExtResource("tree19")]
+position = Vector3(0, -0.02239, 0)
+scale = Vector3(0.3185, 0.3538, 0.3185)
+
+[node name="tree19" parent="SouthEdge/Tree19_09/Model" index="0"]
+material_override = SubResource("tree19_foliage")
+
+[node name="Tree09_06" type="StaticBody3D" parent="SouthEdge"]
+position = Vector3(20.72, -1.09691, 32.81)
+rotation = Vector3(0, 1.3398, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="SouthEdge/Tree09_06"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="SouthEdge/Tree09_06" instance=ExtResource("tree09")]
+position = Vector3(0, -0.03754, 0)
+scale = Vector3(0.4955, 0.4865, 0.4955)
+
+[node name="tree09" parent="SouthEdge/Tree09_06/Model" index="0"]
+material_override = SubResource("tree09_foliage")
+
+[node name="Tree23_06" type="StaticBody3D" parent="SouthEdge"]
+position = Vector3(17.96, -1.56936, 24.38)
+rotation = Vector3(0, 1.8981, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="SouthEdge/Tree23_06"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="SouthEdge/Tree23_06" instance=ExtResource("tree23")]
+position = Vector3(0, -0.01572, 0)
+scale = Vector3(0.3733, 0.4097, 0.3733)
+
+[node name="tree23" parent="SouthEdge/Tree23_06/Model" index="0"]
+material_override = SubResource("tree23_foliage")
+
+[node name="Tree17_11" type="StaticBody3D" parent="SouthEdge"]
+position = Vector3(21.6, -1.00660, 24.02)
+rotation = Vector3(0, -2.4382, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="SouthEdge/Tree17_11"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("WideTrunk")
+
+[node name="Model" parent="SouthEdge/Tree17_11" instance=ExtResource("tree17")]
+position = Vector3(0, -0.13398, 0)
+scale = Vector3(0.4152, 0.4255, 0.4152)
+
+[node name="tree17" parent="SouthEdge/Tree17_11/Model" index="0"]
+material_override = SubResource("tree17_foliage")
+
+[node name="Tree17_12" type="StaticBody3D" parent="SouthEdge"]
+position = Vector3(16.96, -1.65678, 28.75)
+rotation = Vector3(0, 2.6876, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="SouthEdge/Tree17_12"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("SmallTrunk")
+
+[node name="Model" parent="SouthEdge/Tree17_12" instance=ExtResource("tree17")]
+scale = Vector3(0.3315, 0.3508, 0.3315)
+
+[node name="tree17" parent="SouthEdge/Tree17_12/Model" index="0"]
+material_override = SubResource("tree17_foliage")
+
+[node name="Tree23_07" type="StaticBody3D" parent="SouthEdge"]
+position = Vector3(26.4, 0.04401, 23.58)
+rotation = Vector3(0, 2.6492, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="SouthEdge/Tree23_07"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="SouthEdge/Tree23_07" instance=ExtResource("tree23")]
+position = Vector3(0, -0.06203, 0)
+scale = Vector3(0.4444, 0.4157, 0.4444)
+
+[node name="tree23" parent="SouthEdge/Tree23_07/Model" index="0"]
+material_override = SubResource("tree23_foliage")
+
+[node name="Tree05_05" type="StaticBody3D" parent="SouthEdge"]
+position = Vector3(26.28, -0.50555, 31.7)
+rotation = Vector3(0, -0.737, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="SouthEdge/Tree05_05"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="SouthEdge/Tree05_05" instance=ExtResource("tree05")]
+position = Vector3(0, -0.02340, 0)
+scale = Vector3(0.4066, 0.3876, 0.4066)
+
+[node name="tree05" parent="SouthEdge/Tree05_05/Model" index="0"]
+material_override = SubResource("tree05_foliage")
+
+[node name="Tree11_06" type="StaticBody3D" parent="SouthEdge"]
+position = Vector3(8.97, -0.82945, 31.78)
+rotation = Vector3(0, -2.1229, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="SouthEdge/Tree11_06"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="SouthEdge/Tree11_06" instance=ExtResource("tree11")]
+position = Vector3(0, -0.02739, 0)
+scale = Vector3(0.4478, 0.45, 0.4478)
+
+[node name="tree11" parent="SouthEdge/Tree11_06/Model" index="0"]
+material_override = SubResource("tree11_foliage")
+
+[node name="Tree08_07" type="StaticBody3D" parent="SouthEdge"]
+position = Vector3(13.73, -1.34241, 32.55)
+rotation = Vector3(0, 1.7325, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="SouthEdge/Tree08_07"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="SouthEdge/Tree08_07" instance=ExtResource("tree08")]
+position = Vector3(0, -0.01704, 0)
+scale = Vector3(0.3338, 0.3764, 0.3338)
+
+[node name="tree08" parent="SouthEdge/Tree08_07/Model" index="0"]
+material_override = SubResource("tree08_foliage")
+
+[node name="Tree22_08" type="StaticBody3D" parent="SouthEdge"]
+position = Vector3(30.31, -0.48782, 30.38)
+rotation = Vector3(0, 2.7312, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="SouthEdge/Tree22_08"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("MediumTrunk")
+
+[node name="Model" parent="SouthEdge/Tree22_08" instance=ExtResource("tree22")]
+position = Vector3(0, -0.05044, 0)
+scale = Vector3(0.4864, 0.4751, 0.4864)
+
+[node name="tree22" parent="SouthEdge/Tree22_08/Model" index="0"]
+material_override = SubResource("tree22_foliage")
+
+[node name="Bush06_15" parent="SouthEdge" instance=ExtResource("bush06")]
+position = Vector3(-12.94, -1.26411, 19.52)
+rotation = Vector3(0, 2.9746, 0)
+scale = Vector3(0.1035, 0.1114, 0.1035)
+
+[node name="bush06" parent="SouthEdge/Bush06_15" index="0"]
+material_override = SubResource("bush06_foliage")
+
+[node name="Bush02_07" parent="SouthEdge" instance=ExtResource("bush02")]
+position = Vector3(-16.97, -1.36376, 23.22)
+rotation = Vector3(0, 2.0151, 0)
+scale = Vector3(0.165, 0.1531, 0.165)
+
+[node name="bush02" parent="SouthEdge/Bush02_07" index="0"]
+material_override = SubResource("bush02_foliage")
+
+[node name="Bush04_13" parent="SouthEdge" instance=ExtResource("bush04")]
+position = Vector3(-10.98, -1.16277, 27.47)
+rotation = Vector3(0, -1.6629, 0)
+scale = Vector3(0.1428, 0.1365, 0.1428)
+
+[node name="bush04" parent="SouthEdge/Bush04_13" index="0"]
+material_override = SubResource("bush04_foliage")
+
+[node name="Bush02_08" parent="SouthEdge" instance=ExtResource("bush02")]
+position = Vector3(-12.9, -1.49096, 25.45)
+rotation = Vector3(0, -3.1169, 0)
+scale = Vector3(0.1521, 0.1601, 0.1521)
+
+[node name="bush02" parent="SouthEdge/Bush02_08" index="0"]
+material_override = SubResource("bush02_foliage")
+
+[node name="Bush06_16" parent="SouthEdge" instance=ExtResource("bush06")]
+position = Vector3(-17.04, -1.50620, 24.56)
+rotation = Vector3(0, -2.5049, 0)
+scale = Vector3(0.1193, 0.1272, 0.1193)
+
+[node name="bush06" parent="SouthEdge/Bush06_16" index="0"]
+material_override = SubResource("bush06_foliage")
+
+[node name="Bush08_08" parent="SouthEdge" instance=ExtResource("bush08")]
+position = Vector3(-11.52, -1.33498, 26.12)
+rotation = Vector3(0, 2.9861, 0)
+scale = Vector3(0.0903, 0.0926, 0.0903)
+
+[node name="bush08" parent="SouthEdge/Bush08_08" index="0"]
+material_override = SubResource("bush08_foliage")
+
+[node name="Bush06_17" parent="SouthEdge" instance=ExtResource("bush06")]
+position = Vector3(13.97, -1.46149, 24.69)
+rotation = Vector3(0, -2.8243, 0)
+scale = Vector3(0.133, 0.1431, 0.133)
+
+[node name="bush06" parent="SouthEdge/Bush06_17" index="0"]
+material_override = SubResource("bush06_foliage")
+
+[node name="Bush06_18" parent="SouthEdge" instance=ExtResource("bush06")]
+position = Vector3(14.9, -1.63081, 28.81)
+rotation = Vector3(0, -1.4681, 0)
+scale = Vector3(0.1591, 0.1716, 0.1591)
+
+[node name="bush06" parent="SouthEdge/Bush06_18" index="0"]
+material_override = SubResource("bush06_foliage")
+
+[node name="Bush04_14" parent="SouthEdge" instance=ExtResource("bush04")]
+position = Vector3(14.31, -1.48143, 22.52)
+rotation = Vector3(0, -0.9433, 0)
+scale = Vector3(0.0834, 0.0908, 0.0834)
+
+[node name="bush04" parent="SouthEdge/Bush04_14" index="0"]
+material_override = SubResource("bush04_foliage")
+
+[node name="Bush06_19" parent="SouthEdge" instance=ExtResource("bush06")]
+position = Vector3(14.92, -1.55992, 31.07)
+rotation = Vector3(0, 1.3295, 0)
+scale = Vector3(0.1365, 0.1456, 0.1365)
+
+[node name="bush06" parent="SouthEdge/Bush06_19" index="0"]
+material_override = SubResource("bush06_foliage")
+
+[node name="Bush06_20" parent="SouthEdge" instance=ExtResource("bush06")]
+position = Vector3(15.24, -1.62930, 29.99)
+rotation = Vector3(0, 1.0749, 0)
+scale = Vector3(0.1439, 0.1548, 0.1439)
+
+[node name="bush06" parent="SouthEdge/Bush06_20" index="0"]
+material_override = SubResource("bush06_foliage")
+
+[node name="Bush02_09" parent="SouthEdge" instance=ExtResource("bush02")]
+position = Vector3(12.47, -1.40018, 29.54)
+rotation = Vector3(0, -2.3001, 0)
+scale = Vector3(0.1186, 0.1252, 0.1186)
+
+[node name="bush02" parent="SouthEdge/Bush02_09" index="0"]
+material_override = SubResource("bush02_foliage")
+
+[node name="Bush06_21" parent="SouthEdge" instance=ExtResource("bush06")]
+position = Vector3(15.66, -1.59904, 25.73)
+rotation = Vector3(0, 0.4336, 0)
+scale = Vector3(0.1327, 0.1521, 0.1327)
+
+[node name="bush06" parent="SouthEdge/Bush06_21" index="0"]
+material_override = SubResource("bush06_foliage")
+
+[node name="VillageEdge" type="Node3D" parent="."]
+
+[node name="Tree17_13" type="StaticBody3D" parent="VillageEdge"]
+position = Vector3(-14.85, 2.40352, -6.9)
+rotation = Vector3(0, 1.8932, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="VillageEdge/Tree17_13"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("SmallTrunk")
+
+[node name="Model" parent="VillageEdge/Tree17_13" instance=ExtResource("tree17")]
+position = Vector3(0, -0.25981, 0)
+scale = Vector3(0.3751, 0.352, 0.3751)
+
+[node name="tree17" parent="VillageEdge/Tree17_13/Model" index="0"]
+material_override = SubResource("tree17_foliage")
+
+[node name="Tree07_11" type="StaticBody3D" parent="VillageEdge"]
+position = Vector3(-15.85, 2.23212, -1.55)
+rotation = Vector3(0, -2.8901, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="VillageEdge/Tree07_11"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("SmallTrunk")
+
+[node name="Model" parent="VillageEdge/Tree07_11" instance=ExtResource("tree07")]
+position = Vector3(0, -0.11308, 0)
+scale = Vector3(0.3777, 0.3696, 0.3777)
+
+[node name="tree07" parent="VillageEdge/Tree07_11/Model" index="0"]
+material_override = SubResource("tree07_foliage")
+
+[node name="Tree19_10" type="StaticBody3D" parent="VillageEdge"]
+position = Vector3(-14.3, 1.25642, 7.75)
+rotation = Vector3(0, 1.0219, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="VillageEdge/Tree19_10"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("SmallTrunk")
+
+[node name="Model" parent="VillageEdge/Tree19_10" instance=ExtResource("tree19")]
+position = Vector3(0, -0.05573, 0)
+scale = Vector3(0.3159, 0.332, 0.3159)
+
+[node name="tree19" parent="VillageEdge/Tree19_10/Model" index="0"]
+material_override = SubResource("tree19_foliage")
+
+[node name="Tree25_07" type="StaticBody3D" parent="VillageEdge"]
+position = Vector3(-13.05, -0.05571, 14.42)
+rotation = Vector3(0, -3.1015, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="VillageEdge/Tree25_07"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("SmallTrunk")
+
+[node name="Model" parent="VillageEdge/Tree25_07" instance=ExtResource("tree25")]
+position = Vector3(0, -0.04800, 0)
+scale = Vector3(0.3005, 0.3416, 0.3005)
+
+[node name="tree25" parent="VillageEdge/Tree25_07/Model" index="0"]
+material_override = SubResource("tree25_foliage")
+
+[node name="Tree28_02" type="StaticBody3D" parent="VillageEdge"]
+position = Vector3(-11.8, -1.26055, 19.43)
+rotation = Vector3(0, 1.6869, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="VillageEdge/Tree28_02"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("SmallTrunk")
+
+[node name="Model" parent="VillageEdge/Tree28_02" instance=ExtResource("tree28")]
+position = Vector3(0, -0.01704, 0)
+scale = Vector3(0.3636, 0.376, 0.3636)
+
+[node name="tree28" parent="VillageEdge/Tree28_02/Model" index="0"]
+material_override = SubResource("tree28_foliage")
+
+[node name="Tree14_10" type="StaticBody3D" parent="VillageEdge"]
+position = Vector3(13.9, 2.16535, -8.97)
+rotation = Vector3(0, -1.1434, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="VillageEdge/Tree14_10"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("WideTrunk")
+
+[node name="Model" parent="VillageEdge/Tree14_10" instance=ExtResource("tree14")]
+position = Vector3(0, -0.15589, 0)
+scale = Vector3(0.3723, 0.42, 0.3723)
+
+[node name="tree14" parent="VillageEdge/Tree14_10/Model" index="0"]
+material_override = SubResource("tree14_foliage")
+
+[node name="Tree22_09" type="StaticBody3D" parent="VillageEdge"]
+position = Vector3(14.72, 0.07374, 6.8)
+rotation = Vector3(0, -2.6276, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="VillageEdge/Tree22_09"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("SmallTrunk")
+
+[node name="Model" parent="VillageEdge/Tree22_09" instance=ExtResource("tree22")]
+position = Vector3(0, -0.03593, 0)
+scale = Vector3(0.3052, 0.3504, 0.3052)
+
+[node name="tree22" parent="VillageEdge/Tree22_09/Model" index="0"]
+material_override = SubResource("tree22_foliage")
+
+[node name="Tree09_07" type="StaticBody3D" parent="VillageEdge"]
+position = Vector3(13.1, -1.24294, 12.93)
+rotation = Vector3(0, -1.0531, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="VillageEdge/Tree09_07"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("SmallTrunk")
+
+[node name="Model" parent="VillageEdge/Tree09_07" instance=ExtResource("tree09")]
+position = Vector3(0, -0.02208, 0)
+scale = Vector3(0.3103, 0.336, 0.3103)
+
+[node name="tree09" parent="VillageEdge/Tree09_07/Model" index="0"]
+material_override = SubResource("tree09_foliage")
+
+[node name="Tree35_03" type="StaticBody3D" parent="VillageEdge"]
+position = Vector3(8.85, -1.10525, 17.65)
+rotation = Vector3(0, -0.1885, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="VillageEdge/Tree35_03"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("SmallTrunk")
+
+[node name="Model" parent="VillageEdge/Tree35_03" instance=ExtResource("tree35")]
+scale = Vector3(0.3647, 0.344, 0.3647)
+
+[node name="tree35" parent="VillageEdge/Tree35_03/Model" index="0"]
+material_override = SubResource("tree35_foliage")
+
+[node name="Tree19_11" type="StaticBody3D" parent="VillageEdge"]
+position = Vector3(14.5, -1.54231, 21.07)
+rotation = Vector3(0, 0.4926, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="VillageEdge/Tree19_11"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("WideTrunk")
+
+[node name="Model" parent="VillageEdge/Tree19_11" instance=ExtResource("tree19")]
+position = Vector3(0, -0.02540, 0)
+scale = Vector3(0.3656, 0.4176, 0.3656)
+
+[node name="tree19" parent="VillageEdge/Tree19_11/Model" index="0"]
+material_override = SubResource("tree19_foliage")
+
+[node name="Tree08_08" type="StaticBody3D" parent="VillageEdge"]
+position = Vector3(5.6, -1.18373, 24.65)
+rotation = Vector3(0, -2.4438, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="VillageEdge/Tree08_08"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("SmallTrunk")
+
+[node name="Model" parent="VillageEdge/Tree08_08" instance=ExtResource("tree08")]
+scale = Vector3(0.35, 0.344, 0.35)
+
+[node name="tree08" parent="VillageEdge/Tree08_08/Model" index="0"]
+material_override = SubResource("tree08_foliage")
+
+[node name="Tree23_08" type="StaticBody3D" parent="VillageEdge"]
+position = Vector3(-6.65, -1.07095, 26.6)
+rotation = Vector3(0, -0.4194, 0)
+
+[node name="Trunk" type="CollisionShape3D" parent="VillageEdge/Tree23_08"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("SmallTrunk")
+
+[node name="Model" parent="VillageEdge/Tree23_08" instance=ExtResource("tree23")]
+position = Vector3(0, -0.01603, 0)
+scale = Vector3(0.3582, 0.3664, 0.3582)
+
+[node name="tree23" parent="VillageEdge/Tree23_08/Model" index="0"]
+material_override = SubResource("tree23_foliage")
+
+[node name="Bush02_10" parent="VillageEdge" instance=ExtResource("bush02")]
+position = Vector3(-12.9, 1.31569, -10.9)
+rotation = Vector3(0, -2.2819, 0)
+scale = Vector3(0.0952, 0.1013, 0.0952)
+
+[node name="bush02" parent="VillageEdge/Bush02_10" index="0"]
+material_override = SubResource("bush02_foliage")
+
+[node name="Bush04_15" parent="VillageEdge" instance=ExtResource("bush04")]
+position = Vector3(-12.4, 1.32682, -12)
+rotation = Vector3(0, -2.0891, 0)
+scale = Vector3(0.128, 0.1187, 0.128)
+
+[node name="bush04" parent="VillageEdge/Bush04_15" index="0"]
+material_override = SubResource("bush04_foliage")
+
+[node name="Bush06_22" parent="VillageEdge" instance=ExtResource("bush06")]
+position = Vector3(-11.7, 0.04010, 10.3)
+rotation = Vector3(0, 1.0293, 0)
+scale = Vector3(0.0947, 0.0973, 0.0947)
+
+[node name="bush06" parent="VillageEdge/Bush06_22" index="0"]
+material_override = SubResource("bush06_foliage")
+
+[node name="Bush08_09" parent="VillageEdge" instance=ExtResource("bush08")]
+position = Vector3(-12.85, 0.22633, 12)
+rotation = Vector3(0, 1.6294, 0)
+scale = Vector3(0.1115, 0.1267, 0.1115)
+
+[node name="bush08" parent="VillageEdge/Bush08_09" index="0"]
+material_override = SubResource("bush08_foliage")
+
+[node name="Bush04_16" parent="VillageEdge" instance=ExtResource("bush04")]
+position = Vector3(-11.9, -0.10013, 14.63)
+rotation = Vector3(0, -1.5656, 0)
+scale = Vector3(0.0941, 0.1013, 0.0941)
+
+[node name="bush04" parent="VillageEdge/Bush04_16" index="0"]
+material_override = SubResource("bush04_foliage")
+
+[node name="Bush02_11" parent="VillageEdge" instance=ExtResource("bush02")]
+position = Vector3(-11.18, -0.51937, 16.64)
+rotation = Vector3(0, 2.6374, 0)
+scale = Vector3(0.0948, 0.0947, 0.0948)
+
+[node name="bush02" parent="VillageEdge/Bush02_11" index="0"]
+material_override = SubResource("bush02_foliage")
+
+[node name="Bush04_17" parent="VillageEdge" instance=ExtResource("bush04")]
+position = Vector3(11.95, 1.20352, -10.5)
+rotation = Vector3(0, -0.2942, 0)
+scale = Vector3(0.107, 0.1133, 0.107)
+
+[node name="bush04" parent="VillageEdge/Bush04_17" index="0"]
+material_override = SubResource("bush04_foliage")
+
+[node name="Bush06_23" parent="VillageEdge" instance=ExtResource("bush06")]
+position = Vector3(12.9, 1.83263, -11.49)
+rotation = Vector3(0, -2.1015, 0)
+scale = Vector3(0.0915, 0.0893, 0.0915)
+
+[node name="bush06" parent="VillageEdge/Bush06_23" index="0"]
+material_override = SubResource("bush06_foliage")
+
+[node name="Bush04_18" parent="VillageEdge" instance=ExtResource("bush04")]
+position = Vector3(12, 0.40235, 5.93)
+rotation = Vector3(0, -0.5814, 0)
+scale = Vector3(0.1026, 0.0973, 0.1026)
+
+[node name="bush04" parent="VillageEdge/Bush04_18" index="0"]
+material_override = SubResource("bush04_foliage")
+
+[node name="Bush02_12" parent="VillageEdge" instance=ExtResource("bush02")]
+position = Vector3(10.8, -1.17739, 12.9)
+rotation = Vector3(0, 0.0624, 0)
+scale = Vector3(0.0954, 0.1013, 0.0954)
+
+[node name="bush02" parent="VillageEdge/Bush02_12" index="0"]
+material_override = SubResource("bush02_foliage")
+
+[node name="Bush07_01" parent="VillageEdge" instance=ExtResource("bush07")]
+position = Vector3(10.5, -1.25631, 17.44)
+rotation = Vector3(0, 0.3077, 0)
+scale = Vector3(0.1289, 0.128, 0.1289)
+
+[node name="bush07" parent="VillageEdge/Bush07_01" index="0"]
+material_override = SubResource("bush07_foliage")
+
+[node name="Bush04_19" parent="VillageEdge" instance=ExtResource("bush04")]
+position = Vector3(8.7, -1.06617, 19.24)
+rotation = Vector3(0, 0.464, 0)
+scale = Vector3(0.1034, 0.108, 0.1034)
+
+[node name="bush04" parent="VillageEdge/Bush04_19" index="0"]
+material_override = SubResource("bush04_foliage")
+
+[node name="Bush06_24" parent="VillageEdge" instance=ExtResource("bush06")]
+position = Vector3(5.9, -1.17123, 24.05)
+rotation = Vector3(0, 1.6269, 0)
+scale = Vector3(0.0815, 0.088, 0.0815)
+
+[node name="bush06" parent="VillageEdge/Bush06_24" index="0"]
+material_override = SubResource("bush06_foliage")
+
+[node name="Bush07_02" parent="VillageEdge" instance=ExtResource("bush07")]
+position = Vector3(-5.89, -1.15474, 24.92)
+rotation = Vector3(0, -2.5554, 0)
+scale = Vector3(0.115, 0.1173, 0.115)
+
+[node name="bush07" parent="VillageEdge/Bush07_02" index="0"]
+material_override = SubResource("bush07_foliage")
+
+[editable path="Foothills/Tree22_01/Model"]
+[editable path="Foothills/Tree05_01/Model"]
+[editable path="Foothills/Tree25_01/Model"]
+[editable path="Foothills/Tree08_01/Model"]
+[editable path="Foothills/Tree17_01/Model"]
+[editable path="Foothills/Tree10_01/Model"]
+[editable path="Foothills/Tree11_01/Model"]
+[editable path="Foothills/Tree08_02/Model"]
+[editable path="Foothills/Tree07_01/Model"]
+[editable path="Foothills/Tree07_02/Model"]
+[editable path="Foothills/Tree14_01/Model"]
+[editable path="Foothills/Tree25_02/Model"]
+[editable path="Foothills/Tree22_02/Model"]
+[editable path="Foothills/Tree14_02/Model"]
+[editable path="Foothills/Tree17_02/Model"]
+[editable path="Foothills/Tree23_01/Model"]
+[editable path="Foothills/Tree09_01/Model"]
+[editable path="Foothills/Tree07_03/Model"]
+[editable path="Foothills/Tree19_01/Model"]
+[editable path="Foothills/Tree22_03/Model"]
+[editable path="Foothills/Tree10_02/Model"]
+[editable path="Foothills/Tree07_04/Model"]
+[editable path="Foothills/Tree05_02/Model"]
+[editable path="Foothills/Tree07_05/Model"]
+[editable path="Foothills/Tree14_03/Model"]
+[editable path="Foothills/Tree05_03/Model"]
+[editable path="Foothills/Tree10_03/Model"]
+[editable path="Foothills/Tree14_04/Model"]
+[editable path="Foothills/Tree09_02/Model"]
+[editable path="Foothills/Tree08_03/Model"]
+[editable path="Foothills/Tree08_04/Model"]
+[editable path="Foothills/Tree10_04/Model"]
+[editable path="Foothills/Bush04_01"]
+[editable path="Foothills/Bush02_01"]
+[editable path="Foothills/Bush06_01"]
+[editable path="Foothills/Bush02_02"]
+[editable path="Foothills/Bush06_02"]
+[editable path="Foothills/Bush04_02"]
+[editable path="Foothills/Bush04_03"]
+[editable path="Foothills/Bush04_04"]
+[editable path="Foothills/Bush06_03"]
+[editable path="Foothills/Bush06_04"]
+[editable path="WestGrove/Tree11_02/Model"]
+[editable path="WestGrove/Tree14_05/Model"]
+[editable path="WestGrove/Tree19_02/Model"]
+[editable path="WestGrove/Tree10_05/Model"]
+[editable path="WestGrove/Tree19_03/Model"]
+[editable path="WestGrove/Tree22_04/Model"]
+[editable path="WestGrove/Tree11_03/Model"]
+[editable path="WestGrove/Tree19_04/Model"]
+[editable path="WestGrove/Tree17_03/Model"]
+[editable path="WestGrove/Tree10_06/Model"]
+[editable path="WestGrove/Tree32_01/Model"]
+[editable path="WestGrove/Tree08_05/Model"]
+[editable path="WestGrove/Tree23_02/Model"]
+[editable path="WestGrove/Tree19_05/Model"]
+[editable path="WestGrove/Tree08_06/Model"]
+[editable path="WestGrove/Tree17_04/Model"]
+[editable path="WestGrove/Tree10_07/Model"]
+[editable path="WestGrove/Tree14_06/Model"]
+[editable path="WestGrove/Tree23_03/Model"]
+[editable path="WestGrove/Tree17_05/Model"]
+[editable path="WestGrove/Tree19_06/Model"]
+[editable path="WestGrove/Tree22_05/Model"]
+[editable path="WestGrove/Bush06_05"]
+[editable path="WestGrove/Bush02_03"]
+[editable path="WestGrove/Bush06_06"]
+[editable path="WestGrove/Bush04_05"]
+[editable path="WestGrove/Bush04_06"]
+[editable path="WestGrove/Bush04_07"]
+[editable path="WestGrove/Bush06_07"]
+[editable path="WestGrove/Bush08_01"]
+[editable path="WestGrove/Bush06_08"]
+[editable path="WestGrove/Bush02_04"]
+[editable path="WestGrove/Bush06_09"]
+[editable path="WestGrove/Bush08_02"]
+[editable path="WestGrove/Bush06_10"]
+[editable path="WestGrove/Bush08_03"]
+[editable path="WestGrove/Bush04_08"]
+[editable path="WestGrove/Bush04_09"]
+[editable path="EastGrove/Tree22_06/Model"]
+[editable path="EastGrove/Tree09_03/Model"]
+[editable path="EastGrove/Tree25_03/Model"]
+[editable path="EastGrove/Tree23_04/Model"]
+[editable path="EastGrove/Tree17_06/Model"]
+[editable path="EastGrove/Tree19_07/Model"]
+[editable path="EastGrove/Tree22_07/Model"]
+[editable path="EastGrove/Tree19_08/Model"]
+[editable path="EastGrove/Tree17_07/Model"]
+[editable path="EastGrove/Tree25_04/Model"]
+[editable path="EastGrove/Tree11_04/Model"]
+[editable path="EastGrove/Tree09_04/Model"]
+[editable path="EastGrove/Tree28_01/Model"]
+[editable path="EastGrove/Tree10_08/Model"]
+[editable path="EastGrove/Tree09_05/Model"]
+[editable path="EastGrove/Tree35_01/Model"]
+[editable path="EastGrove/Tree14_07/Model"]
+[editable path="EastGrove/Tree17_08/Model"]
+[editable path="EastGrove/Tree17_09/Model"]
+[editable path="EastGrove/Tree32_02/Model"]
+[editable path="EastGrove/Bush04_10"]
+[editable path="EastGrove/Bush08_04"]
+[editable path="EastGrove/Bush06_11"]
+[editable path="EastGrove/Bush08_05"]
+[editable path="EastGrove/Bush02_05"]
+[editable path="EastGrove/Bush02_06"]
+[editable path="EastGrove/Bush04_11"]
+[editable path="EastGrove/Bush08_06"]
+[editable path="EastGrove/Bush06_12"]
+[editable path="EastGrove/Bush06_13"]
+[editable path="EastGrove/Bush08_07"]
+[editable path="EastGrove/Bush06_14"]
+[editable path="EastGrove/Bush04_12"]
+[editable path="SouthEdge/Tree25_05/Model"]
+[editable path="SouthEdge/Tree17_10/Model"]
+[editable path="SouthEdge/Tree14_08/Model"]
+[editable path="SouthEdge/Tree07_06/Model"]
+[editable path="SouthEdge/Tree07_07/Model"]
+[editable path="SouthEdge/Tree07_08/Model"]
+[editable path="SouthEdge/Tree07_09/Model"]
+[editable path="SouthEdge/Tree07_10/Model"]
+[editable path="SouthEdge/Tree25_06/Model"]
+[editable path="SouthEdge/Tree14_09/Model"]
+[editable path="SouthEdge/Tree35_02/Model"]
+[editable path="SouthEdge/Tree05_04/Model"]
+[editable path="SouthEdge/Tree11_05/Model"]
+[editable path="SouthEdge/Tree23_05/Model"]
+[editable path="SouthEdge/Tree19_09/Model"]
+[editable path="SouthEdge/Tree09_06/Model"]
+[editable path="SouthEdge/Tree23_06/Model"]
+[editable path="SouthEdge/Tree17_11/Model"]
+[editable path="SouthEdge/Tree17_12/Model"]
+[editable path="SouthEdge/Tree23_07/Model"]
+[editable path="SouthEdge/Tree05_05/Model"]
+[editable path="SouthEdge/Tree11_06/Model"]
+[editable path="SouthEdge/Tree08_07/Model"]
+[editable path="SouthEdge/Tree22_08/Model"]
+[editable path="SouthEdge/Bush06_15"]
+[editable path="SouthEdge/Bush02_07"]
+[editable path="SouthEdge/Bush04_13"]
+[editable path="SouthEdge/Bush02_08"]
+[editable path="SouthEdge/Bush06_16"]
+[editable path="SouthEdge/Bush08_08"]
+[editable path="SouthEdge/Bush06_17"]
+[editable path="SouthEdge/Bush06_18"]
+[editable path="SouthEdge/Bush04_14"]
+[editable path="SouthEdge/Bush06_19"]
+[editable path="SouthEdge/Bush06_20"]
+[editable path="SouthEdge/Bush02_09"]
+[editable path="SouthEdge/Bush06_21"]
+[editable path="VillageEdge/Tree17_13/Model"]
+[editable path="VillageEdge/Tree07_11/Model"]
+[editable path="VillageEdge/Tree19_10/Model"]
+[editable path="VillageEdge/Tree25_07/Model"]
+[editable path="VillageEdge/Tree28_02/Model"]
+[editable path="VillageEdge/Tree14_10/Model"]
+[editable path="VillageEdge/Tree22_09/Model"]
+[editable path="VillageEdge/Tree09_07/Model"]
+[editable path="VillageEdge/Tree35_03/Model"]
+[editable path="VillageEdge/Tree19_11/Model"]
+[editable path="VillageEdge/Tree08_08/Model"]
+[editable path="VillageEdge/Tree23_08/Model"]
+[editable path="VillageEdge/Bush02_10"]
+[editable path="VillageEdge/Bush04_15"]
+[editable path="VillageEdge/Bush06_22"]
+[editable path="VillageEdge/Bush08_09"]
+[editable path="VillageEdge/Bush04_16"]
+[editable path="VillageEdge/Bush02_11"]
+[editable path="VillageEdge/Bush04_17"]
+[editable path="VillageEdge/Bush06_23"]
+[editable path="VillageEdge/Bush04_18"]
+[editable path="VillageEdge/Bush02_12"]
+[editable path="VillageEdge/Bush07_01"]
+[editable path="VillageEdge/Bush04_19"]
+[editable path="VillageEdge/Bush06_24"]
+[editable path="VillageEdge/Bush07_02"]

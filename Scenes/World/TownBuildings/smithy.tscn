@@ -1,0 +1,80 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Assets/PSX_Modular_Medieval/Building blocks/stone_square.glb" id="Module_stone_square"]
+[ext_resource type="PackedScene" path="res://Assets/PSX_Modular_Medieval/Roofs/roof_blue.glb" id="Module_roof_blue"]
+[ext_resource type="PackedScene" path="res://Assets/PSX_Modular_Medieval/Roofs/roof_blue_end.glb" id="Module_roof_blue_end"]
+[ext_resource type="PackedScene" path="res://Assets/PSX_Modular_Medieval/Decorations/door_wood_metal_grate.glb" id="Module_door_wood_metal_grate"]
+[ext_resource type="PackedScene" path="res://Assets/PSX_Modular_Medieval/Decorations/window_square.glb" id="Module_window_square"]
+[ext_resource type="PackedScene" path="res://Assets/PSX_Modular_Medieval/Decorations/chimney_large.glb" id="Module_chimney_large"]
+[ext_resource type="PackedScene" path="res://Assets/PSX_Modular_Medieval/Building blocks/wood_support_beam_metal.glb" id="Module_wood_support_beam_metal"]
+[ext_resource type="PackedScene" path="res://Assets/PSX_Modular_Medieval/Market/barrel_open_small.glb" id="Module_barrel_open_small"]
+
+[sub_resource type="BoxShape3D" id="WallsShape"]
+size = Vector3(5.4, 3.45, 4.25)
+
+[sub_resource type="BoxShape3D" id="ForgeStoneShape"]
+size = Vector3(0.88, 2.8, 0.66)
+
+[sub_resource type="BoxShape3D" id="BarrelShape"]
+size = Vector3(0.52, 0.72, 0.52)
+
+[node name="ModularSmithy" type="Node3D"]
+
+[node name="StoneWorkshop" parent="." instance=ExtResource("Module_stone_square")]
+position = Vector3(-2.7, 0, 2.125)
+scale = Vector3(1.35, 0.9633333, 1.0625)
+
+[node name="Roof" type="Node3D" parent="."]
+position = Vector3(0, 2.89, 0)
+rotation = Vector3(0, 1.570796, 0)
+scale = Vector3(1.0625, 0.7, 1.35)
+
+[node name="Ridge" parent="Roof" instance=ExtResource("Module_roof_blue")]
+position = Vector3(-2, 0, 2)
+
+[node name="LeftEnd" parent="Roof" instance=ExtResource("Module_roof_blue_end")]
+position = Vector3(-2, 0, -2)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="RightEnd" parent="Roof" instance=ExtResource("Module_roof_blue_end")]
+position = Vector3(2, 0, 2)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="ReinforcedDoor" parent="." instance=ExtResource("Module_door_wood_metal_grate")]
+position = Vector3(-0.68, 0, 2.27)
+scale = Vector3(0.93, 0.96, 1)
+
+[node name="FrontWindow" parent="." instance=ExtResource("Module_window_square")]
+position = Vector3(-1.92, 1.35, 2.22)
+scale = Vector3(0.88, 0.83, 0.9)
+
+[node name="ForgeChimney" parent="." instance=ExtResource("Module_chimney_large")]
+position = Vector3(1.71, 0.02, 2.15)
+rotation = Vector3(0, 3.141593, 0)
+scale = Vector3(0.77, 0.68, 0.81)
+
+[node name="IronPost" parent="." instance=ExtResource("Module_wood_support_beam_metal")]
+position = Vector3(0.64, 0, 2.19)
+scale = Vector3(0.82, 0.92, 0.82)
+
+[node name="QuenchBarrel" parent="." instance=ExtResource("Module_barrel_open_small")]
+position = Vector3(2.38, 0, 2.66)
+scale = Vector3(0.83, 0.83, 0.83)
+
+[node name="Walls" type="StaticBody3D" parent="."]
+position = Vector3(0, 1.725, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="Walls"]
+shape = SubResource("WallsShape")
+
+[node name="ForgeStone" type="StaticBody3D" parent="."]
+position = Vector3(1.72, 1.4, 2.55)
+
+[node name="Collision" type="CollisionShape3D" parent="ForgeStone"]
+shape = SubResource("ForgeStoneShape")
+
+[node name="Barrel" type="StaticBody3D" parent="."]
+position = Vector3(2.38, 0.36, 2.66)
+
+[node name="Collision" type="CollisionShape3D" parent="Barrel"]
+shape = SubResource("BarrelShape")

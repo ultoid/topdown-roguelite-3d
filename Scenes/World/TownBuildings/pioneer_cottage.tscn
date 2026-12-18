@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Assets/PSX_Modular_Medieval/Building blocks/plaster_wall.glb" id="Module_plaster_wall"]
+[ext_resource type="PackedScene" path="res://Assets/PSX_Modular_Medieval/Roofs/roof_straw_square.glb" id="Module_roof_straw_square"]
+[ext_resource type="PackedScene" path="res://Assets/PSX_Modular_Medieval/Decorations/door_wood_rounded.glb" id="Module_door_wood_rounded"]
+[ext_resource type="PackedScene" path="res://Assets/PSX_Modular_Medieval/Decorations/window_round.glb" id="Module_window_round"]
+[ext_resource type="PackedScene" path="res://Assets/PSX_Modular_Medieval/Decorations/flower_box_alt2.glb" id="Module_flower_box_alt2"]
+[ext_resource type="PackedScene" path="res://Assets/PSX_Modular_Medieval/Decorations/vine_single.glb" id="Module_vine_single"]
+[ext_resource type="PackedScene" path="res://Assets/PSX_Modular_Medieval/Market/barrel_small.glb" id="Module_barrel_small"]
+[ext_resource type="PackedScene" path="res://Assets/PSX_Modular_Medieval/Decorations/chimney_end.glb" id="Module_chimney_end"]
+
+[sub_resource type="BoxShape3D" id="WallsShape"]
+size = Vector3(4.52, 3, 4.05)
+
+[sub_resource type="BoxShape3D" id="BarrelShape"]
+size = Vector3(0.54, 0.64, 0.54)
+
+[node name="ModularPioneerCottage" type="Node3D"]
+
+[node name="Cottage" parent="." instance=ExtResource("Module_plaster_wall")]
+position = Vector3(-2.26, 0, 2.025)
+scale = Vector3(1.13, 0.8866667, 1.0125)
+
+[node name="Roof" parent="." instance=ExtResource("Module_roof_straw_square")]
+position = Vector3(-2.26, 2.66, 2.025)
+scale = Vector3(1.13, 0.87, 1.0125)
+
+[node name="RoundedDoor" parent="." instance=ExtResource("Module_door_wood_rounded")]
+position = Vector3(-0.47, 0, 2.16)
+scale = Vector3(0.91, 0.91, 1)
+
+[node name="RoundWindow" parent="." instance=ExtResource("Module_window_round")]
+position = Vector3(1.08, 1.12, 2.12)
+scale = Vector3(0.88, 0.88, 0.82)
+
+[node name="FlowerBox" parent="." instance=ExtResource("Module_flower_box_alt2")]
+position = Vector3(1.1, 0.99, 2.28)
+scale = Vector3(0.73, 0.66, 0.71)
+
+[node name="Vine" parent="." instance=ExtResource("Module_vine_single")]
+position = Vector3(-2.03, 0.25, 2.12)
+scale = Vector3(1.18, 1.18, 1.18)
+
+[node name="RainBarrel" parent="." instance=ExtResource("Module_barrel_small")]
+position = Vector3(-1.8, 0, 2.43)
+scale = Vector3(0.78, 0.78, 0.78)
+
+[node name="Chimney" parent="." instance=ExtResource("Module_chimney_end")]
+position = Vector3(-1.24, 2.87, -0.64)
+scale = Vector3(0.57, 0.55, 0.57)
+
+[node name="Walls" type="StaticBody3D" parent="."]
+position = Vector3(0, 1.5, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="Walls"]
+shape = SubResource("WallsShape")
+
+[node name="Barrel" type="StaticBody3D" parent="."]
+position = Vector3(-1.8, 0.32, 2.43)
+
+[node name="Collision" type="CollisionShape3D" parent="Barrel"]
+shape = SubResource("BarrelShape")

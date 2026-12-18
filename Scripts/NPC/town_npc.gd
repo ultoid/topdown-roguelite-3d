@@ -3,6 +3,8 @@ extends Node3D
 enum Role { TALK, INN, CLASS_CHANGE, GENERAL_SHOP, EQUIPMENT_SHOP, DUNGEON_GUARD }
 
 const DIALOGUE_LIGHT_MASK := 1 << 18
+const IDLE_ANIMATION := "town/anim0"
+const WALK_ANIMATION := "town/anim25"
 const Maps := preload("res://Scripts/World/map_transfer.gd")
 const CLASS_MENU := preload("res://Scenes/UI/class_changer_menu.tscn")
 const SHOP_MENU := preload("res://Scenes/UI/shop_menu.tscn")
@@ -18,6 +20,7 @@ const EQUIPMENT: Array[String] = [
 @export var interaction_range := 2.7
 @export var wander_offset := Vector3.ZERO
 @export var wander_speed := 0.65
+@export_range(0.05, 3.0, 0.01, "or_greater", "suffix:m") var walk_cycle_distance := 1.0
 
 var _animation_player: AnimationPlayer
 var _wander_start: Vector3
@@ -63,33 +66,46 @@ func _ready() -> void:
 		animation.loop_mode = Animation.LOOP_LINEAR
 		library.add_animation(clip, animation)
 	_animation_player.add_animation_library("town", library)
-	_play_town_animation("anim0")
+	if not wander_offset.is_zero_approx():
+		_animation_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	_play_town_animation(IDLE_ANIMATION)
 
 func _process(delta: float) -> void:
 	if wander_offset.is_zero_approx() or not _animation_player:
 		return
-	if _wander_wait > 0.0:
-		_wander_wait -= delta
+	if _wander_wait > 0.0 or wander_speed <= 0.0:
+		_wander_wait = maxf(_wander_wait - delta, 0.0)
+		if _walking:
+			_walking = false
+			_play_town_animation(IDLE_ANIMATION)
+		_animation_player.advance(delta)
 		return
+
 	var direction := _wander_target - position
-	if direction.length() <= 0.04:
-		position = _wander_target
+	if not _walking:
+		_walking = true
+		if _animation_player.has_animation(WALK_ANIMATION):
+			var cycle_time := _animation_player.get_animation(WALK_ANIMATION).length
+			_play_town_animation(WALK_ANIMATION, cycle_time / maxf(walk_cycle_distance, 0.05))
+			_animation_player.advance(0.0)
+
+	var old_position := position
+	position = position.move_toward(_wander_target, wander_speed * delta)
+	var horizontal_motion := Vector2(position.x - old_position.x, position.z - old_position.z)
+	if not horizontal_motion.is_zero_approx():
+		$Visuals.rotation.y = atan2(direction.x, direction.z)
+	# A full walk cycle consumes one stride's worth of horizontal travel.
+	_animation_player.advance(horizontal_motion.length())
+	if position == _wander_target:
 		_going_out = not _going_out
 		_wander_target = _wander_start + wander_offset if _going_out else _wander_start
 		_wander_wait = 3.0
 		_walking = false
-		_play_town_animation("anim0")
-		return
-	if not _walking:
-		_walking = true
-		_play_town_animation("anim25")
-	$Visuals.rotation.y = atan2(direction.x, direction.z)
-	position = position.move_toward(_wander_target, wander_speed * delta)
+		_play_town_animation(IDLE_ANIMATION)
 
-func _play_town_animation(clip: String) -> void:
-	var animation_name := "town/" + clip
+func _play_town_animation(animation_name: String, speed := 1.0) -> void:
 	if _animation_player.has_animation(animation_name):
-		_animation_player.play(animation_name, 0.15)
+		_animation_player.play(animation_name, 0.15, speed)
 
 func on_interact(player: Node3D) -> void:
 	var tree := get_tree()

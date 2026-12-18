@@ -1,0 +1,72 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Assets/PSX_Modular_Medieval/Building blocks/plaster_wall_alt.glb" id="Module_plaster_wall_alt"]
+[ext_resource type="PackedScene" path="res://Assets/PSX_Modular_Medieval/Roofs/roof_red_square.glb" id="Module_roof_red_square"]
+[ext_resource type="PackedScene" path="res://Assets/PSX_Modular_Medieval/Decorations/door_wood.glb" id="Module_door_wood"]
+[ext_resource type="PackedScene" path="res://Assets/PSX_Modular_Medieval/Decorations/window_rectangle.glb" id="Module_window_rectangle"]
+[ext_resource type="PackedScene" path="res://Assets/PSX_Modular_Medieval/Decorations/window_square.glb" id="Module_window_square"]
+[ext_resource type="PackedScene" path="res://Assets/PSX_Modular_Medieval/Market/market_stall_yelow.glb" id="Module_market_stall_yelow"]
+[ext_resource type="PackedScene" path="res://Assets/PSX_Modular_Medieval/Market/crate_apples.glb" id="Module_crate_apples"]
+[ext_resource type="PackedScene" path="res://Assets/PSX_Modular_Medieval/Market/crate.glb" id="Module_crate"]
+[ext_resource type="PackedScene" path="res://Assets/PSX_Modular_Medieval/Market/jutesack_closed.glb" id="Module_jutesack_closed"]
+
+[sub_resource type="BoxShape3D" id="WallsShape"]
+size = Vector3(4.85, 3.5, 4.18)
+
+[sub_resource type="BoxShape3D" id="MarketStallShape"]
+size = Vector3(1.55, 1.34, 1.3)
+
+[node name="ModularGeneralShop" type="Node3D"]
+
+[node name="Shop" parent="." instance=ExtResource("Module_plaster_wall_alt")]
+position = Vector3(-2.425, 0, 2.09)
+scale = Vector3(1.2125, 1.02, 1.045)
+
+[node name="Roof" parent="." instance=ExtResource("Module_roof_red_square")]
+position = Vector3(-2.425, 3.06, 2.09)
+scale = Vector3(1.2125, 0.76, 1.045)
+
+[node name="FrontDoor" parent="." instance=ExtResource("Module_door_wood")]
+position = Vector3(0.16, 0, 2.24)
+scale = Vector3(0.87, 0.95, 1)
+
+[node name="DisplayWindow" parent="." instance=ExtResource("Module_window_rectangle")]
+position = Vector3(-1.51, 0.83, 2.19)
+scale = Vector3(0.97, 0.86, 1)
+
+[node name="FrontWindow" parent="." instance=ExtResource("Module_window_square")]
+position = Vector3(1.58, 1.37, 2.17)
+scale = Vector3(0.91, 0.91, 1)
+
+[node name="RoadsideWindow" parent="." instance=ExtResource("Module_window_rectangle")]
+position = Vector3(2.52, 0.92, -0.4)
+rotation = Vector3(0, 1.570796, 0)
+scale = Vector3(0.95, 0.88, 1)
+
+[node name="MarketCanopy" parent="." instance=ExtResource("Module_market_stall_yelow")]
+position = Vector3(-4.44, 0.075, 2.43)
+scale = Vector3(0.47, 0.8, 0.67)
+
+[node name="AppleCrate" parent="." instance=ExtResource("Module_crate_apples")]
+position = Vector3(-3.56, 0.25, 2.48)
+scale = Vector3(1.08, 1.22, 1.08)
+
+[node name="StackedCrate" parent="." instance=ExtResource("Module_crate")]
+position = Vector3(-3.56, 0, 2.46)
+scale = Vector3(1.08, 1.04, 1.08)
+
+[node name="Supplies" parent="." instance=ExtResource("Module_jutesack_closed")]
+position = Vector3(-2.56, 0, 2.47)
+scale = Vector3(0.71, 0.71, 0.71)
+
+[node name="Walls" type="StaticBody3D" parent="."]
+position = Vector3(0, 1.75, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="Walls"]
+shape = SubResource("WallsShape")
+
+[node name="MarketStall" type="StaticBody3D" parent="."]
+position = Vector3(-3.43, 0.67, 1.43)
+
+[node name="Collision" type="CollisionShape3D" parent="MarketStall"]
+shape = SubResource("MarketStallShape")

@@ -17,8 +17,13 @@ func _run() -> void:
 	await scene_changed
 	var town := current_scene
 	var player = town.get_node("Player")
-	if town.scene_file_path != Maps.TOWN or town.get_node("Houses").get_children().filter(func(n): return n.scene_file_path.ends_with("town_house.tscn")).size() != 5:
-		return _fail("New Game did not load five houses in town")
+	if town.scene_file_path != Maps.TOWN:
+		return _fail("New Game did not load the town")
+	var building_names := ["inn", "elder_hall", "general_shop", "smithy", "pioneer_cottage"]
+	for index in building_names.size():
+		var house := town.get_node_or_null("Houses/House%d" % (index + 1))
+		if house == null or house.scene_file_path != "res://Scenes/World/TownBuildings/%s.tscn" % building_names[index]:
+			return _fail("Town did not load the modular %s" % building_names[index])
 	if state.equipment["main_weapon"] != "practice_sword" or state.inventory.get("potion") != 5:
 		return _fail("Town did not prepare initial equipment and supplies")
 	if town.can_save_game(player):
