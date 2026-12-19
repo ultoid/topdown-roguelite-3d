@@ -29,11 +29,10 @@ func _ready() -> void:
     var source := mesh.get_active_material(surface) as StandardMaterial3D
     if not source: continue
     var ghost := source.duplicate() as StandardMaterial3D
-    ghost.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-    ghost.albedo_color = Color(0.61, 0.9, 1.0, 0.55)
+    ghost.albedo_color = Color(0.71, 0.9, 1.0)
     ghost.emission_enabled = true
-    ghost.emission = Color(0.16, 0.62, 0.95)
-    ghost.emission_energy_multiplier = 0.55
+    ghost.emission = Color(0.10, 0.48, 0.83)
+    ghost.emission_energy_multiplier = 0.38
     mesh.set_surface_override_material(surface, ghost)
    mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
  if animation_player and animation_player.has_animation("anim0"):
@@ -46,7 +45,7 @@ func _process(delta: float) -> void:
  visuals.position.y = hover_height + sin(hover_time * hover_speed) * hover_amplitude
  if not is_instance_valid(nearby_player):
   nearby_player = get_tree().get_first_node_in_group("Player") as Node3D
- interaction_prompt.visible = is_instance_valid(nearby_player) and not get_tree().paused and nearby_player._get_closest_interactable() == self
+ interaction_prompt.visible = is_instance_valid(nearby_player) and nearby_player.can_process() and nearby_player._get_closest_interactable() == self
 
 func on_interact(player: Node3D) -> void:
  if Engine.is_editor_hint() or get_tree().paused or not is_instance_valid(player): return

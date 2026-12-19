@@ -16,8 +16,9 @@ func _ready() -> void:
 	$Menu/NewGame.grab_focus()
 
 func _on_new_game() -> void:
-	Global.start_town_game()
-	_enter_map(Maps.TOWN)
+	if Maps.go(get_tree(), Maps.TOWN) == OK:
+		Global.start_new_game()
+		Global.current_class = ""
 
 func _on_load_game() -> void:
 	var result := Global.load_selected_checkpoint()

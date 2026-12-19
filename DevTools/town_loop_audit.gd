@@ -24,6 +24,29 @@ func _run() -> void:
 		var house := town.get_node_or_null("Houses/House%d" % (index + 1))
 		if house == null or house.scene_file_path != "res://Scenes/World/TownBuildings/%s.tscn" % building_names[index]:
 			return _fail("Town did not load the modular %s" % building_names[index])
+	var intro = town.get_node("TownIntro")
+	Engine.time_scale = 4.0
+	var intro_timeout := create_timer(35.0)
+	while not is_instance_valid(intro.continue_button) and intro_timeout.time_left > 0:
+		await process_frame
+	if not is_instance_valid(intro.continue_button):
+		return _fail("Elder dialogue did not open")
+	intro.continue_button.pressed.emit()
+	intro.continue_button.pressed.emit()
+	var menu := intro.get_node_or_null("ClassChangerMenu")
+	if not menu or not menu.selection_required:
+		return _fail("Elder did not require a class choice")
+	menu.btn_fighter.pressed.emit()
+	while not intro.dialogue.visible and intro_timeout.time_left > 0:
+		await process_frame
+	if not intro.dialogue.visible or not intro.dialogue_text.text.contains("Gua Minotaur"):
+		return _fail("Elder did not explain the dungeon")
+	intro.continue_button.pressed.emit()
+	while town.has_node("TownIntro") and intro_timeout.time_left > 0:
+		await process_frame
+	Engine.time_scale = 1.0
+	if town.has_node("TownIntro") or not player.can_process():
+		return _fail("Town intro did not return control to the player")
 	if state.equipment["main_weapon"] != "practice_sword" or state.inventory.get("potion") != 5:
 		return _fail("Town did not prepare initial equipment and supplies")
 	if town.can_save_game(player):

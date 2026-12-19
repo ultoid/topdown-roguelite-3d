@@ -402,7 +402,7 @@ light_energy = 2.6
 [node name="Inn" type="Node3D" parent="." unique_id=1302463358 groups=["Interactable"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.25, 1.26872, -4.8)
 script = ExtResource("Npc")
-display_name = "Rana · Penginapan"
+display_name = "Julia"
 dialogue = "Singgahlah sebentar. Beristirahat di sini memulihkan HP, MP, dan EP."
 role = 1
 
@@ -412,7 +412,7 @@ role = 1
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, 0)
 billboard = 1
 modulate = Color(1, 0.92, 0.76, 1)
-text = "Rana · Penginapan"
+text = "Julia"
 font_size = 38
 outline_size = 8
 
@@ -427,7 +427,7 @@ shape = SubResource("InnShape")
 [node name="Elder" type="Node3D" parent="." unique_id=834984589 groups=["Interactable"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.65, 1.09097, -4.7)
 script = ExtResource("Npc")
-display_name = "Tetua Jati · Ganti Class"
+display_name = "Elder Marcus"
 role = 2
 
 [node name="Visuals" parent="Elder" unique_id=661204113 instance=ExtResource("elder")]
@@ -436,7 +436,7 @@ role = 2
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, 0)
 billboard = 1
 modulate = Color(1, 0.92, 0.76, 1)
-text = "Tetua Jati · Ganti Class"
+text = "Elder Marcus"
 font_size = 38
 outline_size = 8
 
@@ -451,7 +451,7 @@ shape = SubResource("ElderShape")
 [node name="GeneralShop" type="Node3D" parent="." unique_id=933790999 groups=["Interactable"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.3, 0.48624, 5.3)
 script = ExtResource("Npc")
-display_name = "Bima · Toko Umum"
+display_name = "Brandon"
 role = 3
 
 [node name="Visuals" parent="GeneralShop" unique_id=727437825 instance=ExtResource("man")]
@@ -460,7 +460,7 @@ role = 3
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, 0)
 billboard = 1
 modulate = Color(1, 0.92, 0.76, 1)
-text = "Bima · Toko Umum"
+text = "Brandon"
 font_size = 38
 outline_size = 8
 
@@ -475,7 +475,7 @@ shape = SubResource("GeneralShopShape")
 [node name="Armorer" type="Node3D" parent="." unique_id=1215388007 groups=["Interactable"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.05, 0.55269, 5.4)
 script = ExtResource("Npc")
-display_name = "Tegar · Senjata & Armor"
+display_name = "Lucas"
 role = 4
 
 [node name="Visuals" parent="Armorer" unique_id=291361761 instance=ExtResource("man")]
@@ -484,7 +484,7 @@ role = 4
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, 0)
 billboard = 1
 modulate = Color(1, 0.92, 0.76, 1)
-text = "Tegar · Senjata & Armor"
+text = "Lucas"
 font_size = 38
 outline_size = 8
 
@@ -499,7 +499,7 @@ shape = SubResource("ArmorerShape")
 [node name="Guard" type="Node3D" parent="." unique_id=777128072 groups=["Interactable"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.25, 1.2561, -13.7)
 script = ExtResource("Npc")
-display_name = "Raka · Penjaga Dungeon"
+display_name = "Aurelius"
 dialogue = "Gua di utara menuju dungeon Minotaur. Kalahkan semua musuh untuk membuka ruang boss. Siap berangkat?"
 role = 5
 
@@ -509,7 +509,7 @@ role = 5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, 0)
 billboard = 1
 modulate = Color(1, 0.92, 0.76, 1)
-text = "Raka · Penjaga Dungeon"
+text = "Aurelius"
 font_size = 38
 outline_size = 8
 
@@ -533,8 +533,8 @@ role = 5
 [node name="VillagerWoman" type="Node3D" parent="." unique_id=1649332909 groups=["Interactable"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, -0.2889, 11)
 script = ExtResource("Npc")
-display_name = "Sari · Warga Desa"
-dialogue = "Kalau jalan ke utara, ikuti lentera sampai ke gua. Rana bisa membantumu beristirahat sebelum berangkat."
+display_name = "Sheila"
+dialogue = "Kalau jalan ke utara, ikuti lentera sampai ke gua. Julia bisa membantumu beristirahat sebelum berangkat."
 wander_offset = Vector3(1.2, -0.25486, 0)
 walk_cycle_distance = 0.62
 
@@ -544,7 +544,7 @@ walk_cycle_distance = 0.62
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, 0)
 billboard = 1
 modulate = Color(1, 0.92, 0.76, 1)
-text = "Sari · Warga Desa"
+text = "Sheila"
 font_size = 38
 outline_size = 8
 
@@ -559,8 +559,8 @@ shape = SubResource("VillagerWomanShape")
 [node name="VillagerMan" type="Node3D" parent="." unique_id=517804921 groups=["Interactable"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.95, -0.02863, 15)
 script = ExtResource("Npc")
-display_name = "Damar · Warga Desa"
-dialogue = "Tetua Jati biasa menunggu di depan balai. Dia bisa membantumu ganti class sebelum pergi ke dungeon."
+display_name = "Dickson"
+dialogue = "Elder Marcus biasa menunggu di depan balai. Dia bisa membantumu ganti class sebelum pergi ke dungeon."
 wander_offset = Vector3(-1.2, -0.00473, 0)
 walk_cycle_distance = 1.08
 
@@ -570,7 +570,7 @@ walk_cycle_distance = 1.08
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, 0)
 billboard = 1
 modulate = Color(1, 0.92, 0.76, 1)
-text = "Damar · Warga Desa"
+text = "Dickson"
 font_size = 38
 outline_size = 8
 
@@ -583,12 +583,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, 0)
 shape = SubResource("VillagerManShape")
 
 [node name="Aria" parent="." unique_id=649908494 instance=ExtResource("Aria")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.25, 0.56, 0.2)
+transform = Transform3D(-0.67149913, 0, 0.7410053, 0, 1, 0, -0.7410053, 0, -0.67149913, 3.25, 1.44522, -14.067016)
 service = 4
 spirit = true
 
 [node name="SpiritLight" type="OmniLight3D" parent="." unique_id=2095881822]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.25, 2.01, 0.2)
+transform = Transform3D(-0.6714992, 0, 0.74100536, 0, 1, 0, -0.74100536, 0, -0.6714992, 3.25, 2.89522, -14.067016)
 light_color = Color(0.36, 0.78, 1, 1)
 light_energy = 1.75
 omni_range = 4.2

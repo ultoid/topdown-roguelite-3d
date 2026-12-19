@@ -2,8 +2,10 @@ extends CanvasLayer
 
 var dungeon: Node3D
 var player: Node3D
-var notice: Label
-var help: Label
+@onready var panel: PanelContainer = $ObjectivePanel
+@onready var notice: Label = $ObjectivePanel/Content/Notice
+@onready var help: Label = $ObjectivePanel/Content/ControlHelp
+@onready var help_hint: Label = $ObjectivePanel/Content/HelpHint
 var result: Label
 var debug_panel: PanelContainer
 var time_left := 0.0
@@ -18,20 +20,16 @@ var start_tile := Vector2i(0, 10)
 func _ready() -> void:
 	dungeon = get_parent()
 	player = dungeon.get_node("Player")
-	notice = _create_label("Notice", 330, 190, 950, 260, 24)
-	help = _create_label("ControlHelp", 380, 265, 900, 385, 21)
-	help.hide()
 	result = _create_label("Victory", 390, 270, 890, 405, 26)
 	result.hide()
-	var help_hint := _create_label("HelpHint", 450, 58, 830, 88, 16)
-	help_hint.text = "F1: Bantuan dungeon"
+	for label in [notice, help, help_hint]:
+		label.visibility_changed.connect(panel.reset_size, CONNECT_DEFERRED)
 	if OS.has_feature("debug"):
-		help_hint.text += "  |  `: Debug"
 		_build_debug_menu()
 
 func start_run(checkpoint_notice: String) -> void:
 	start_tile = $Minimap.player_tile
-	var notice_text := "BERSIHKAN DUNGEON\nKalahkan semua musuh untuk membuka ruang boss.\nGerak: %s / %s / %s / %s" % [_binding("move_up"), _binding("move_left"), _binding("move_down"), _binding("move_right")]
+	var notice_text := "Gerak: %s / %s / %s / %s" % [_binding("move_up"), _binding("move_left"), _binding("move_down"), _binding("move_right")]
 	if not checkpoint_notice.is_empty():
 		notice_text = checkpoint_notice + "\n" + notice_text
 	_show_notice(notice_text, 7.0, 1)
@@ -140,7 +138,9 @@ func _process(delta: float) -> void:
 
 func _binding(action: String) -> String:
 	var events := InputMap.action_get_events(action)
-	return events[0].as_text() if not events.is_empty() else "Belum diatur"
+	if events.is_empty():
+		return "Belum diatur"
+	return events[0].as_text().trim_suffix(" (Physical)").trim_suffix(" - Physical")
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not dungeon.run_started or dungeon.completed or dungeon.failed:
@@ -153,8 +153,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		if help.visible:
 			help.hide()
 		else:
-			help.text = "BANTUAN DUNGEON\nGerak: %s / %s / %s / %s\nSerang: %s  |  Serangan kuat: %s\nRoll: arah + %s\nKalahkan semua musuh, lalu boss.\nF1: Tutup bantuan" % [_binding("move_up"), _binding("move_left"), _binding("move_down"), _binding("move_right"), _binding("basic_attack"), _binding("charge_attack"), _binding("jump")]
+			help.text = "Gerak: %s / %s / %s / %s\nSerang: %s\nSerangan kuat: %s\nRoll: arah + %s" % [_binding("move_up"), _binding("move_left"), _binding("move_down"), _binding("move_right"), _binding("basic_attack"), _binding("charge_attack"), _binding("jump")]
 			help.show()
+		help_hint.text = "F1  Tutup bantuan" if help.visible else "F1  Bantuan"
 		get_viewport().set_input_as_handled()
 
 func _show_notice(message: String, seconds: float, priority: int) -> void:
@@ -166,14 +167,17 @@ func _show_notice(message: String, seconds: float, priority: int) -> void:
 	notice_priority = priority
 
 func boss_unlocked() -> void:
-	_show_notice("RUANG BOSS TERBUKA!\nPergi ke ruang utara dan kalahkan Minotaur.", 6.0, 3)
+	_show_notice("Gerbang telah terbuka.", 6.0, 3)
 
 func show_victory(exp_amount: int, coin_amount: int) -> void:
-	notice.hide()
-	help.hide()
+	_hide_guidance()
 	result.text = "DUNGEON SELESAI!\nHadiah: %d EXP + %d koin" % [exp_amount, coin_amount]
 	result.show()
 
 func show_defeat() -> void:
+	_hide_guidance()
+
+func _hide_guidance() -> void:
 	notice.hide()
 	help.hide()
+	help_hint.hide()

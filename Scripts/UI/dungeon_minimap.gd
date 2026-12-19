@@ -1,9 +1,9 @@
 extends Control
 
-const TILE_PIXELS := 6.0
+const TILE_PIXELS := 4.5
 const MAP_MIN := Vector2i(-13, -13)
 const MAP_SIZE := 27
-const PADDING := Vector2(10, 30)
+const PADDING := Vector2(8, 22)
 
 var dungeon: Node3D
 var player: Node3D
@@ -69,9 +69,9 @@ func _reveal_at(tile: Vector2i) -> void:
 
 func _draw() -> void:
 	var map_extent := Vector2.ONE * MAP_SIZE * TILE_PIXELS
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.035, 0.04, 0.055, 0.86))
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.6, 0.47, 0.32, 0.85), false, 2.0)
-	draw_string(ThemeDB.fallback_font, Vector2(10, 20), "PETA", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(0.95, 0.87, 0.72))
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0.035, 0.045, 0.065, 0.90))
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0.46, 0.49, 0.54, 0.8), false, 1.0)
+	draw_string(get_theme_font("font", "Label"), Vector2(8, 15), "PETA", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.95, 0.87, 0.72))
 	draw_rect(Rect2(PADDING, map_extent), Color(0.07, 0.08, 0.1, 0.9))
 	for tile: Vector2i in revealed:
 		var at := PADDING + Vector2(tile - MAP_MIN) * TILE_PIXELS

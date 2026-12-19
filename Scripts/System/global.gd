@@ -141,6 +141,9 @@ func give_dungeon_starter_kit(character_class: String) -> void:
 
 func start_town_game() -> void:
 	start_new_game()
+	give_town_starter_kit()
+
+func give_town_starter_kit() -> void:
 	inventory.clear()
 	give_dungeon_starter_kit(current_class)
 	for character_class in STARTER_WEAPONS:

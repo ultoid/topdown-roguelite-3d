@@ -35,7 +35,7 @@ var floor_tiles: Dictionary = {}
 var random := RandomNumberGenerator.new()
 
 @onready var player = $Player
-@onready var objective: Label = $DungeonUI/Objective
+@onready var objective: Label = $DungeonUI/ObjectivePanel/Content/Objective
 
 func _enter_tree() -> void:
 	if not story_enabled:
@@ -58,7 +58,7 @@ func _ready() -> void:
 		var safe_zone := preload("res://Scripts/World/safe_zone_visual.gd").new()
 		add_child(safe_zone)
 		safe_zone.global_position = $Aria.global_position
-		safe_zone.setup(SAVE_ZONE_RADIUS)
+		safe_zone.setup(SAVE_ZONE_RADIUS, can_save_game.bind(player))
 		player._cam3d.global_position = player.global_position + player._cam_offset
 	$DungeonUI/Minimap.setup(self, player)
 	player.player_died.connect(_on_player_died)
@@ -129,22 +129,20 @@ func _process(_delta: float) -> void:
 	if not run_started or completed or failed or player.current_health <= 0 or player.is_dead:
 		return
 	if boss_room_open and not boss_intro_started:
-		objective.text = "Ruang boss terbuka di utara"
+		objective.text = "Pergi ke ruang boss di utara"
 		var local_player: Vector3 = to_local(player.global_position)
 		var center: Vector3 = _world_tile(BOSS_ROOM * ROOM_SPACING)
 		if absf(local_player.x - center.x) <= 9.0 and absf(local_player.z - center.z) <= 8.0:
 			_start_boss_intro()
 		return
 	if is_instance_valid(boss):
-		var hud := get_node_or_null("BossHUD") as CanvasLayer
-		objective.visible = not is_instance_valid(hud) or not hud.visible
-		objective.text = "Ruang boss terbuka di utara"
+		objective.text = "Kalahkan Minotaur"
 		return
 	enemies = enemies.filter(func(enemy): return is_instance_valid(enemy) and not enemy.is_dead and not enemy.is_queued_for_deletion())
 	if enemies.is_empty():
 		_open_boss_room()
 	else:
-		objective.text = "Kalahkan semua musuh  |  Tersisa: %d" % enemies.size()
+		objective.text = "Kalahkan semua musuh\n%d musuh tersisa" % enemies.size()
 
 func _world_tile(tile: Vector2i) -> Vector3:
 	return Vector3(tile.x * TILE_SIZE, 0, tile.y * TILE_SIZE)
@@ -269,10 +267,9 @@ func _on_boss_died() -> void:
 	if completed or failed or player.is_dead or player.current_health <= 0:
 		return
 	completed = true
-	objective.show()
 	player.add_exp(REWARD_EXP)
 	player.add_coin(REWARD_COINS)
-	objective.text = "DUNGEON SELESAI!  |  Hadiah: %d EXP + %d koin" % [REWARD_EXP, REWARD_COINS]
+	objective.text = "Dungeon selesai"
 	$DungeonUI.show_victory(REWARD_EXP, REWARD_COINS)
 	if story_enabled:
 		player.velocity = Vector3.ZERO

@@ -1,7 +1,11 @@
-extends CanvasLayer
+﻿extends CanvasLayer
 
 var player_ref: Node = null
 var reward_notifications: VBoxContainer
+var portrait_view: SubViewport
+var portrait_model: Node3D
+var portrait_equipment := {}
+var stat_labels := {}
 
 @onready var health_bar = get_node_or_null("HealthBar")
 @onready var energy_bar = get_node_or_null("EnergyBar")
@@ -34,7 +38,7 @@ var reward_notifications: VBoxContainer
 ]
 
 func _ready():
-	
+	_build_hud_layout()
 	update_class_ui()
 	_set_skill_icon("DashIcon", "dash")
 	_set_skill_icon("HeavyIcon", "heavy")
@@ -49,8 +53,8 @@ func show_pickup_reward(message: String, color: Color) -> void:
 		reward_notifications.anchor_right = 1.0
 		reward_notifications.offset_left = -350.0
 		reward_notifications.offset_right = -20.0
-		reward_notifications.offset_top = 235.0
-		reward_notifications.offset_bottom = 235.0
+		reward_notifications.offset_top = 300.0
+		reward_notifications.offset_bottom = 300.0
 		reward_notifications.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		reward_notifications.add_theme_constant_override("separation", 4)
 		add_child(reward_notifications)
@@ -138,8 +142,11 @@ func _process(delta):
 		if players.size() > 0:
 			player_ref = players[0]
 			_connect_to_player()
+			_refresh_portrait()
 			
-	if player_ref:
+	if is_instance_valid(player_ref):
+		if portrait_equipment != Global.equipment:
+			_refresh_portrait()
 		if dash_cooldown_rect:
 			var dash_lbl = dash_cooldown_rect.get_parent().get_node_or_null("CdText")
 			if not dash_lbl:
@@ -342,7 +349,7 @@ func _update_quick_skills():
 					if not lock_label:
 						lock_label = Label.new()
 						lock_label.name = "LockLabel"
-						lock_label.text = "🔒"
+						lock_label.text = "ðŸ”’"
 						lock_label.set_anchors_preset(Control.PRESET_CENTER)
 						lock_label.add_theme_font_size_override("font_size", 14)
 						lock_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -356,16 +363,19 @@ func _on_health_changed(current: int, maximum: int):
 	if health_bar:
 		health_bar.max_value = maximum
 		health_bar.value = current
+		stat_labels.get("HP").text = "HP  %d / %d" % [current, maximum]
 
 func _on_mana_changed(current: int, maximum: int):
 	if mana_bar:
 		mana_bar.max_value = maximum
 		mana_bar.value = current
+		stat_labels.get("MP").text = "MP  %d / %d" % [current, maximum]
 
 func _on_energy_changed(current: float, maximum: float):
 	if energy_bar:
 		energy_bar.max_value = maximum
 		energy_bar.value = current
+		stat_labels.get("EP").text = "EP  %d / %d" % [current, maximum]
 
 
 func _on_exp_changed(current: int, maximum: int, level: int):
@@ -387,7 +397,7 @@ func update_class_ui():
 	if get_node_or_null("/root/Global"):
 		var cls = Global.current_class
 		if cls == "":
-			if class_label: class_label.text = "Class: None"
+			if class_label: class_label.text = "Tanpa kelas"
 			if class_exp_bar:
 				class_exp_bar.max_value = 1
 				class_exp_bar.value = 0
@@ -395,10 +405,148 @@ func update_class_ui():
 				class_level_label.text = "No Class"
 			return
 			
-		if class_label: class_label.text = "Class: " + cls.capitalize()
+		if class_label: class_label.text = cls.capitalize()
 		if class_exp_bar:
 			class_exp_bar.max_value = Global.class_max_exp[cls]
 			class_exp_bar.value = Global.class_exp[cls]
 		if class_level_label:
 			class_level_label.text = cls.capitalize() + " Lv." + str(Global.class_levels[cls])
+
+
+
+func _panel_style(color: Color, border: Color, radius: int = 4) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = color
+	style.border_color = border
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(radius)
+	return style
+
+func _build_hud_layout() -> void:
+	var gold := Color(0.46, 0.49, 0.54, 0.8)
+	var dark := Color(0.035, 0.045, 0.065, 0.87)
+	var frame := Panel.new()
+	frame.name = "CharacterFrame"
+	frame.offset_left = 12
+	frame.offset_top = 12
+	frame.offset_right = 350
+	frame.offset_bottom = 111
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_theme_stylebox_override("panel", _panel_style(dark, gold, 8))
+	add_child(frame)
+	move_child(frame, 0)
+	var portrait := SubViewportContainer.new()
+	portrait.name = "Portrait"
+	portrait.position = Vector2(18, 18)
+	portrait.size = Vector2(80, 85)
+	portrait.stretch = true
+	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(portrait)
+	portrait_view = SubViewport.new()
+	portrait_view.size = Vector2i(192, 200)
+	portrait_view.own_world_3d = true
+	portrait_view.transparent_bg = true
+	portrait_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	portrait.add_child(portrait_view)
+	var light := DirectionalLight3D.new()
+	light.rotation_degrees = Vector3(-25, -25, 0)
+	light.light_energy = 1.5
+	portrait_view.add_child(light)
+	var camera := Camera3D.new()
+	camera.position = Vector3(0, 1.52, 2.4)
+	camera.fov = 28
+	portrait_view.add_child(camera)
+	camera.look_at(Vector3(0, 1.42, 0), Vector3.UP)
+	camera.current = true
+	class_label.position = Vector2(108, 18)
+	class_label.size = Vector2(170, 20)
+	level_label.anchor_top = 0
+	level_label.anchor_bottom = 0
+	level_label.position = Vector2(286, 18)
+	level_label.size = Vector2(52, 20)
+	for label in [class_label, level_label, class_level_label]:
+		label.add_theme_font_size_override("font_size", 14)
+	for entry in [[health_bar, "HP", Color(0.68, 0.14, 0.12)], [mana_bar, "MP", Color(0.16, 0.37, 0.72)], [energy_bar, "EP", Color(0.72, 0.55, 0.17)]]:
+		var bar: ProgressBar = entry[0]
+		var index: int = stat_labels.size()
+		bar.position = Vector2(108, 41 + index * 20)
+		bar.size = Vector2(228, 16)
+		bar.modulate = Color.WHITE
+		bar.add_theme_stylebox_override("background", _panel_style(Color(0.04, 0.04, 0.05, 0.95), gold, 3))
+		bar.add_theme_stylebox_override("fill", _panel_style(entry[2], entry[2].lightened(0.25), 3))
+		var label := Label.new()
+		label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		label.add_theme_font_size_override("font_size", 11)
+		label.add_theme_constant_override("outline_size", 2)
+		bar.add_child(label)
+		stat_labels[entry[1]] = label
+	$StatusIconManager.offset_top = 120
+	$StatusIconManager.offset_bottom = 170
+	for i in range(8):
+		var slot: Panel = get_node("SkillSlot%d" % i)
+		var x := -287.0 + i * 45.0 if i < 4 else 112.0 + (i - 4) * 45.0
+		slot.offset_left = x
+		slot.offset_right = x + 40
+		slot.offset_top = -70
+		slot.offset_bottom = -30
+		slot.add_theme_stylebox_override("panel", _panel_style(dark, gold))
+		for label in [slot.get_node("HotkeyLabel"), slot.get_node("NameLabel")]:
+			label.add_theme_font_size_override("font_size", 11)
+			label.add_theme_constant_override("outline_size", 2)
+	for i in range(4):
+		var slot: Panel = get_node("ItemSlot%d" % i)
+		slot.anchor_left = 0.5
+		slot.anchor_right = 0.5
+		slot.offset_left = 112 + i * 45
+		slot.offset_right = 152 + i * 45
+		slot.offset_top = -118
+		slot.offset_bottom = -78
+		slot.add_theme_stylebox_override("panel", _panel_style(dark, gold))
+		for label in [slot.get_node("HotkeyLabel"), slot.get_node("NameLabel")]:
+			label.add_theme_font_size_override("font_size", 11)
+			label.add_theme_constant_override("outline_size", 2)
+
+func _refresh_portrait() -> void:
+	if not is_instance_valid(player_ref) or not is_instance_valid(portrait_view):
+		return
+	var source := player_ref.get_node_or_null("visual_player") as Node3D
+	if not source:
+		return
+	if is_instance_valid(portrait_model):
+		portrait_model.queue_free()
+	portrait_equipment = Global.equipment.duplicate(true)
+	portrait_model = preload("res://Scenes/Entities/luneth_visual.tscn").instantiate() as Node3D
+	_sync_portrait_visibility(source, portrait_model)
+	portrait_model.rotation = Vector3.ZERO
+	portrait_model.position = Vector3.ZERO
+	_disable_portrait_scripts(portrait_model)
+	portrait_view.add_child(portrait_model)
+	var animation := portrait_model.get_node_or_null("AnimationPlayer") as AnimationPlayer
+	if animation and animation.has_animation("base/idle"):
+		var library := AnimationLibrary.new()
+		var idle := animation.get_animation("base/idle").duplicate() as Animation
+		idle.loop_mode = Animation.LOOP_LINEAR
+		library.add_animation("idle", idle)
+		animation.add_animation_library("portrait", library)
+		animation.play("portrait/idle")
+
+func _disable_portrait_scripts(node: Node) -> void:
+	if node.get_script():
+		node.set_script(null)
+	if node is CollisionObject3D:
+		node.collision_layer = 0
+		node.collision_mask = 0
+	for child in node.get_children():
+		_disable_portrait_scripts(child)
+
+
+func _sync_portrait_visibility(source: Node, target: Node) -> void:
+	if source is Node3D and target is Node3D:
+		target.visible = source.visible
+	for child in target.get_children():
+		var original := source.get_node_or_null(NodePath(str(child.name)))
+		if original:
+			_sync_portrait_visibility(original, child)
 

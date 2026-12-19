@@ -73,8 +73,10 @@ func _run() -> void:
  await process_frame
  current_scene.get_node("Menu/NewGame").pressed.emit()
  await scene_changed
- if current_scene.scene_file_path != TOWN or globals.coins != 0 or globals.level != 1 or globals.equipment["main_weapon"] != "practice_sword":
-  return _fail("New Game did not start in town with the starter character")
+ if current_scene.scene_file_path != TOWN or globals.coins != 0 or globals.level != 1 or not globals.current_class.is_empty() or globals.equipment["main_weapon"] != "":
+  return _fail("New Game did not start in town with a fresh character awaiting class choice")
+ if not current_scene.has_node("TownIntro") or current_scene.get_node("Player").can_process() or root.get_node("PlayerHUD").visible:
+  return _fail("New Game did not start the town intro before enabling gameplay")
  if not FileAccess.file_exists(save_path):
   return _fail("New Game removed the previous save")
  var saved = globals.CharacterSave.read_checkpoint(save_path, globals)
