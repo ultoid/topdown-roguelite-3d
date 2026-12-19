@@ -82,7 +82,7 @@ vframes = 137
 frame = 1130
 script = ExtResource("3_skilldata")
 skill_name = "Fatal Blow"
-description = "Serangan kejut mematikan dengan efek knockout."
+description = "Terjang satu musuh dalam jarak 5 m, hantam dengan gagang pedang, lalu mundur ke posisi awal. Benturan mendorong musuh sejauh 2 m."
 max_level = 10
 ep_costs = Array[int]([30, 30, 30, 30, 30, 30, 30, 30, 30, 30])
 cooldowns = Array[float]([10.0, 9.5, 9.0, 8.5, 8.0, 7.5, 7.0, 6.5, 6.0, 5.0])
@@ -97,7 +97,7 @@ vframes = 137
 frame = 1132
 script = ExtResource("3_skilldata")
 skill_name = "Impact Wave"
-description = "Meluncurkan gelombang tanah ke arah musuh."
+description = "Menebas mendatar dan meluncurkan satu gelombang energi berbentuk sabit ke depan."
 max_level = 5
 ep_costs = Array[int]([50, 50, 50, 50, 50])
 cooldowns = Array[float]([10.0, 9.0, 8.0, 7.0, 5.0])
@@ -547,6 +547,7 @@ ep_costs = Array[int]([25, 25, 25, 25, 25])
 cooldowns = Array[float]([15.0, 13.0, 11.0, 9.0, 8.0])
 cast_times = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0])
 damages = Array[int]([150, 200, 260, 330, 420])
+crit_chances = Array[float]([1.0])
 ranges = Array[float]([5.0, 5.0, 5.0, 5.0, 5.0])
 
 [node name="phantom_flurry" type="Sprite2D" parent="Scout" unique_id=1771431185]

@@ -6,6 +6,7 @@ class_name ArrowProjectile
 @export var max_distance: float = 10.0
 
 var direction: Vector3 = Vector3.ZERO
+var roll_critical: Callable
 var atk_elements: Array = ["netral"]
 var distance_traveled: float = 0.0
 
@@ -60,12 +61,14 @@ func _on_area_entered(area):
 func _deal_damage(enemy_node):
 	if not is_queued_for_deletion() and enemy_node.has_method("take_damage"):
 		queue_free()
+		var hit_elements := atk_elements.duplicate()
+		var hit_damage: int = roll_critical.call(damage, hit_elements) if roll_critical.is_valid() else damage
 		var hurtbox := enemy_node.get_node_or_null("Hurtbox") as EnemyHurtbox
 		if hurtbox:
-			if not hurtbox.receive_hit(damage, global_position, atk_elements):
+			if not hurtbox.receive_hit(hit_damage, global_position, hit_elements):
 				return
 		else:
-			enemy_node.take_damage(damage, global_position, atk_elements)
+			enemy_node.take_damage(hit_damage, global_position, hit_elements)
 		
 		preload("res://Scripts/Enemy/enemy_detection.gd").alert_from_projectile(enemy_node)
 		var players = get_tree().get_nodes_in_group("Player")

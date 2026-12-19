@@ -9,11 +9,19 @@ const KICK_LEAP_STOP_DISTANCE := 1.1
 const STAFF_BASIC_RANGE := 10.0
 const STAFF_HEAVY_MP := 30
 const STAFF_BASIC_SPEED := 60.0 / 3.6
+const CYCLONE_HIT_INTERVAL := 0.25
+const FATAL_BLOW_RANGE := 5.0
+const FATAL_BLOW_REACH := 1.25
+const FATAL_BLOW_PUSH_DISTANCE := 2.0
 const MAGIC_PROJECTILE := preload("res://Scenes/Skills/mana_projectile.tscn")
 
 # Sequence counter untuk mencegah timer dari serangan lama mengaktifkan hitbox serangan baru
 var _attack_seq: int = 0
 var _staff_shot_pending := false
+var _cyclone_hit_timer := 0.0
+var _cyclone_critical: Callable
+var _cyclone_recovery_time := 0.0
+var _fighter_attack_tween: Tween
 
 func cancel_attack():
 	if player.bow_combat: player.bow_combat.cancel()
@@ -36,7 +44,7 @@ func cancel_attack():
 func _find_kick_target() -> Node3D:
 	return _find_leap_target(KICK_LEAP_RANGE)
 
-func _find_leap_target(max_range: float) -> Node3D:
+func _find_leap_target(max_range: float, aim := Vector3.ZERO) -> Node3D:
 	if not player.is_on_floor():
 		return null
 	var best: Node3D = null
@@ -50,7 +58,8 @@ func _find_leap_target(max_range: float) -> Node3D:
 		var distance := Vector2(offset.x, offset.z).length()
 		if absf(offset.y) > 1.0 or distance > max_range or distance < 0.01:
 			continue
-		if candidate != player.locked_target and distance > best_distance:
+		offset.y = 0.0
+		if candidate != player.locked_target and (distance > best_distance or (not aim.is_zero_approx() and aim.dot(offset.normalized()) < 0.5)):
 			continue
 		var ray := PhysicsRayQueryParameters3D.create(
 			player.global_position + Vector3.UP, candidate.global_position + Vector3.UP, 1,
@@ -71,7 +80,11 @@ func _execute_skill(skill_id: String, data: Dictionary, t_pos: Vector3, indicato
 	var dmg = skill_db.get_skill_val(skill_id, "damages", cur_lvl)
 	var dur = skill_db.get_skill_val(skill_id, "effect_durations", cur_lvl)
 	var aoe = skill_db.get_skill_val(skill_id, "aoe_radiuses", cur_lvl)
-	var crit = skill_db.get_skill_val(skill_id, "crit_chances", cur_lvl)
+	var crit_chance: float = player.critical_chance
+	var skill_chance: float = skill_db.get_skill_val(skill_id, "crit_chances", cur_lvl)
+	if skill_chance > 0.0:
+		crit_chance = skill_chance * 100.0
+	var roll_critical := skill_critical_roll(crit_chance)
 	
 	var el_multiplier = 1.0 + player.elemental_mastery_bonus_pct
 	
@@ -86,11 +99,11 @@ func _execute_skill(skill_id: String, data: Dictionary, t_pos: Vector3, indicato
 	
 	var c_name = Global.current_class
 	if c_name == "apprentice":
-		ApprenticeSkills.execute(player, skill_id, data, t_pos, indicator, cur_lvl, dmg, dur, aoe, crit, el_multiplier)
+		ApprenticeSkills.execute(player, skill_id, data, t_pos, indicator, cur_lvl, dmg, dur, aoe, roll_critical, el_multiplier)
 	elif c_name == "fighter":
-		FighterSkills.execute(player, skill_id, data, t_pos, indicator, cur_lvl, dmg, dur, aoe, crit, el_multiplier)
+		FighterSkills.execute(player, skill_id, data, t_pos, indicator, cur_lvl, dmg, dur, aoe, roll_critical, el_multiplier)
 	elif c_name == "scout":
-		ScoutSkills.execute(player, skill_id, data, t_pos, indicator, cur_lvl, dmg, dur, aoe, crit, el_multiplier)
+		ScoutSkills.execute(player, skill_id, data, t_pos, indicator, cur_lvl, dmg, dur, aoe, roll_critical, el_multiplier)
 
 func level_up():
 	player.player_stats.level_up()
@@ -137,7 +150,7 @@ func _use_skill(slot_index: int):
 		var enemies = get_tree().get_nodes_in_group("Enemy")
 		var cursed_exists = false
 		for e in enemies:
-			if e.get("player.status_manager") and e.status_manager.has_effect("curse"):
+			if e.get("status_manager") and e.status_manager.has_effect("curse"):
 				cursed_exists = true
 				break
 		if not cursed_exists:
@@ -821,7 +834,11 @@ func _start_staff_attack(state: StringName) -> bool:
 
 
 func _roll_critical() -> bool:
-	return randf() * 100.0 < clampf(player.critical_chance, 0.0, 100.0)
+	return _roll_critical_chance(player.critical_chance)
+
+
+static func _roll_critical_chance(chance: float) -> bool:
+	return chance >= 100.0 or randf() * 100.0 < chance
 
 
 func _critical_damage(damage: int) -> int:
@@ -829,10 +846,173 @@ func _critical_damage(damage: int) -> int:
 
 
 func apply_hit_critical(damage: int, elements: Array) -> int:
-	if not _roll_critical():
+	return _apply_critical(damage, elements, player.critical_chance, player.critical_damage_multiplier)
+
+
+func skill_critical_roll(chance: float) -> Callable:
+	# Capture the cast's stats. Each target rolls separately when the hit lands.
+	return _apply_critical.bind(chance, player.critical_damage_multiplier)
+
+
+static func _apply_critical(damage: int, elements: Array, chance: float, multiplier: float) -> int:
+	if not _roll_critical_chance(chance):
 		return damage
 	elements.append("CRITICAL")
-	return _critical_damage(damage)
+	return int(damage * multiplier)
+
+
+func start_fatal_blow(damage: int, roll_critical: Callable) -> void:
+	var start := player.global_position
+	var direction := _ground_aim()
+	var target := _find_leap_target(FATAL_BLOW_RANGE, direction) as CharacterBody3D
+	player.locked_target = null
+	var distance := FATAL_BLOW_RANGE
+	if target:
+		var offset := target.global_position - start
+		offset.y = 0.0
+		direction = offset.normalized()
+		distance = maxf(0.0, offset.length() - 1.0)
+		var origin := start + Vector3.UP
+		var contacts := EnemyHurtbox.melee_contacts(target, origin, direction, FATAL_BLOW_RANGE)
+		for contact in contacts:
+			distance = minf(distance, maxf(0.0, direction.dot(contact - origin) - 0.65))
+	_begin_fighter_attack(&"FatalBlow", direction)
+
+	var clip: Animation = player.animation_player.get_animation(&"fatal_blow/strike")
+	var lunge := clip.get_marker_time(&"lunge")
+	var impact := clip.get_marker_time(&"impact")
+	var retreat := clip.get_marker_time(&"return")
+	var end := start + direction * distance
+	_fighter_attack_tween.tween_interval(lunge)
+	_fighter_attack_tween.tween_method(_move_fatal_blow_to, start, end, impact - lunge).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_fighter_attack_tween.tween_callback(_fatal_blow_impact.bind(weakref(target), direction, damage, roll_critical))
+	_fighter_attack_tween.tween_interval(retreat - impact)
+	_fighter_attack_tween.tween_method(_move_fatal_blow_to, end, start, clip.length - retreat).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_fighter_attack_tween.tween_callback(_finish_fighter_attack)
+
+
+func start_impact_wave(damage: int, slow_duration: float, roll_critical: Callable) -> void:
+	var direction := _ground_aim()
+	if is_instance_valid(player.locked_target) and not player.locked_target.get("is_dead"):
+		var offset: Vector3 = player.locked_target.global_position - player.global_position
+		offset.y = 0.0
+		if not offset.is_zero_approx():
+			direction = offset.normalized()
+	player.locked_target = null
+	_begin_fighter_attack(&"ImpactWave", direction)
+
+	var clip: Animation = player.animation_player.get_animation(&"impact_wave/slash")
+	var release := clip.get_marker_time(&"release")
+	_fighter_attack_tween.tween_interval(release)
+	_fighter_attack_tween.tween_callback(_release_impact_wave.bind(direction, damage, slow_duration, roll_critical))
+	_fighter_attack_tween.tween_interval(clip.length - release)
+	_fighter_attack_tween.tween_callback(_finish_fighter_attack)
+
+
+func _release_impact_wave(direction: Vector3, damage: int, slow_duration: float, roll_critical: Callable) -> void:
+	var wave := preload("res://Scripts/Skills/impact_wave.gd").new()
+	wave.source_position = player.global_position + Vector3.UP * 0.85
+	wave.caster_rid = player.get_rid()
+	wave.direction = direction
+	wave.damage = damage
+	wave.slow_duration = slow_duration
+	wave.roll_critical = roll_critical
+	get_tree().current_scene.add_child(wave)
+	wave.global_position = wave.source_position + direction * 0.66
+	wave.look_at(wave.global_position + direction)
+
+
+func _ground_aim() -> Vector3:
+	var aim: Vector3 = player.get_mouse_3d_pos() - player.global_position
+	aim.y = 0.0
+	return player.last_direction if aim.is_zero_approx() else aim.normalized()
+
+
+func _begin_fighter_attack(state: StringName, direction: Vector3) -> void:
+	player.last_direction = direction
+	player.sprite.rotation.y = atan2(-direction.z, direction.x) + PI / 2.0
+	player.is_animating_skill = true
+	player.animation_tree.set("parameters/AttackTimeScale/scale", 1.0)
+	player.state_machine.start(state)
+	_fighter_attack_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+
+
+func _finish_fighter_attack() -> void:
+	_fighter_attack_tween = null
+	player.is_animating_skill = false
+	player.play_anim("Idle")
+
+
+func is_fighter_attack_active() -> bool:
+	return _fighter_attack_tween != null
+
+
+func _move_fatal_blow_to(position: Vector3) -> void:
+	var motion := position - player.global_position
+	motion.y = 0.0
+	player.move_and_collide(motion)
+
+
+func _fatal_blow_impact(target_ref: WeakRef, direction: Vector3, damage: int, roll_critical: Callable) -> void:
+	var target := target_ref.get_ref() as CharacterBody3D if target_ref else null
+	if not target or target.is_queued_for_deletion() or target.get("is_dead"):
+		return
+	var origin := player.global_position + Vector3.UP
+	var contacts := EnemyHurtbox.melee_contacts(target, origin, direction, FATAL_BLOW_REACH)
+	for contact in contacts:
+		var ray := PhysicsRayQueryParameters3D.create(origin, contact, 129, [player.get_rid(), target.get_rid()])
+		if not player.get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+			continue
+
+		var elements := ["netral"]
+		var hit_damage: int = roll_critical.call(damage, elements)
+		var hurtbox := target.get_node_or_null("Hurtbox") as EnemyHurtbox
+		if hurtbox:
+			if not hurtbox.receive_hit(hit_damage, player.global_position, elements, 0.0):
+				return
+		else:
+			target.take_damage(hit_damage, player.global_position, elements, 0.0)
+		player.apply_camera_shake(12.0, 0.15)
+		if not target.get("is_dead") and not target.is_queued_for_deletion():
+			_push_fatal_blow_target(target, direction)
+		return
+
+
+func _push_fatal_blow_target(target: CharacterBody3D, direction: Vector3) -> void:
+	var was_processing := target.is_physics_processing()
+	target.set_physics_process(false)
+	target.velocity = Vector3.ZERO
+	if "knockback_velocity" in target:
+		target.knockback_velocity = Vector3.ZERO
+	var start := target.global_position
+	var finish := start + direction * FATAL_BLOW_PUSH_DISTANCE
+	var push := target.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	push.tween_method(func(position: Vector3):
+		if not target.get("is_dead"):
+			var motion := position - target.global_position
+			motion.y = 0.0
+			target.move_and_collide(motion)
+	, start, finish, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	push.tween_callback(func():
+		if not target.get("is_dead"):
+			target.set_physics_process(was_processing)
+	)
+
+
+func start_cyclone_sweep(roll_critical: Callable) -> void:
+	_cyclone_hit_timer = 0.0
+	_cyclone_critical = roll_critical
+	if not player.state_machine:
+		return
+	var windup: float = player.animation_player.get_animation(&"cyclone/windup").length
+	var turn: float = player.animation_player.get_animation(&"cyclone/turn").length
+	var recovery: float = player.animation_player.get_animation(&"cyclone/recovery").length
+	# Fit a whole number of turns into the skill duration so recovery starts facing forward.
+	var turns := maxi(1, roundi((player.spin_timer - windup - recovery) / turn))
+	var speed: float = (windup + turns * turn + recovery) / player.spin_timer
+	_cyclone_recovery_time = recovery / speed
+	player.animation_tree.set("parameters/AttackTimeScale/scale", speed)
+	player.state_machine.start(&"CycloneWindup")
 
 
 func release_staff_basic():
@@ -1159,6 +1339,9 @@ func spawn_floating_text(msg: String, color: Color):
 func die():
 	if player.is_dead: return
 	player.is_dead = true
+	if _fighter_attack_tween:
+		_fighter_attack_tween.kill()
+		_fighter_attack_tween = null
 	if player.sword_hitbox_area and player.sword_hitbox_area.has_method("deactivate"):
 		player.sword_hitbox_area.deactivate()
 	if player.animation_tree: player.animation_tree.active = false
@@ -1237,20 +1420,25 @@ func _process(delta):
 		player.spin_timer -= delta
 		if is_instance_valid(player.spin_bar):
 			player.spin_bar.value = player.spin_timer
-		var t = Engine.get_frames_drawn()
-		if player.sprite:
-			player.sprite.rotation.y += 15.0 * delta # visual spin
-		if t % 15 == 0:
+		if player.spin_timer <= _cyclone_recovery_time and player.state_machine and player.state_machine.get_current_node() == &"CycloneTurn":
+			player.state_machine.travel(&"CycloneRecovery")
+		_cyclone_hit_timer -= delta
+		if _cyclone_hit_timer <= 0.0:
+			_cyclone_hit_timer += CYCLONE_HIT_INTERVAL
 			var enemies = get_tree().get_nodes_in_group("Enemy")
 			var sweep_radius = 3.0 # Radius putaran pedang
 			for e in enemies:
 				if e.global_position.distance_to(player.global_position) <= sweep_radius:
 					if e.has_method("take_damage"):
-						var reduced_damage := EnemyHurtbox.damage_after_defense(e, int(player.physical_attack * 0.5))
-						e.take_damage(reduced_damage, player.global_position)
+						var elements := ["netral"]
+						var hit_damage: int = _cyclone_critical.call(int(player.physical_attack * 0.5), elements)
+						var reduced_damage := EnemyHurtbox.damage_after_defense(e, hit_damage)
+						e.take_damage(reduced_damage, player.global_position, elements)
 		if player.spin_timer <= 0:
 			player.is_spinning = false
-			if player.sprite: player.sprite.rotation.y = 0
+			if player.state_machine:
+				player.animation_tree.set("parameters/AttackTimeScale/scale", 1.0)
+				player.play_anim("Idle")
 			if is_instance_valid(player.spin_bar):
 				player.spin_bar.queue_free()
 

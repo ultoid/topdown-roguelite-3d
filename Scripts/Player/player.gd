@@ -512,32 +512,7 @@ func _use_skill(slot_index: int):
 func _start_cast_skill(skill_id: String, data: Dictionary, cost: int, t_pos: Vector3, indicator: Node = null):
 	player_combat._start_cast_skill(skill_id, data, cost, t_pos, indicator)
 func _execute_skill(skill_id: String, data: Dictionary, t_pos: Vector3, indicator: Node = null):
-	var skill_db = get_node_or_null("/root/SkillDB")
-	if not skill_db: return
-	var cur_lvl = Global.unlocked_skills.get(skill_id, 0)
-	var dmg = skill_db.get_skill_val(skill_id, "damages", cur_lvl)
-	var dur = skill_db.get_skill_val(skill_id, "effect_durations", cur_lvl)
-	var aoe = skill_db.get_skill_val(skill_id, "aoe_radiuses", cur_lvl)
-	var crit = skill_db.get_skill_val(skill_id, "crit_chances", cur_lvl)
-	
-	var el_multiplier = 1.0 + elemental_mastery_bonus_pct
-	
-	var manual_anim_skills = ["aqua_blast", "cyclone_sweep", "fatal_blow", "impact_wave", "fatal_smash", "implosion"]
-	if not skill_id in manual_anim_skills:
-		is_animating_skill = true
-		var anim_state = skill_id.capitalize().replace(" ", "")
-		var anim_time = _get_state_length(anim_state, 0.3)
-		if skill_id == "seismic_fissure":
-			anim_time = _get_state_length(anim_state, 0.6)
-		get_tree().create_timer(anim_time).timeout.connect(func(): is_animating_skill = false)
-	
-	var c_name = Global.current_class
-	if c_name == "apprentice":
-		ApprenticeSkills.execute(self, skill_id, data, t_pos, indicator, cur_lvl, dmg, dur, aoe, crit, el_multiplier)
-	elif c_name == "fighter":
-		FighterSkills.execute(self, skill_id, data, t_pos, indicator, cur_lvl, dmg, dur, aoe, crit, el_multiplier)
-	elif c_name == "scout":
-		ScoutSkills.execute(self, skill_id, data, t_pos, indicator, cur_lvl, dmg, dur, aoe, crit, el_multiplier)
+	player_combat._execute_skill(skill_id, data, t_pos, indicator)
 
 func toggle_menu():
 	player_ui_manager.toggle_menu()

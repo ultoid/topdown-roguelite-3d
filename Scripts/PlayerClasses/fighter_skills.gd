@@ -1,12 +1,13 @@
 class_name FighterSkills
 extends RefCounted
 
-static func execute(p: Node3D, skill_id: String, data: Dictionary, t_pos: Vector3, indicator: Node, cur_lvl: int, dmg: int, dur: float, aoe: float, crit: float, el_multiplier: float):
+static func execute(p: Node3D, skill_id: String, data: Dictionary, t_pos: Vector3, indicator: Node, cur_lvl: int, dmg: int, dur: float, aoe: float, roll_critical: Callable, el_multiplier: float):
 	if skill_id == "cyclone_sweep":
 		p.is_spinning = true
 		p.is_running_from_double_tap = false
 		p.spin_timer = dur
 		p.max_spin_time = dur
+		p.player_combat.start_cyclone_sweep(roll_critical)
 		
 		if is_instance_valid(p.spin_bar):
 			p.spin_bar.queue_free()
@@ -28,123 +29,11 @@ static func execute(p: Node3D, skill_id: String, data: Dictionary, t_pos: Vector
 		p._get_hud_canvas().add_child(p.spin_bar)
 		
 	elif skill_id == "fatal_blow":
-		p.current_attack_damage = p.physical_attack + dmg
-		var old_crit = p.critical_chance
-		p.critical_chance = crit * 100.0
-		
-		var m_pos = p.get_mouse_3d_pos()
-		var dir = (m_pos - p.global_position)
-		dir.y = 0
-		if dir.length() > 0.01:
-			dir = dir.normalized()
-			p.last_direction = dir
-			if p.sprite:
-				var target_angle = atan2(-dir.z, dir.x)
-				p.sprite.rotation.y = target_angle - PI/2.0
-				if is_instance_valid(p.sword_hitbox_area):
-					p.sword_hitbox_area.rotation.y = p.sprite.rotation.y
-		else:
-			dir = p.last_direction
-		
-		var original_pos = p.global_position
-		var stab_pos = p.global_position + dir * 5.0
-		var stab_tween = p.get_tree().create_tween()
-		
-		p.is_attacking = true
-		
-		if p.animation_tree:
-			p.animation_tree.set("parameters/AttackTimeScale/scale", 2.5)
-		if p.state_machine:
-			p.play_anim("Attack")
-		
-		stab_tween.tween_property(p, "global_position", stab_pos, 0.1).set_ease(Tween.EASE_OUT)
-		stab_tween.tween_callback(func():
-			p.apply_camera_shake(15.0, 0.2)
-			var enemies = p.get_tree().get_nodes_in_group("Enemy")
-			for e in enemies:
-				if e.global_position.distance_to(p.global_position) <= 5.0:
-					if e.has_method("take_damage"):
-						var reduced_damage := EnemyHurtbox.damage_after_defense(e, p.physical_attack + dmg)
-						e.take_damage(reduced_damage, p.global_position)
-						if e.get("velocity") != null:
-							var push_dir = (e.global_position - p.global_position).normalized()
-							e.velocity = push_dir * 800
-		)
-		stab_tween.tween_property(p, "global_position", original_pos, 0.15).set_ease(Tween.EASE_IN).set_delay(0.1)
-		stab_tween.tween_callback(func(): 
-			p.critical_chance = old_crit
-			p.is_attacking = false
-			if p.state_machine:
-				p.play_anim("Idle")
-		)
-		
+		p.player_combat.start_fatal_blow(p.physical_attack + dmg, roll_critical)
+
 	elif skill_id == "impact_wave":
-		p.attack(false)
-		var wave_dmg = dmg
-		var p_attack = p.physical_attack
-		var p_pos = p.global_position
-		var l_dir = p.last_direction
-		var c_lvl = cur_lvl
-		var slow_dur = dur if dur > 0 else 3.0
-		
-		p.get_tree().create_timer(0.15).timeout.connect(func():
-			var wave = Node3D.new()
-			var start_pos = p_pos + l_dir * 1.0
-			wave.position = start_pos
-			wave.rotation.y = atan2(-l_dir.z, l_dir.x)
-			
-			var visual = CSGPolygon3D.new()
-			var pts = PackedVector2Array([
-				Vector2(0.0, -1.5), Vector2(0.4, -1.5), Vector2(1.0, 0.0),
-				Vector2(0.4, 1.5), Vector2(0.0, 1.5), Vector2(0.6, 0.0)
-			])
-			visual.polygon = pts
-			visual.mode = CSGPolygon3D.MODE_DEPTH
-			visual.depth = 0.1
-			visual.rotation.x = deg_to_rad(-90)
-			visual.position.y = 0.5
-			
-			var mat = StandardMaterial3D.new()
-			mat.albedo_color = Color(0.1, 0.8, 0.9, 0.9)
-			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-			mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-			visual.material = mat
-			wave.add_child(visual)
-			p.get_tree().current_scene.add_child(wave)
-			
-			var dest = start_pos + l_dir * 4.0
-			var tween = p.get_tree().create_tween()
-			tween.set_parallel(true)
-			tween.tween_property(wave, "global_position", dest, 0.4)
-			tween.tween_property(mat, "albedo_color:a", 0.0, 0.4).set_ease(Tween.EASE_IN)
-			tween.set_parallel(false)
-			tween.tween_callback(wave.queue_free)
-			
-			var hit_enemies = {}
-			var elapsed = 0.0
-			var hit_radius = 2.0
-			
-			while elapsed < 0.4:
-				await p.get_tree().physics_frame
-				elapsed += p.get_physics_process_delta_time()
-				if not is_instance_valid(wave):
-					break
-				var wave_pos = wave.global_position
-				var all_enemies = p.get_tree().get_nodes_in_group("Enemy")
-				for enemy in all_enemies:
-					if not is_instance_valid(enemy): continue
-					if hit_enemies.has(enemy): continue
-					var dist = wave_pos.distance_to(enemy.global_position)
-					if dist <= hit_radius:
-						hit_enemies[enemy] = true
-						if enemy.has_method("take_damage"):
-							var reduced_damage := EnemyHurtbox.damage_after_defense(enemy, p_attack + wave_dmg)
-							enemy.take_damage(reduced_damage, p_pos)
-						if enemy.get("status_manager") != null:
-							enemy.status_manager.apply_effect("slow", slow_dur)
-		)
-		
+		p.player_combat.start_impact_wave(p.physical_attack + dmg, dur if dur > 0.0 else 3.0, roll_critical)
+
 	elif skill_id == "fatal_smash":
 		p.is_invincible = true
 		p.is_animating_skill = true
@@ -196,18 +85,17 @@ static func execute(p: Node3D, skill_id: String, data: Dictionary, t_pos: Vector
 			ring_tween.set_parallel(false)
 			ring_tween.tween_callback(ring_node.queue_free)
 			
-			var old_crit = p.critical_chance
-			p.critical_chance = crit * 100.0
 			var enemies = p.get_tree().get_nodes_in_group("Enemy")
 			for e in enemies:
 				if e.global_position.distance_to(p.global_position) <= smash_radius:
 					if e.has_method("take_damage"):
-						var reduced_damage := EnemyHurtbox.damage_after_defense(e, p.physical_attack + dmg)
-						e.take_damage(reduced_damage, p.global_position)
+						var elements := ["netral"]
+						var hit_damage: int = roll_critical.call(p.physical_attack + dmg, elements)
+						var reduced_damage := EnemyHurtbox.damage_after_defense(e, hit_damage)
+						e.take_damage(reduced_damage, p.global_position, elements)
 						if e.get("velocity") != null:
 							var push_dir = (e.global_position - p.global_position).normalized()
 							e.velocity = push_dir * 1500
-			p.critical_chance = old_crit
 			p.spawn_floating_text("SMASH!", Color(1, 0.2, 0))
 		)
 		

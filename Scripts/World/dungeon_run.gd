@@ -1,9 +1,9 @@
 extends Node3D
 
-const MELEE := preload("res://Scenes/Entities/enemy.tscn")
-const RANGED := preload("res://Scenes/Entities/ranged_enemy.tscn")
-const MAGIC := preload("res://Scenes/Entities/magic_enemy.tscn")
-const BOSS := preload("res://Scenes/Entities/boss_enemy.tscn")
+const MELEE := preload("res://Scenes/Entities/Enemies/enemy.tscn")
+const RANGED := preload("res://Scenes/Entities/Enemies/ranged_enemy.tscn")
+const MAGIC := preload("res://Scenes/Entities/Enemies/magic_enemy.tscn")
+const BOSS := preload("res://Scenes/Entities/Enemies/boss_enemy.tscn")
 const TILE_SIZE := 3.0
 const ROOM_SPACING := 10
 const ENEMY_COUNT := 12
@@ -17,7 +17,6 @@ const START_ROOM := Vector2i(0, 1)
 const BOSS_ROOM := Vector2i(0, -1)
 const Maps := preload("res://Scripts/World/map_transfer.gd")
 const ENTRANCE_SPAWN := Vector3(0, 0, 34)
-const SAVE_ZONE_RADIUS := 5.0
 
 @export var story_enabled := true
 
@@ -30,6 +29,7 @@ var boss_intro_finished := false
 var completed := false
 var failed := false
 var run_started := false
+var play_guard_entrance := false
 var checkpoint_notice := ""
 var floor_tiles: Dictionary = {}
 var random := RandomNumberGenerator.new()
@@ -53,29 +53,15 @@ func _ready() -> void:
 	_build_dungeon()
 	player.position = ENTRANCE_SPAWN if story_enabled else _world_tile(START_ROOM * ROOM_SPACING)
 	if story_enabled:
-		$Aria.position = Vector3(1.8, 0, 32.5)
-		$Aria.service = $Aria.Service.ENTRANCE
-		var safe_zone := preload("res://Scripts/World/safe_zone_visual.gd").new()
-		add_child(safe_zone)
-		safe_zone.global_position = $Aria.global_position
-		safe_zone.setup(SAVE_ZONE_RADIUS, can_save_game.bind(player))
 		player._cam3d.global_position = player.global_position + player._cam_offset
 	$DungeonUI/Minimap.setup(self, player)
 	player.player_died.connect(_on_player_died)
-	if story_enabled and not Global.dungeon_intro_completed:
-		$Aria.service = $Aria.Service.WELCOME
-		$Aria.starter_class_selected.connect(_give_starter_kit, CONNECT_ONE_SHOT)
-		$Aria.starter_dialogue_finished.connect(_resume_with_starter_kit, CONNECT_ONE_SHOT | CONNECT_DEFERRED)
-		_play_entrance()
-	else:
-		_start_run()
-
-func can_save_game(candidate: Node3D) -> bool:
-	if not story_enabled or not run_started or completed or failed or not is_instance_valid(candidate):
-		return false
-	var offset: Vector3 = candidate.global_position - $Aria.global_position
-	offset.y = 0.0
-	return offset.length() <= SAVE_ZONE_RADIUS
+	var needs_starter_kit := story_enabled and not Global.dungeon_intro_completed
+	if play_guard_entrance or needs_starter_kit:
+		await _play_entrance()
+	if needs_starter_kit:
+		await _choose_starter_class()
+	_start_run()
 
 func _start_run() -> void:
 	run_started = true
@@ -87,6 +73,7 @@ func _play_entrance() -> void:
 	var original_animation_mode: ProcessMode = player.animation_tree.process_mode
 	var hud := get_node("/root/PlayerHUD") as CanvasLayer
 	var hud_was_visible := hud.visible
+	var dungeon_ui_was_visible: bool = $DungeonUI.visible
 	$DungeonUI.hide()
 	hud.hide()
 	player.process_mode = Node.PROCESS_MODE_DISABLED
@@ -102,28 +89,30 @@ func _play_entrance() -> void:
 	var walk := create_tween()
 	walk.tween_method(_move_entrance_shot.bind(camera), 47.5, ENTRANCE_SPAWN.z, 4.2)
 	await walk.finished
+	player.play_anim("Idle")
 	player._cam3d.make_current()
 	camera.queue_free()
+	$DungeonUI.visible = dungeon_ui_was_visible
 	hud.visible = hud_was_visible
 	player.animation_tree.process_mode = original_animation_mode
 	player.process_mode = original_player_mode
-	$Aria.on_interact(player)
 
 func _move_entrance_shot(depth: float, camera: Camera3D) -> void:
 	player.position = Vector3(0, 0, depth)
 	camera.global_position = to_global(player.position + Vector3(0.9, 2.25, 3.5))
 	camera.look_at(to_global(player.position + Vector3(0, 1.5, -2.5)), Vector3.UP)
 
-func _give_starter_kit(character_class: String) -> void:
+func _choose_starter_class() -> void:
+	var menu := preload("res://Scenes/UI/class_changer_menu.tscn").instantiate()
+	menu.selection_required = true
+	add_child(menu)
+	get_tree().paused = true
+	var character_class: String = await menu.class_selected
 	Global.give_dungeon_starter_kit(character_class)
-	$Aria.service = $Aria.Service.ENTRANCE
 	player.recalculate_stats()
 	player.update_equipped_weapon()
+	Global.restore_resources(player)
 	PlayerHUD._update_quick_items()
-
-func _resume_with_starter_kit() -> void:
-	$DungeonUI.show()
-	_start_run()
 
 func _process(_delta: float) -> void:
 	if not run_started or completed or failed or player.current_health <= 0 or player.is_dead:
@@ -216,6 +205,15 @@ func _apply_goblin_defense_buff(goblin: Node3D) -> void:
 			marked_material.emission = tint
 			marked_material.emission_energy_multiplier = BUFFED_GOBLIN_GLOW
 			mesh.set_surface_override_material(surface, marked_material)
+
+
+func debug_unlock_all_skills() -> bool:
+	if not OS.has_feature("debug") or not run_started or completed or failed or player.is_dead:
+		return false
+	for skill_id in SkillDB.skills:
+		Global.unlocked_skills[skill_id] = SkillDB.skills[skill_id]["max_level"]
+	player.recalculate_stats()
+	return true
 
 
 func debug_start_boss() -> bool:

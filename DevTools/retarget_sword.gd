@@ -2,7 +2,7 @@ extends SceneTree
 
 func _initialize(): call_deferred("run")
 func run():
- var target = load("res://Scenes/Entities/player.tscn").instantiate()
+ var target = load("res://Scenes/Entities/Player/player.tscn").instantiate()
  root.add_child(target)
  var target_skeleton: Skeleton3D = target.find_child("GeneralSkeleton", true, false)
  var library: AnimationLibrary = load("res://Assets/Models/Player/Luneth/gameplay_animations.res").duplicate(true)

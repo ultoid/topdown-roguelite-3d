@@ -212,6 +212,11 @@ func _physics_process(delta):
 			player.is_smashing = false
 		return
 		
+	if player.player_combat.is_fighter_attack_active():
+		player.velocity = Vector3(0.0, current_y_velocity, 0.0)
+		player.move_and_slide()
+		return
+
 	if player.is_jumping:
 		player.jump_timer -= delta
 		player.velocity.x = 0.0
@@ -221,7 +226,8 @@ func _physics_process(delta):
 		
 		if player.jump_timer <= 0 and player.is_on_floor():
 			player.is_jumping = false
-			player.play_anim("Idle")
+			if not player.is_spinning:
+				player.play_anim("Idle")
 		return
 
 	if player.knockback_velocity != Vector3.ZERO:
@@ -410,7 +416,7 @@ func _physics_process(delta):
 			if is_instance_valid(player.sword_hitbox_area):
 				player.sword_hitbox_area.rotation.y = player.sprite.rotation.y
 		
-		if player.state_machine and not player.is_attacking and not player.is_damaged and player.magic_charge_timer == 0.0:
+		if player.state_machine and not player.is_attacking and not player.is_damaged and not player.is_spinning and player.magic_charge_timer == 0.0:
 			if player.is_running_from_double_tap and player.current_energy > 0:
 				player.play_anim("Run")
 			else:
@@ -419,7 +425,7 @@ func _physics_process(delta):
 		player.velocity.x = 0
 		player.velocity.z = 0
 		player.velocity.y = current_y_velocity
-		if player.state_machine and not player.is_attacking and not player.is_damaged and player.magic_charge_timer == 0.0:
+		if player.state_machine and not player.is_attacking and not player.is_damaged and not player.is_spinning and player.magic_charge_timer == 0.0:
 			player.play_anim("Idle")
 		
 	player.move_and_slide()

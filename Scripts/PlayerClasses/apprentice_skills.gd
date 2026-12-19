@@ -1,7 +1,7 @@
 class_name ApprenticeSkills
 extends RefCounted
 
-static func execute(p: Node3D, skill_id: String, data: Dictionary, t_pos: Vector3, indicator: Node, cur_lvl: int, dmg: int, dur: float, aoe: float, crit: float, el_multiplier: float):
+static func execute(p: Node3D, skill_id: String, data: Dictionary, t_pos: Vector3, indicator: Node, cur_lvl: int, dmg: int, dur: float, aoe: float, roll_critical: Callable, el_multiplier: float):
 	if skill_id == "heal":
 		var actual_heal = min(dmg + int(p.magic_attack * 0.5), p.max_health - p.current_health)
 		if actual_heal < 0: actual_heal = 0
@@ -17,6 +17,7 @@ static func execute(p: Node3D, skill_id: String, data: Dictionary, t_pos: Vector
 		wave.position = p.global_position
 		wave.set_script(load("res://Scripts/Skills/aqua_blast_wave.gd"))
 		wave.damage = final_dmg
+		wave.roll_critical = roll_critical
 		wave.max_radius = 5.0
 		wave.duration = 0.5
 		p.get_tree().current_scene.add_child(wave)
@@ -29,6 +30,7 @@ static func execute(p: Node3D, skill_id: String, data: Dictionary, t_pos: Vector
 			fb.position = p.global_position
 			fb.damage = int((p.magic_attack * 2.0 + dmg) * el_multiplier)
 			fb.elements = ["api"]
+			fb.roll_critical = roll_critical
 			
 			var target = null
 			if indicator and indicator.get("single_target_node") != null:
@@ -49,6 +51,7 @@ static func execute(p: Node3D, skill_id: String, data: Dictionary, t_pos: Vector
 		var elements = ["udara"]
 		var cone = Area3D.new()
 		cone.position = p.global_position
+		cone.collision_mask = 5
 		var l_dir = (t_pos - p.global_position).normalized() if t_pos != Vector3.ZERO else p.last_direction
 		if l_dir == Vector3.ZERO: l_dir = Vector3.BACK
 		
@@ -79,8 +82,10 @@ static func execute(p: Node3D, skill_id: String, data: Dictionary, t_pos: Vector
 			if body.is_in_group("Enemy") and not hit_enemies.has(body):
 				hit_enemies[body] = true
 				if body.has_method("take_damage"):
-					var reduced_damage := EnemyHurtbox.damage_after_defense(body, final_dmg, EnemyHurtbox.DamageType.MAGIC)
-					body.take_damage(reduced_damage, p.global_position, elements)
+					var hit_elements := elements.duplicate()
+					var hit_damage: int = roll_critical.call(final_dmg, hit_elements)
+					var reduced_damage := EnemyHurtbox.damage_after_defense(body, hit_damage, EnemyHurtbox.DamageType.MAGIC)
+					body.take_damage(reduced_damage, p.global_position, hit_elements)
 					preload("res://Scripts/Enemy/enemy_detection.gd").alert_from_projectile(body)
 				if body.get("status_manager") != null:
 					var stun_dur = clamp(2.0 + (cur_lvl - 1) * 1.0, 2.0, 5.0)
@@ -108,6 +113,7 @@ static func execute(p: Node3D, skill_id: String, data: Dictionary, t_pos: Vector
 					h.position = p_pos + l_dir * (1.0 + i * 1.0)
 					h.damage = final_dmg
 					h.elements = elements
+					h.roll_critical = roll_critical
 					h.slow_duration = dur
 					p.get_tree().current_scene.add_child(h)
 			)
@@ -170,8 +176,10 @@ static func execute(p: Node3D, skill_id: String, data: Dictionary, t_pos: Vector
 			if e.get("status_manager") != null and e.status_manager.has_effect("curse"):
 				drained = true
 				if e.has_method("take_damage"):
-					var reduced_damage := EnemyHurtbox.damage_after_defense(e, final_dmg, EnemyHurtbox.DamageType.MAGIC)
-					e.take_damage(reduced_damage, p.global_position, elements)
+					var hit_elements := elements.duplicate()
+					var hit_damage: int = roll_critical.call(final_dmg, hit_elements)
+					var reduced_damage := EnemyHurtbox.damage_after_defense(e, hit_damage, EnemyHurtbox.DamageType.MAGIC)
+					e.take_damage(reduced_damage, p.global_position, hit_elements)
 					preload("res://Scripts/Enemy/enemy_detection.gd").alert_from_projectile(e)
 				total_heal += final_dmg
 				var soul = CSGSphere3D.new()
@@ -200,4 +208,5 @@ static func execute(p: Node3D, skill_id: String, data: Dictionary, t_pos: Vector
 			fb.position = t_pos
 			fb.damage = int(p.magic_attack * 1.5) + dmg
 			fb.aoe_radius = aoe
+			fb.roll_critical = roll_critical
 			p.get_tree().current_scene.add_child(fb)

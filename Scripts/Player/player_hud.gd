@@ -517,7 +517,7 @@ func _refresh_portrait() -> void:
 	if is_instance_valid(portrait_model):
 		portrait_model.queue_free()
 	portrait_equipment = Global.equipment.duplicate(true)
-	portrait_model = preload("res://Scenes/Entities/luneth_visual.tscn").instantiate() as Node3D
+	portrait_model = preload("res://Scenes/Entities/Player/luneth_visual.tscn").instantiate() as Node3D
 	_sync_portrait_visibility(source, portrait_model)
 	portrait_model.rotation = Vector3.ZERO
 	portrait_model.position = Vector3.ZERO

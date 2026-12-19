@@ -55,7 +55,7 @@ func _ready() -> void:
 		var hurtbox := enemy.get_node_or_null("Hurtbox") as EnemyHurtbox
 		if not hurtbox or (hurtbox.physical_damage_reduction == 0.0 and hurtbox.magic_damage_reduction == 0.0):
 			continue
-		if buffed_goblin or enemy.scene_file_path != "res://Scenes/Entities/enemy.tscn":
+		if buffed_goblin or enemy.scene_file_path != "res://Scenes/Entities/Enemies/enemy.tscn":
 			_fail("Buff defense hanya boleh diberikan ke satu Goblin melee")
 			return
 		if not is_equal_approx(hurtbox.physical_damage_reduction, 0.10) or not is_equal_approx(hurtbox.magic_damage_reduction, 0.20):
@@ -109,7 +109,7 @@ func _ready() -> void:
 	var spear_goblin: CharacterBody3D
 	for enemy in defeated:
 		enemy.set_physics_process(false)
-		if enemy.scene_file_path == "res://Scenes/Entities/ranged_enemy.tscn" and not spear_goblin:
+		if enemy.scene_file_path == "res://Scenes/Entities/Enemies/ranged_enemy.tscn" and not spear_goblin:
 			spear_goblin = enemy
 	if not spear_goblin:
 		_fail("Spear Goblin tidak ditemukan di dungeon")

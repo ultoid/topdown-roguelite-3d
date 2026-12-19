@@ -12,6 +12,7 @@ var previous_camera: Camera3D
 var dialogue_animations: Node
 var manual_idle_players: Array[AnimationPlayer] = []
 var npc_rotation := Vector3.ZERO
+var npc_process_mode: ProcessMode
 var player_animation_speed := 1.0
 var previous_visibility: Dictionary = {}
 var weapon_visibility: Dictionary = {}
@@ -66,6 +67,8 @@ func _on_starter_class_selected(character_class: String) -> void:
 func _begin_presentation() -> void:
  if not is_instance_valid(player) or not is_instance_valid(npc): return
  previous_camera = get_viewport().get_camera_3d()
+ npc_process_mode = npc.process_mode
+ npc.process_mode = Node.PROCESS_MODE_ALWAYS
  var forward := npc.global_position - player.global_position
  forward.y = 0.0
  if forward.length_squared() < 0.01: forward = -player.global_basis.z
@@ -157,6 +160,7 @@ func _restore_presentation() -> void:
  for layer in previous_visibility:
   if is_instance_valid(layer): layer.visible = previous_visibility[layer]
  if is_instance_valid(npc):
+  npc.process_mode = npc_process_mode
   var visuals := npc.get_node_or_null("Visuals") as Node3D
   if visuals: visuals.rotation = npc_rotation
 

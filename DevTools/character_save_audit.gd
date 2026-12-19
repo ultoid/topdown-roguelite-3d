@@ -1,7 +1,7 @@
 extends SceneTree
 
-const DUNGEON := "res://Scenes/Dungeons/horde_dungeon.tscn"
-const REST_ROOM := "res://Scenes/Dungeons/dungeon_rest_room.tscn"
+const DUNGEON := "res://Scenes/Maps/MinotaurDungeon/horde_dungeon.tscn"
+const REST_ROOM := "res://Scenes/Maps/MinotaurDungeon/dungeon_rest_room.tscn"
 const AUDIT := "res://DevTools/character_save_audit.gd"
 const TEST_PREFIX := "user://character-save-audit-"
 
@@ -57,7 +57,7 @@ func _run_in_fresh_processes() -> void:
 	DirAccess.remove_absolute(directory)
 	if not passed:
 		return _fail("Salah satu pemeriksaan simpan/muat gagal")
-	print("CHARACTER SAVE AUDIT PASS: two Aria checkpoints, cold start, backup, corrupt and newer versions")
+	print("CHARACTER SAVE AUDIT PASS: legacy entrance and rest checkpoints, cold start, backup, corrupt and newer versions")
 	quit()
 
 func _run_phase(phase: String) -> bool:
@@ -102,21 +102,19 @@ func _write_checkpoints(dungeon: Node) -> void:
 	globals.unlocked_recipes.append("potion")
 	globals.customization["hair"] = 2
 	player.recalculate_stats()
-	var menu = _talk_to_aria(player)
 	player.current_health = 61
 	player.current_mana = 0
 	player.current_energy = 18.5
-	if not _save_from_aria(menu):
-		return _fail("Save lewat Aria di gerbang gagal")
-	menu.back_button.pressed.emit()
-	menu.options.get_node("Close").pressed.emit()
+	# Simulate a checkpoint written before saving at the gate was removed.
+	if globals.save_dungeon_checkpoint(player) != OK:
+		return _fail("Fixture checkpoint lama di gerbang gagal dibuat")
 
 	change_scene_to_file(REST_ROOM)
 	await scene_changed
 	player = current_scene.get_node("Player")
 	player.add_coin(23)
 	globals.inventory["potion"] = 4
-	menu = _talk_to_aria(player)
+	var menu = _talk_to_aria(player)
 	player.current_health = 29
 	player.current_mana = 4
 	player.current_energy = 9.75
@@ -171,8 +169,7 @@ func _check_unreadable_character(dungeon: Node, future: bool) -> void:
 		return _fail("Status save tidak valid tidak ditampilkan")
 	if future:
 		await _choose_apprentice()
-		var menu = _talk_to_aria(dungeon.player)
-		if _save_from_aria(menu) or not "File save dipertahankan" in menu.description.text:
+		if globals.save_dungeon_checkpoint(dungeon.player) != ERR_FILE_UNRECOGNIZED:
 			return _fail("Save dari versi baru dapat ditimpa")
 	if FileAccess.get_file_as_string(path) != original:
 		return _fail("File yang belum dapat dibuka berubah")
@@ -180,8 +177,6 @@ func _check_unreadable_character(dungeon: Node, future: bool) -> void:
 
 func _choose_apprentice() -> void:
 	await create_timer(4.4).timeout
-	var welcome := current_scene.get_node("AriaServices")
-	welcome.get_node("Panel/Margin/VBox/Options/Class").pressed.emit()
 	current_scene.get_node("ClassChangerMenu/Panel/VBoxContainer/BtnApprentice").pressed.emit()
 	await process_frame
 	await process_frame

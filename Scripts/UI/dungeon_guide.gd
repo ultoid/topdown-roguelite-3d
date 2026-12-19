@@ -57,15 +57,16 @@ func _build_debug_menu() -> void:
 	title.text = "DEBUG DUNGEON"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	layout.add_child(title)
-	var description := Label.new()
-	description.text = "Lewati musuh dan mulai cutscene boss."
-	description.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	layout.add_child(description)
 	var boss_button := Button.new()
 	boss_button.name = "StartBoss"
 	boss_button.text = "Langsung ke Minotaur"
 	boss_button.pressed.connect(_on_debug_start_boss)
 	layout.add_child(boss_button)
+	var skill_button := Button.new()
+	skill_button.name = "UnlockAllSkills"
+	skill_button.text = "Buka Semua Skill"
+	skill_button.pressed.connect(_on_debug_unlock_all_skills)
+	layout.add_child(skill_button)
 	var close_button := Button.new()
 	close_button.text = "Tutup (`)"
 	close_button.pressed.connect(func(): debug_panel.hide())
@@ -83,6 +84,11 @@ func _on_debug_start_boss() -> void:
 	debug_panel.hide()
 	help.hide()
 	dungeon.debug_start_boss()
+
+func _on_debug_unlock_all_skills() -> void:
+	debug_panel.hide()
+	if dungeon.debug_unlock_all_skills():
+		_show_notice("Semua skill Lv. maks. Tekan %s untuk memasang skill." % _binding("open_skill_menu"), 7.0, 3)
 
 func _create_label(node_name: String, left: float, top: float, right: float, bottom: float, font_size: int) -> Label:
 	var label := Label.new()

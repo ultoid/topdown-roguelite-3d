@@ -1,4 +1,4 @@
-[gd_resource type="AnimationLibrary" format=3]
+[gd_resource type="AnimationLibrary" format=3 uid="uid://dm8xklypbo4xi"]
 
 [sub_resource type="Animation" id="Animation_6n4gf"]
 resource_name = "Staff Basic Cast"

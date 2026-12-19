@@ -133,7 +133,7 @@ func on_interact(player: Node3D) -> void:
 			_open_shop(EQUIPMENT)
 		Role.DUNGEON_GUARD:
 			_show_dialogue("Masuk dungeon", func():
-				if Maps.go(tree, Maps.DUNGEON) != OK:
+				if Maps.enter_dungeon(tree) != OK:
 					_show_message("Jalan menuju dungeon belum bisa dibuka.")
 			)
 		_:
@@ -213,6 +213,9 @@ func _close_dialog(window: AcceptDialog, keep_camera := false) -> void:
 func _begin_dialogue_camera(player: Node3D) -> void:
 	if is_instance_valid(_dialogue_camera):
 		return
+	if _walking:
+		_walking = false
+		_play_town_animation(IDLE_ANIMATION)
 	_dialogue_animations = preload("res://Scripts/System/dialogue_animation_scope.gd").new()
 	add_child(_dialogue_animations)
 	_dialogue_animations.begin(get_tree().current_scene)

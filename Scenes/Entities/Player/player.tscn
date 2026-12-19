@@ -1,0 +1,239 @@
+[gd_scene format=3 uid="uid://bcvt2bjn0ien8"]
+
+[ext_resource type="Script" uid="uid://bffshe0dayskm" path="res://Scripts/Player/player.gd" id="1_i3pqv"]
+[ext_resource type="PackedScene" path="res://Scenes/Entities/Player/luneth_visual.tscn" id="8_udx2w"]
+[ext_resource type="Script" uid="uid://crmwbx85pg1ck" path="res://Scripts/Player/player_movement.gd" id="14_pm2yg"]
+[ext_resource type="Script" uid="uid://bqtdf5yupcnkn" path="res://Scripts/Player/player_input.gd" id="15_43gew"]
+[ext_resource type="Script" uid="uid://cocmtmwp6nmai" path="res://Scripts/Player/player_combat.gd" id="99_combat"]
+[ext_resource type="Script" uid="uid://c6eco205odfd0" path="res://Scripts/Player/player_life_skill.gd" id="99_lifeskill"]
+[ext_resource type="Script" uid="uid://bqscbbjg42ssc" path="res://Scripts/Player/player_stats.gd" id="99_stats"]
+[ext_resource type="Script" path="res://Scripts/Player/bow_combat.gd" id="bow_combat"]
+[ext_resource type="Script" uid="uid://bgcsa623hp0xw" path="res://Scripts/Player/player_ui_manager.gd" id="99_uimanager"]
+[ext_resource type="AnimationLibrary" path="res://Assets/Models/Player/Luneth/staff_cast_animations.tres" id="staff_cast"]
+
+[sub_resource type="AnimationNodeAnimation" id="CleanIdle"]
+animation = &"base/idle"
+
+[sub_resource type="AnimationNodeAnimation" id="CleanWalk"]
+animation = &"base/walk"
+
+[sub_resource type="AnimationNodeAnimation" id="CleanRun"]
+animation = &"base/run"
+
+[sub_resource type="AnimationNodeAnimation" id="UnarmedPunch"]
+animation = &"base/punch"
+
+[sub_resource type="AnimationNodeAnimation" id="UnarmedKick"]
+animation = &"base/kick"
+
+[sub_resource type="AnimationNodeAnimation" id="StationaryJump"]
+animation = &"base/jump"
+
+[sub_resource type="AnimationNodeAnimation" id="DirectionalRoll"]
+animation = &"base/roll"
+
+[sub_resource type="AnimationNodeAnimation" id="SwordIdle"]
+animation = &"base/sword_idle"
+
+[sub_resource type="AnimationNodeAnimation" id="SwordAttack1"]
+animation = &"base/sword_attack_1"
+
+[sub_resource type="AnimationNodeAnimation" id="SwordAttack2"]
+animation = &"base/sword_attack_2"
+
+[sub_resource type="AnimationNodeAnimation" id="SwordAttack3"]
+animation = &"base/sword_attack_3"
+
+[sub_resource type="AnimationNodeAnimation" id="SwordHeavy"]
+animation = &"base/sword_heavy"
+
+[sub_resource type="AnimationNodeAnimation" id="CycloneWindup"]
+animation = &"cyclone/windup"
+
+[sub_resource type="AnimationNodeAnimation" id="CycloneTurn"]
+animation = &"cyclone/turn"
+
+[sub_resource type="AnimationNodeAnimation" id="CycloneRecovery"]
+animation = &"cyclone/recovery"
+
+[sub_resource type="AnimationNodeAnimation" id="FatalBlow"]
+animation = &"fatal_blow/strike"
+
+[sub_resource type="AnimationNodeAnimation" id="ImpactWave"]
+animation = &"impact_wave/slash"
+
+[sub_resource type="AnimationNodeAnimation" id="BowIdle"]
+animation = &"base/bow_idle"
+
+[sub_resource type="AnimationNodeAnimation" id="BowDraw"]
+animation = &"base/bow_draw"
+
+[sub_resource type="AnimationNodeAnimation" id="BowAim"]
+animation = &"base/bow_aim"
+
+[sub_resource type="AnimationNodeAnimation" id="BowRecoil"]
+animation = &"base/bow_recoil"
+
+[sub_resource type="AnimationNodeAnimation" id="StaffIdle"]
+animation = &"staff/idle"
+
+[sub_resource type="AnimationNodeAnimation" id="StaffWalk"]
+animation = &"staff/walk"
+
+[sub_resource type="AnimationNodeAnimation" id="StaffRun"]
+animation = &"staff/run"
+
+[sub_resource type="AnimationNodeAnimation" id="StaffBasicCast"]
+animation = &"staff_cast/basic_cast"
+
+[sub_resource type="AnimationNodeAnimation" id="StaffCastMagic"]
+animation = &"staff_cast/cast_magic"
+
+[sub_resource type="AnimationNodeAnimation" id="StaffManaBlast"]
+animation = &"staff_cast/mana_blast"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="StaffHeavyStart"]
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="StaffHeavyOnCastFinished"]
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachine" id="StaffHeavyAttack"]
+states/CastMagic/node = SubResource("StaffCastMagic")
+states/CastMagic/position = Vector2(360, 100)
+states/ManaBlast/node = SubResource("StaffManaBlast")
+states/ManaBlast/position = Vector2(565, 100)
+transitions = ["Start", "CastMagic", SubResource("StaffHeavyStart"), "CastMagic", "ManaBlast", SubResource("StaffHeavyOnCastFinished")]
+
+[sub_resource type="AnimationNodeTimeScale" id="AttackTimeScale"]
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="CleanTransition"]
+xfade_time = 0.15
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="StaffGaitEquip"]
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="CycloneOnWindupFinished"]
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="CycloneOnRecoveryRequested"]
+
+[sub_resource type="AnimationNodeStateMachine" id="CleanMovement"]
+states/Idle/node = SubResource("CleanIdle")
+states/Idle/position = Vector2(180, 100)
+states/Walk/node = SubResource("CleanWalk")
+states/Walk/position = Vector2(380, 100)
+states/Run/node = SubResource("CleanRun")
+states/Run/position = Vector2(580, 100)
+states/Attack/node = SubResource("UnarmedPunch")
+states/Attack/position = Vector2(380, 220)
+states/HeavyAttack/node = SubResource("UnarmedKick")
+states/HeavyAttack/position = Vector2(580, 220)
+states/Jump/node = SubResource("StationaryJump")
+states/Jump/position = Vector2(180, 340)
+states/Dash/node = SubResource("DirectionalRoll")
+states/Dash/position = Vector2(380, 340)
+states/sword_Idle/node = SubResource("SwordIdle")
+states/sword_Idle/position = Vector2(180, 480)
+states/sword_Attack1/node = SubResource("SwordAttack1")
+states/sword_Attack1/position = Vector2(380, 480)
+states/sword_Attack2/node = SubResource("SwordAttack2")
+states/sword_Attack2/position = Vector2(580, 480)
+states/sword_Attack3/node = SubResource("SwordAttack3")
+states/sword_Attack3/position = Vector2(780, 480)
+states/sword_HeavyAttack/node = SubResource("SwordHeavy")
+states/sword_HeavyAttack/position = Vector2(980, 480)
+states/CycloneWindup/node = SubResource("CycloneWindup")
+states/CycloneWindup/position = Vector2(1180, 340)
+states/CycloneTurn/node = SubResource("CycloneTurn")
+states/CycloneTurn/position = Vector2(1380, 340)
+states/CycloneRecovery/node = SubResource("CycloneRecovery")
+states/CycloneRecovery/position = Vector2(1580, 340)
+states/FatalBlow/node = SubResource("FatalBlow")
+states/FatalBlow/position = Vector2(1180, 480)
+states/ImpactWave/node = SubResource("ImpactWave")
+states/ImpactWave/position = Vector2(1380, 480)
+states/longbow_Idle/node = SubResource("BowIdle")
+states/longbow_Idle/position = Vector2(180, 620)
+states/longbow_AttackLoad/node = SubResource("BowDraw")
+states/longbow_AttackLoad/position = Vector2(380, 620)
+states/longbow_AttackHold/node = SubResource("BowAim")
+states/longbow_AttackHold/position = Vector2(580, 620)
+states/longbow_AttackRelease/node = SubResource("BowRecoil")
+states/longbow_AttackRelease/position = Vector2(780, 620)
+states/staff_Idle/node = SubResource("StaffIdle")
+states/staff_Idle/position = Vector2(180, 760)
+states/staff_Walk/node = SubResource("StaffWalk")
+states/staff_Walk/position = Vector2(180, 880)
+states/staff_Run/node = SubResource("StaffRun")
+states/staff_Run/position = Vector2(380, 880)
+states/staff_BasicCast/node = SubResource("StaffBasicCast")
+states/staff_BasicCast/position = Vector2(380, 760)
+states/staff_CastMagic/node = SubResource("StaffCastMagic")
+states/staff_CastMagic/position = Vector2(580, 760)
+states/staff_HeavyAttack/node = SubResource("StaffHeavyAttack")
+states/staff_HeavyAttack/position = Vector2(780, 760)
+transitions = ["Start", "Idle", SubResource("CleanTransition"), "Idle", "Walk", SubResource("CleanTransition"), "Walk", "Idle", SubResource("CleanTransition"), "Walk", "Run", SubResource("CleanTransition"), "Run", "Walk", SubResource("CleanTransition"), "Idle", "Run", SubResource("CleanTransition"), "Run", "Idle", SubResource("CleanTransition"), "Attack", "Idle", SubResource("CleanTransition"), "HeavyAttack", "Idle", SubResource("CleanTransition"), "Jump", "Idle", SubResource("CleanTransition"), "Idle", "Dash", SubResource("CleanTransition"), "Walk", "Dash", SubResource("CleanTransition"), "Run", "Dash", SubResource("CleanTransition"), "Dash", "Idle", SubResource("CleanTransition"), "Idle", "sword_Idle", SubResource("CleanTransition"), "sword_Idle", "Idle", SubResource("CleanTransition"), "sword_Idle", "Walk", SubResource("CleanTransition"), "Walk", "sword_Idle", SubResource("CleanTransition"), "sword_Idle", "Run", SubResource("CleanTransition"), "Run", "sword_Idle", SubResource("CleanTransition"), "sword_Idle", "Dash", SubResource("CleanTransition"), "Dash", "sword_Idle", SubResource("CleanTransition"), "sword_Attack1", "sword_Idle", SubResource("CleanTransition"), "sword_Attack2", "sword_Idle", SubResource("CleanTransition"), "sword_Attack3", "sword_Idle", SubResource("CleanTransition"), "sword_HeavyAttack", "sword_Idle", SubResource("CleanTransition"), "Idle", "longbow_Idle", SubResource("CleanTransition"), "longbow_Idle", "Idle", SubResource("CleanTransition"), "longbow_Idle", "Walk", SubResource("CleanTransition"), "Walk", "longbow_Idle", SubResource("CleanTransition"), "longbow_Idle", "Run", SubResource("CleanTransition"), "Run", "longbow_Idle", SubResource("CleanTransition"), "longbow_Idle", "Dash", SubResource("CleanTransition"), "Dash", "longbow_Idle", SubResource("CleanTransition"), "longbow_AttackRelease", "longbow_Idle", SubResource("CleanTransition"), "Idle", "staff_Idle", SubResource("CleanTransition"), "staff_Idle", "Idle", SubResource("CleanTransition"), "Walk", "staff_Idle", SubResource("CleanTransition"), "staff_Idle", "Walk", SubResource("CleanTransition"), "Run", "staff_Idle", SubResource("CleanTransition"), "staff_Idle", "Run", SubResource("CleanTransition"), "Dash", "staff_Idle", SubResource("CleanTransition"), "staff_Idle", "Dash", SubResource("CleanTransition"), "staff_Idle", "staff_Walk", SubResource("CleanTransition"), "staff_Walk", "staff_Idle", SubResource("CleanTransition"), "staff_Idle", "staff_Run", SubResource("CleanTransition"), "staff_Run", "staff_Idle", SubResource("CleanTransition"), "staff_Walk", "staff_Run", SubResource("CleanTransition"), "staff_Run", "staff_Walk", SubResource("CleanTransition"), "Walk", "staff_Walk", SubResource("StaffGaitEquip"), "Run", "staff_Run", SubResource("StaffGaitEquip"), "Idle", "staff_Walk", SubResource("StaffGaitEquip"), "Idle", "staff_Run", SubResource("StaffGaitEquip"), "staff_Walk", "Walk", SubResource("CleanTransition"), "staff_Run", "Run", SubResource("CleanTransition"), "CycloneWindup", "CycloneTurn", SubResource("CycloneOnWindupFinished"), "CycloneTurn", "CycloneRecovery", SubResource("CycloneOnRecoveryRequested")]
+
+[sub_resource type="AnimationNodeBlendTree" id="CleanTree"]
+nodes/BaseStateMachine/node = SubResource("CleanMovement")
+nodes/BaseStateMachine/position = Vector2(0, 100)
+nodes/AttackTimeScale/node = SubResource("AttackTimeScale")
+nodes/AttackTimeScale/position = Vector2(220, 100)
+node_connections = [&"output", 0, &"AttackTimeScale", &"AttackTimeScale", 0, &"BaseStateMachine"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_qbyki"]
+radius = 0.48
+height = 1.94
+
+[node name="Player" type="CharacterBody3D" unique_id=241310391]
+collision_mask = 129
+script = ExtResource("1_i3pqv")
+
+[node name="PlayerStats" type="Node" parent="." unique_id=990001]
+script = ExtResource("99_stats")
+
+[node name="PlayerCombat" type="Node" parent="." unique_id=990002]
+script = ExtResource("99_combat")
+
+[node name="BowCombat" type="Node" parent="."]
+script = ExtResource("bow_combat")
+
+[node name="PlayerLifeSkill" type="Node" parent="." unique_id=990003]
+script = ExtResource("99_lifeskill")
+
+[node name="PlayerUIManager" type="Node" parent="." unique_id=990004]
+script = ExtResource("99_uimanager")
+
+[node name="AnimationTree" type="AnimationTree" parent="." unique_id=1998373163]
+root_node = NodePath("../visual_player")
+tree_root = SubResource("CleanTree")
+anim_player = NodePath("../visual_player/AnimationPlayer")
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1907773174]
+zoom = Vector2(3, 3)
+process_callback = 0
+position_smoothing_enabled = true
+position_smoothing_speed = 8.0
+
+[node name="NavigationAgent2D" type="NavigationAgent3D" parent="." unique_id=987654321]
+path_postprocessing = 1
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=353334632]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.97, 0)
+shape = SubResource("CapsuleShape3D_qbyki")
+
+[node name="PlayerMovement" type="Node" parent="." unique_id=1627000768]
+script = ExtResource("14_pm2yg")
+
+[node name="PlayerInput" type="Node" parent="." unique_id=1784326754]
+script = ExtResource("15_43gew")
+
+[node name="visual_player" parent="." unique_id=1410697190 instance=ExtResource("8_udx2w")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
+
+[node name="AnimationPlayer" parent="visual_player" index="1"]
+libraries/staff_cast = ExtResource("staff_cast")
+
+[editable path="visual_player"]

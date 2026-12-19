@@ -6,7 +6,7 @@ func _ready() -> void:
  view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
  add_child(view)
  var hud := preload("res://Scenes/UI/player_hud.tscn").instantiate()
- var dungeon := preload("res://Scenes/Dungeons/horde_dungeon.tscn").instantiate()
+ var dungeon := preload("res://Scenes/Maps/MinotaurDungeon/horde_dungeon.tscn").instantiate()
  view.add_child(hud)
  dungeon.story_enabled = false
  view.add_child(dungeon)

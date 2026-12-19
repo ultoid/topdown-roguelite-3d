@@ -12,6 +12,12 @@
 [ext_resource type="PackedScene" path="res://Assets/Models/Weapons/SageStaff/w274.fbx" id="10_staff"]
 [ext_resource type="Texture2D" path="res://Assets/Models/Weapons/SageStaff/w274.png" id="11_staff_texture"]
 
+[ext_resource type="AnimationLibrary" path="res://Assets/Models/Animation/Sword/cyclone_sweep.tres" id="12_cyclone"]
+
+[ext_resource type="AnimationLibrary" path="res://Assets/Models/Animation/Sword/fatal_blow.tres" id="13_fatal_blow"]
+
+[ext_resource type="AnimationLibrary" path="res://Assets/Models/Animation/Sword/impact_wave.tres" id="14_impact_wave"]
+
 [sub_resource type="StandardMaterial3D" id="SwordMaterial"]
 albedo_texture = ExtResource("6_sword_texture")
 texture_filter = 0
@@ -39,6 +45,14 @@ tracks/0/path = NodePath(".")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = PackedFloat32Array(0, 1, 0, 0, 0)
+
+tracks/1/type = "rotation_3d"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("%GeneralSkeleton:root")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1)
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_reset"]
 _data = {
@@ -102,6 +116,9 @@ material_override = SubResource("BowMaterial")
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 libraries/ = SubResource("AnimationLibrary_reset")
 libraries/base = ExtResource("2_animations")
+libraries/cyclone = ExtResource("12_cyclone")
+libraries/fatal_blow = ExtResource("13_fatal_blow")
+libraries/impact_wave = ExtResource("14_impact_wave")
 libraries/staff = ExtResource("9_staff_animations")
 
 [editable path="base_model/GeneralSkeleton/HandAttachment/Slot_Weapon/Sword"]

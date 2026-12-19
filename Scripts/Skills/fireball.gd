@@ -1,91 +1,72 @@
 extends Area3D
-var modulate: Color = Color(1, 1, 1) # Dummy for 3D
 
 var damage: int = 10
-var aoe_radius: float = 60.0
+var aoe_radius: float = 0.6
+var roll_critical: Callable
 
-func _ready():
-	# Atur ukuran collision sesuai aoe_radius
-	var shape = CircleShape2D.new()
+
+func _ready() -> void:
+	collision_layer = 0
+	collision_mask = 5
+	var shape := CylinderShape3D.new()
 	shape.radius = aoe_radius
-	
-	var collision = CollisionShape3D.new()
+	shape.height = 2.0
+	var collision := CollisionShape3D.new()
 	collision.shape = shape
 	add_child(collision)
-	
-	# Visual Ledakan Sementara (Bisa diganti sprite nanti)
-	var tween = get_tree().create_tween()
-	
-	# Lingkaran api
-	var rect = ColorRect.new()
-	rect.color = Color(1.0, 0.4, 0.0, 0.8)
-	rect.size = Vector3(aoe_radius * 2, 0, aoe_radius * 2)
-	rect.position = -rect.size / 2
-	# Buat agar terlihat seperti lingkaran dengan mengatur sudut
-	# Tapi karena ColorRect kotak, kita pakai trik modulate saja.
-	# Untuk lebih bagusnya, harusnya pakai Sprite lingkaran.
-	add_child(rect)
-	
-	# Efek ledakan mengecil dan memudar
-	tween.tween_property(rect, "scale", Vector3(1.2, 0, 1.2), 0.1)
-	tween.tween_property(rect, "modulate:a", 0.0, 0.3)
-	
-	# Deteksi musuh dalam 0.1 detik pertama
+
+	var blast := CSGCylinder3D.new()
+	blast.radius = aoe_radius
+	blast.height = 0.1
+	blast.material = _make_material(Color(1.0, 0.4, 0.0, 0.8))
+	add_child(blast)
+	var tween := create_tween()
+	tween.tween_property(blast, "radius", aoe_radius * 1.2, 0.1)
+	tween.tween_property(blast.material, "albedo_color:a", 0.0, 0.3)
+	tween.tween_callback(queue_free)
+
 	await get_tree().create_timer(0.05).timeout
 	_deal_damage()
-	
-	# Buat bekas hitam (scorch mark) di tanah (Muncul bersamaan dengan ledakan)
-	var scorch = CSGPolygon3D.new()
-	var points = PackedVector3Array()
-	var sides = 16
-	for i in range(sides):
-		var angle = i * TAU / sides
-		points.append(Vector3(cos(angle), 0, sin(angle)) * aoe_radius)
-	scorch.polygon = points
-	scorch.color = Color(0.1, 0.1, 0.1, 0.6) # Hitam transparan
-	scorch.global_position = global_position
-	scorch.z_index = 0 # Ubah ke 0 agar tidak tertutup tilemap
-	get_parent().add_child(scorch)
-	
-	# Pudarkan bekas secara perlahan (misal 12 detik)
-	var scorch_tween = scorch.create_tween()
-	scorch_tween.tween_property(scorch, "modulate:a", 0.0, 12.0)
-	scorch_tween.tween_callback(scorch.queue_free)
-	
-	# Tunggu visual ledakan selesai
-	await tween.finished
-	
-	queue_free()
 
-func _deal_damage():
-	var bodies = get_overlapping_bodies()
-	var areas = get_overlapping_areas()
-	
-	var hit_enemies = []
-	var has_hit = false
-	
-	# Cek Body (Musuh biasa)
-	for body in bodies:
-		if body.is_in_group("Enemy") and body.has_method("take_damage") and not hit_enemies.has(body):
-			var reduced_damage := EnemyHurtbox.damage_after_defense(body, damage, EnemyHurtbox.DamageType.MAGIC)
-			body.take_damage(reduced_damage, global_position, ["api"])
-			preload("res://Scripts/Enemy/enemy_detection.gd").alert_from_projectile(body)
-			hit_enemies.append(body)
-			has_hit = true
-			
-	# Cek Area (Misal musuh tipe bos/part tertentu)
-	for area in areas:
-		var parent = area.get_parent()
-		if parent and parent.is_in_group("Enemy") and parent.has_method("take_damage") and not hit_enemies.has(parent):
-			var reduced_damage := EnemyHurtbox.damage_after_defense(parent, damage, EnemyHurtbox.DamageType.MAGIC)
-			parent.take_damage(reduced_damage, global_position, ["api"])
-			preload("res://Scripts/Enemy/enemy_detection.gd").alert_from_projectile(parent)
-			hit_enemies.append(parent)
-			has_hit = true
-			
-	if has_hit:
-		var players = get_tree().get_nodes_in_group("Player")
-		if players.size() > 0:
-			var player = players[0]
-			if player.has_method("apply_camera_shake"):
-				player.apply_camera_shake(4.0, 0.15)
+	var scorch := CSGCylinder3D.new()
+	scorch.radius = aoe_radius
+	scorch.height = 0.02
+	scorch.material = _make_material(Color(0.1, 0.1, 0.1, 0.6))
+	get_parent().add_child(scorch)
+	scorch.global_position = global_position + Vector3.UP * 0.02
+
+	var scorch_tween := scorch.create_tween()
+	scorch_tween.tween_property(scorch.material, "albedo_color:a", 0.0, 12.0)
+	scorch_tween.tween_callback(scorch.queue_free)
+
+
+func _make_material(color: Color) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	return material
+
+
+func _deal_damage() -> void:
+	var targets := {}
+	for body in get_overlapping_bodies():
+		targets[body] = true
+	for area in get_overlapping_areas():
+		if area is EnemyHurtbox:
+			targets[area.enemy] = true
+
+	var hit_enemy := false
+	for target in targets:
+		if not is_instance_valid(target) or not target.is_in_group("Enemy") or not target.has_method("take_damage"):
+			continue
+		var elements := ["api"]
+		var hit_damage: int = roll_critical.call(damage, elements) if roll_critical.is_valid() else damage
+		var reduced_damage := EnemyHurtbox.damage_after_defense(target, hit_damage, EnemyHurtbox.DamageType.MAGIC)
+		target.take_damage(reduced_damage, global_position, elements)
+		preload("res://Scripts/Enemy/enemy_detection.gd").alert_from_projectile(target)
+		hit_enemy = true
+
+	if hit_enemy:
+		var player := get_tree().get_first_node_in_group("Player")
+		if player and player.has_method("apply_camera_shake"):
+			player.apply_camera_shake(4.0, 0.15)

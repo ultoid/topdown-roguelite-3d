@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://couhq73t5cqn0"]
 
-[ext_resource type="PackedScene" path="res://Scenes/Entities/aria_guide.tscn" id="aria"]
+[ext_resource type="PackedScene" path="res://Scenes/Entities/NPCs/aria_guide.tscn" id="aria"]
 [ext_resource type="Texture2D" uid="uid://d4dal7eww7jd" path="res://Assets/Maps/Texture/Ground085_1K-PNG_Color.png" id="floor"]
-[ext_resource type="PackedScene" uid="uid://bcvt2bjn0ien8" path="res://Scenes/Entities/player.tscn" id="player"]
+[ext_resource type="PackedScene" uid="uid://bcvt2bjn0ien8" path="res://Scenes/Entities/Player/player.tscn" id="player"]
 [ext_resource type="Script" uid="uid://bgshe3rgjioxh" path="res://Scripts/World/dungeon_rest_room.gd" id="room"]
 [ext_resource type="Texture2D" uid="uid://c5dtd0q8gfumb" path="res://Assets/Maps/Texture/Rock030_1K-PNG_Color.png" id="stone"]
 
@@ -160,6 +160,7 @@ fov = 55.0
 [node name="Aria" parent="." unique_id=211817270 instance=ExtResource("aria")]
 transform = Transform3D(-0.993445, 0, 0.11431152, 0, 1, 0, -0.11431152, 0, -0.993445, 0, 0, -2)
 service = 3
+spirit = true
 
 [connection signal="replay_requested" from="Aria" to="." method="_on_aria_replay_requested"]
 [connection signal="town_requested" from="Aria" to="." method="_on_aria_town_requested"]

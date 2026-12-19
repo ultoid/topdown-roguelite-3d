@@ -1074,10 +1074,10 @@ ROOT SCENES:
   Scenes/Maps/forest.tscn — Dungeon/forest map
 
 ENTITY SCENES:
-  Scenes/Entities/player.tscn — Player character
-  Scenes/Entities/enemy.tscn — Melee enemy
-  Scenes/Entities/ranged_enemy.tscn — Ranged enemy
-  Scenes/Entities/boss_enemy.tscn — Boss enemy
+  Scenes/Entities/Player/player.tscn — Player character
+  Scenes/Entities/Enemies/enemy.tscn — Melee enemy
+  Scenes/Entities/Enemies/ranged_enemy.tscn — Ranged enemy
+  Scenes/Entities/Enemies/boss_enemy.tscn — Boss enemy
   Scenes/Entities/npc.tscn — NPC template
 
 DATABASE SCENES (Autoloads):

@@ -22,7 +22,7 @@ func _run() -> void:
 	var building_names := ["inn", "elder_hall", "general_shop", "smithy", "pioneer_cottage"]
 	for index in building_names.size():
 		var house := town.get_node_or_null("Houses/House%d" % (index + 1))
-		if house == null or house.scene_file_path != "res://Scenes/World/TownBuildings/%s.tscn" % building_names[index]:
+		if house == null or house.scene_file_path != "res://Scenes/Maps/SmallTown/Components/Buildings/%s.tscn" % building_names[index]:
 			return _fail("Town did not load the modular %s" % building_names[index])
 	var intro = town.get_node("TownIntro")
 	Engine.time_scale = 4.0
@@ -49,14 +49,33 @@ func _run() -> void:
 		return _fail("Town intro did not return control to the player")
 	if state.equipment["main_weapon"] != "practice_sword" or state.inventory.get("potion") != 5:
 		return _fail("Town did not prepare initial equipment and supplies")
-	if town.can_save_game(player):
-		return _fail("Town save unlocked outside Aria's safe zone")
+	var town_aria := town.get_node_or_null("Aria")
+	if town.can_save_game(player) or town_aria == null or town_aria.spirit:
+		return _fail("Town checkpoint or Aria form is incorrect")
 
+	var villager = town.get_node("VillagerWoman")
+	var walk_timeout := create_timer(8.0)
+	while walk_timeout.time_left > 0.0:
+		if villager._walking and villager.position.distance_to(villager._wander_target) > 0.4:
+			break
+		await process_frame
+	if walk_timeout.time_left <= 0.0:
+		return _fail("Villager did not start walking")
+	var position_before_dialogue: Vector3 = villager.position
+	var wander_target: Vector3 = villager._wander_target
+	var animation: AnimationPlayer = villager._animation_player
 	var conversation := _talk(player, "VillagerWoman").get_child(-1) as AcceptDialog
 	if not conversation or not conversation.visible or not "gua" in conversation.dialog_text:
 		return _fail("Villager dialogue is missing")
+	await create_timer(0.3).timeout
+	if not paused or villager.position != position_before_dialogue or animation.current_animation != villager.IDLE_ANIMATION:
+		return _fail("Villager did not stop and play idle during dialogue")
 	conversation.confirmed.emit()
-	await process_frame
+	await create_timer(0.2).timeout
+	if paused or animation.current_animation != villager.WALK_ANIMATION or villager._wander_target != wander_target:
+		return _fail("Villager did not resume the original walk")
+	if villager.position.distance_to(wander_target) >= position_before_dialogue.distance_to(wander_target):
+		return _fail("Villager did not move toward the original destination")
 	player.current_health = 9
 	player.current_mana = 4
 	player.current_energy = 5
@@ -100,10 +119,10 @@ func _run() -> void:
 
 	player.current_health = 35
 	_talk(player, "Aria")
-	var aria := town.get_node("AriaServices")
-	if not town.can_save_game(player) or aria.get_node(OPTIONS + "Heal").visible or not aria.get_node(OPTIONS + "Save").visible:
-		return _fail("Aria showed the wrong town services")
-	aria.get_node(OPTIONS + "Save").pressed.emit()
+	var aria_menu := town.get_node_or_null("AriaServices")
+	if not town.can_save_game(player) or aria_menu == null or not aria_menu.get_node(OPTIONS + "Save").visible:
+		return _fail("Aria did not offer the town checkpoint")
+	aria_menu.get_node(OPTIONS + "Save").pressed.emit()
 	var saved: Dictionary = state.CharacterSave.read_checkpoint(save_path, state)
 	if saved.error != OK or saved.document.checkpoint != state.CharacterSave.CHECKPOINT_TOWN:
 		return _fail("Aria did not write the town checkpoint")
@@ -117,19 +136,11 @@ func _run() -> void:
 	if town.scene_file_path != Maps.TOWN or player.current_health != 35 or player.coins != 75 or state.current_class != "scout":
 		return _fail("Town checkpoint did not restore the character")
 
-	var guard := _talk(player, "Guard").get_child(-1) as ConfirmationDialog
-	if not guard or not "Minotaur" in guard.dialog_text:
-		return _fail("Dungeon guard did not explain the dungeon")
-	guard.canceled.emit()
-	await process_frame
-	var cave := _talk(player, "CaveEntrance").get_child(-1) as ConfirmationDialog
-	if not cave or cave.ok_button_text != "Masuk dungeon":
-		return _fail("Cave does not offer dungeon transfer")
-	cave.confirmed.emit()
-	await scene_changed
+	if not await _enter_dungeon(player):
+		return _fail("Guard did not play and finish the dungeon entrance")
 	var dungeon = current_scene
-	if dungeon.scene_file_path != Maps.DUNGEON or dungeon.enemies.size() != 12 or dungeon.player.current_health != 35 or dungeon.player.coins != 75:
-		return _fail("Cave transfer did not preserve the character in a fresh dungeon")
+	if dungeon.player.current_health != 35 or dungeon.player.coins != 75:
+		return _fail("Guard transfer did not preserve the character")
 	if not dungeon.debug_start_boss():
 		return _fail("Could not start boss for the return trip audit")
 	await dungeon.get_node("BovianIntro").finished
@@ -137,7 +148,10 @@ func _run() -> void:
 	await scene_changed
 	if current_scene.scene_file_path != Maps.REST_ROOM:
 		return _fail("Victory did not lead to the rest room")
+	var rest_aria := current_scene.get_node_or_null("Aria")
 	player = current_scene.get_node("Player")
+	if rest_aria == null or not rest_aria.spirit or not current_scene.can_save_game(player):
+		return _fail("Rest room is missing spirit Aria or her safe zone")
 	var rewarded_coins: int = player.coins
 	var rewarded_exp: int = player.current_exp
 	_talk(player, "Aria")
@@ -151,9 +165,30 @@ func _run() -> void:
 		return _fail("Returning to town lost the dungeon reward")
 	if rewarded_coins <= 75 or state.inventory.get("leather_armor") != 1:
 		return _fail("Returning to town lost the purchased armor or victory coins")
+	if not await _enter_dungeon(player):
+		return _fail("Guard skipped the dungeon entrance on the next run")
+	if current_scene.player.coins != rewarded_coins or current_scene.player.current_exp != rewarded_exp:
+		return _fail("Repeat guard transfer did not preserve progress")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(save_path))
-	print("TOWN LOOP AUDIT PASS: five houses, dialogue, inn, class, both shops, town save, cave and return")
+	print("TOWN LOOP AUDIT PASS: town services, checkpoint, rest room and repeated guard entrances")
 	quit()
+
+func _enter_dungeon(player: Node3D) -> bool:
+	var dialog := _talk(player, "Guard").get_child(-1) as ConfirmationDialog
+	if not dialog or not "Minotaur" in dialog.dialog_text or dialog.ok_button_text != "Masuk dungeon":
+		return false
+	dialog.confirmed.emit()
+	await scene_changed
+	var dungeon = current_scene
+	var entrant: CharacterBody3D = dungeon.player
+	if dungeon.scene_file_path != Maps.DUNGEON or dungeon.has_node("Aria") or dungeon.run_started:
+		return false
+	var start_depth := entrant.position.z
+	await create_timer(0.5).timeout
+	if entrant.position.z >= start_depth or entrant.can_process() or entrant._cam3d.is_current():
+		return false
+	await create_timer(3.9).timeout
+	return dungeon.run_started and dungeon.enemies.size() == 12 and entrant.can_process() and entrant._cam3d.is_current() and not paused
 
 func _talk(player: Node3D, npc_name: String) -> Node3D:
 	var npc := current_scene.get_node(npc_name) as Node3D

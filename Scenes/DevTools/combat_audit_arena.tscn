@@ -1,10 +1,10 @@
 [gd_scene format=3 uid="uid://cdv21ewgomd4a"]
 
-[ext_resource type="PackedScene" uid="uid://bcvt2bjn0ien8" path="res://Scenes/Entities/player.tscn" id="1_player"]
-[ext_resource type="PackedScene" uid="uid://bg0lw768wkxcv" path="res://Scenes/Entities/dummy_enemy.tscn" id="2_dummy"]
-[ext_resource type="PackedScene" uid="uid://b0pc87wkevgk" path="res://Scenes/Entities/enemy.tscn" id="3_melee"]
-[ext_resource type="PackedScene" uid="uid://dfpc87wkevgk" path="res://Scenes/Entities/ranged_enemy.tscn" id="4_ranged"]
-[ext_resource type="PackedScene" uid="uid://bxjtp36h3cxcg" path="res://Scenes/Entities/boss_enemy.tscn" id="5_boss"]
+[ext_resource type="PackedScene" uid="uid://bcvt2bjn0ien8" path="res://Scenes/Entities/Player/player.tscn" id="1_player"]
+[ext_resource type="PackedScene" uid="uid://bg0lw768wkxcv" path="res://Scenes/Entities/Enemies/dummy_enemy.tscn" id="2_dummy"]
+[ext_resource type="PackedScene" uid="uid://b0pc87wkevgk" path="res://Scenes/Entities/Enemies/enemy.tscn" id="3_melee"]
+[ext_resource type="PackedScene" uid="uid://dfpc87wkevgk" path="res://Scenes/Entities/Enemies/ranged_enemy.tscn" id="4_ranged"]
+[ext_resource type="PackedScene" uid="uid://bxjtp36h3cxcg" path="res://Scenes/Entities/Enemies/boss_enemy.tscn" id="5_boss"]
 [ext_resource type="PackedScene" uid="uid://csovqxvf15o0y" path="res://Scenes/UI/boss_hud.tscn" id="6_boss_hud"]
 
 [sub_resource type="Environment" id="Environment"]

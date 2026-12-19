@@ -39,7 +39,7 @@ func show_game_over(survival_time: float, enemies_killed: int, level: int, coins
 
 func _on_town_pressed():
 	get_tree().paused = false
-	get_tree().change_scene_to_file("res://Scenes/Dungeons/horde_dungeon.tscn")
+	get_tree().change_scene_to_file("res://Scenes/Maps/MinotaurDungeon/horde_dungeon.tscn")
 
 func _on_retry_pressed():
 	get_tree().paused = false
