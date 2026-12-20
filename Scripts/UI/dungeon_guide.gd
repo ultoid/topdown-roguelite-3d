@@ -40,8 +40,8 @@ func _build_debug_menu() -> void:
 	debug_panel.set_anchors_preset(Control.PRESET_CENTER)
 	debug_panel.offset_left = -190
 	debug_panel.offset_right = 190
-	debug_panel.offset_top = -100
-	debug_panel.offset_bottom = 100
+	debug_panel.offset_top = -121
+	debug_panel.offset_bottom = 121
 	var background := StyleBoxFlat.new()
 	background.bg_color = Color(0.11, 0.07, 0.05, 0.97)
 	background.set_border_width_all(2)
@@ -67,6 +67,11 @@ func _build_debug_menu() -> void:
 	skill_button.text = "Buka Semua Skill"
 	skill_button.pressed.connect(_on_debug_unlock_all_skills)
 	layout.add_child(skill_button)
+	var class_button := Button.new()
+	class_button.name = "ChangeClass"
+	class_button.text = "Ganti Class"
+	class_button.pressed.connect(_on_debug_change_class)
+	layout.add_child(class_button)
 	var close_button := Button.new()
 	close_button.text = "Tutup (`)"
 	close_button.pressed.connect(func(): debug_panel.hide())
@@ -89,6 +94,14 @@ func _on_debug_unlock_all_skills() -> void:
 	debug_panel.hide()
 	if dungeon.debug_unlock_all_skills():
 		_show_notice("Semua skill Lv. maks. Tekan %s untuk memasang skill." % _binding("open_skill_menu"), 7.0, 3)
+
+func _on_debug_change_class() -> void:
+	debug_panel.hide()
+	if not dungeon.debug_open_class_menu() and dungeon.run_started and not dungeon.completed and not dungeon.failed:
+		_show_notice("Tunggu aksi selesai sebelum ganti class.", 4.0, 3)
+
+func show_debug_class_changed(character_class: String) -> void:
+	_show_notice("Class aktif %s. Tekan %s untuk memasang skill." % [character_class.capitalize(), _binding("open_skill_menu")], 6.0, 3)
 
 func _create_label(node_name: String, left: float, top: float, right: float, bottom: float, font_size: int) -> Label:
 	var label := Label.new()

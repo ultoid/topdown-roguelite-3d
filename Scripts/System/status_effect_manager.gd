@@ -4,6 +4,13 @@ var modulate: Color = Color(1, 1, 1) # Dummy for 3D
 
 signal status_changed()
 
+const ENDURE_AURA := preload("res://Scripts/Skills/endure_aura.gd")
+const NEGATIVE_EFFECTS := [
+	"bleed", "blind", "burn", "chill", "confuse", "curse", "fear", "freeze",
+	"hunters_mark", "paralyze", "poison", "root", "silence", "sleep", "slow",
+	"soul_drain", "stun", "taunt", "vulnerable",
+]
+
 var target: Node3D = null
 var is_player: bool = false
 
@@ -16,6 +23,7 @@ var confused_timer: float = 0.0
 var blind_overlay_node: Node = null
 var curse_icon_node: Node3D = null
 var holy_veil_node: CSGCylinder3D = null
+var endure_aura: Node3D
 
 func setup(t: Node3D):
 	target = t
@@ -23,6 +31,9 @@ func setup(t: Node3D):
 	
 func _process(delta: float):
 	for effect in active_effects.keys():
+		# Endure and taunt use the same clock as combat and enemy movement.
+		if effect == "endure" or effect == "taunt":
+			continue
 		var data = active_effects[effect]
 		if data.duration > 0:
 			data.duration -= delta
@@ -36,6 +47,8 @@ func _set_node_transparency(node: Node, val: float):
 		_set_node_transparency(child, val)
 
 func apply_effect(effect_id: String, duration: float, extra_data: Dictionary = {}):
+	if has_effect("endure") and effect_id in NEGATIVE_EFFECTS:
+		return
 	var amount = extra_data.get("amount", 0.0)
 	var source_pos = extra_data.get("source_pos", Vector3.ZERO)
 	
@@ -130,8 +143,8 @@ func _physics_process(delta):
 			taunt_mark.name = "TauntMark"
 			taunt_mark.text = "💢"
 			taunt_mark.modulate = Color(1, 0.2, 0.2)
-			taunt_mark.position = Vector3(0, 2.5, 0)
-			taunt_mark.pixel_size = 0.05
+			taunt_mark.position.y = 3.8 if target.is_in_group("Boss") else 2.95
+			taunt_mark.pixel_size = 0.020
 			taunt_mark.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 			taunt_mark.no_depth_test = true
 			target.add_child(taunt_mark)
@@ -271,17 +284,18 @@ func get_active_debuffs() -> Array:
 func update_visuals():
 	if not is_instance_valid(target): return
 	
-	if has_effect("freeze"): target.modulate = Color(0.4, 0.8, 1.0)
-	elif has_effect("chill"): target.modulate = Color(0.7, 0.9, 1.0)
-	elif has_effect("poison"): target.modulate = Color(0.4, 1.0, 0.4)
-	elif has_effect("burn"): target.modulate = Color(1.0, 0.5, 0.2)
-	elif has_effect("bleed"): target.modulate = Color(1.0, 0.3, 0.3)
-	elif has_effect("paralyze"): target.modulate = Color(1.0, 1.0, 0.2)
-	elif has_effect("sleep"): target.modulate = Color(0.5, 0.5, 0.8)
-	elif has_effect("confuse"): target.modulate = Color(0.8, 0.4, 0.8)
-	elif has_effect("curse"): target.modulate = Color(0.3, 0.0, 0.4)
-	elif has_effect("stun"): target.modulate = Color(0.7, 0.7, 0.7)
-	else: target.modulate = Color(1, 1, 1)
+	if "modulate" in target:
+		if has_effect("freeze"): target.modulate = Color(0.4, 0.8, 1.0)
+		elif has_effect("chill"): target.modulate = Color(0.7, 0.9, 1.0)
+		elif has_effect("poison"): target.modulate = Color(0.4, 1.0, 0.4)
+		elif has_effect("burn"): target.modulate = Color(1.0, 0.5, 0.2)
+		elif has_effect("bleed"): target.modulate = Color(1.0, 0.3, 0.3)
+		elif has_effect("paralyze"): target.modulate = Color(1.0, 1.0, 0.2)
+		elif has_effect("sleep"): target.modulate = Color(0.5, 0.5, 0.8)
+		elif has_effect("confuse"): target.modulate = Color(0.8, 0.4, 0.8)
+		elif has_effect("curse"): target.modulate = Color(0.3, 0.0, 0.4)
+		elif has_effect("stun"): target.modulate = Color(0.7, 0.7, 0.7)
+		else: target.modulate = Color(1, 1, 1)
 	
 	if has_effect("shadow_walk"):
 		if "modulate" in target: target.modulate.a = 0.5
@@ -325,6 +339,16 @@ func update_visuals():
 			holy_veil_node = null
 
 	if is_player:
+		if has_effect("endure"):
+			if not is_instance_valid(endure_aura):
+				endure_aura = ENDURE_AURA.new()
+				endure_aura.name = "EndureAura"
+				target.add_child(endure_aura)
+		elif is_instance_valid(endure_aura):
+			endure_aura.hide()
+			endure_aura.queue_free()
+			endure_aura = null
+
 		if has_effect("blind"):
 			if not is_instance_valid(blind_overlay_node):
 				var BlindScript = load("res://Scripts/Player/blind_overlay.gd")

@@ -3,7 +3,8 @@ extends CanvasLayer
 const CONFIG_PATH := "user://control_settings.cfg"
 const LABELS := {
 	"move_up": "Maju", "move_down": "Mundur", "move_left": "Kiri", "move_right": "Kanan",
-	"run": "Lari", "jump": "Lompat / roll", "basic_attack": "Serangan dasar", "charge_attack": "Serangan berat"
+	"run": "Lari", "jump": "Lompat / roll", "basic_attack": "Serangan dasar", "charge_attack": "Serangan berat",
+	"toggle_target_lock": "Target lock"
 }
 
 var panel: Control
@@ -74,6 +75,12 @@ func _load_settings():
 		if event is InputEventKey or event is InputEventMouseButton:
 			InputMap.action_erase_events(action)
 			InputMap.action_add_event(action, event)
+	# Preserve saved controls if they already use the new lock binding.
+	for lock_event in InputMap.action_get_events("toggle_target_lock"):
+		for action in LABELS:
+			if action != "toggle_target_lock" and InputMap.event_is_action(lock_event, action, true):
+				InputMap.action_erase_event("toggle_target_lock", lock_event)
+				break
 
 func _save_settings():
 	var cfg := ConfigFile.new()

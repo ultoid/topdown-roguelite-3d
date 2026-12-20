@@ -157,8 +157,14 @@ var is_targeting: bool = false
 var targeting_cancel_cooldown: float = 0.0
 
 var locked_target: Node3D = null
+var target_lock_enabled: bool = false
+var target_lock_toggle_pending: bool = false
+var target_lock_range: float = 18.0
+var target_lock_grace: float = 0.35
+var _target_lock_lost_timer: float = 0.0
 var enemy_indicator_mesh: MeshInstance3D = null
 var hover_indicator_mesh: MeshInstance3D = null
+var enemy_lock_brackets: Array = []
 
 var _cam3d: Camera3D = null
 var _cam_offset: Vector3 = Vector3.ZERO
@@ -516,8 +522,8 @@ func _execute_skill(skill_id: String, data: Dictionary, t_pos: Vector3, indicato
 
 func toggle_menu():
 	player_ui_manager.toggle_menu()
-func attack(is_charge: bool):
-	player_combat.attack(is_charge)
+func attack(is_charge: bool, free_aim := false):
+	player_combat.attack(is_charge, free_aim)
 func attack_finished():
 	player_combat.attack_finished()
 func _get_state_length(state_name: String, fallback: float) -> float:
@@ -763,9 +769,7 @@ func apply_camera_shake(intensity: float, duration: float):
 		tween.tween_property(cam2d, "offset", Vector2.ZERO, 0.01)
 
 func _update_aim_to_mouse(instant: bool = false):
-	var target_point = get_mouse_3d_pos()
-	if is_instance_valid(locked_target):
-		target_point = locked_target.global_position
+	var target_point := get_attack_aim_point()
 		
 	var aim_dir = (target_point - global_position)
 	aim_dir.y = 0
@@ -865,7 +869,7 @@ func activate_weapon_hitbox():
 			proj.global_position = global_position + Vector3(0, 1.0, 0) + fire_dir.normalized() * 1.0
 	else:
 		# Beri efek getaran kecil untuk semua serangan jarak dekat biasa saat senjata diayunkan
-		if has_method("apply_camera_shake"):
+		if w_type != "sword" and has_method("apply_camera_shake"):
 			apply_camera_shake(2.0, 0.1)
 
 
@@ -900,6 +904,12 @@ func _process(delta: float):
 	_update_enemy_indicator()
 
 func _physics_process(delta: float):
+	if target_lock_toggle_pending:
+		target_lock_toggle_pending = false
+		if not is_dead and not is_targeting and not is_farming_targeting:
+			toggle_target_lock()
+	_update_target_lock(delta)
+
 	if is_instance_valid(_cam3d):
 		var target_cam_pos = global_position + _cam_offset
 		var camera_focus = global_position + Vector3.UP * 1.2
@@ -945,7 +955,7 @@ func _update_head_look_at(delta: float):
 	var head_global_pos = general_skeleton.get_bone_global_pose(_head_bone_idx).origin
 	head_global_pos = general_skeleton.global_transform * head_global_pos
 
-	var look_target = get_mouse_3d_pos()
+	var look_target := get_attack_aim_point()
 	look_target.y = head_global_pos.y  # Jaga agar kepala tidak menunduk/mendongak
 
 	var look_dir = (look_target - head_global_pos).normalized()
@@ -983,9 +993,10 @@ func get_enemy_under_mouse() -> Node3D:
 		if result:
 			var collider = result.collider
 			if collider.is_in_group("Enemy"):
-				return collider
+				return collider if is_live_target(collider) else null
 			if collider is Area3D and collider.get_parent() and collider.get_parent().is_in_group("Enemy"):
-				return collider.get_parent()
+				var enemy := collider.get_parent() as Node3D
+				return enemy if is_live_target(enemy) else null
 				
 			# Abaikan player dan semua hitbox/area milik player
 			if collider == self or is_ancestor_of(collider) or collider.is_in_group("Player"):
@@ -1001,51 +1012,161 @@ func get_enemy_under_mouse() -> Node3D:
 			
 	return null
 
+func toggle_target_lock() -> void:
+	if target_lock_enabled:
+		unlock_target()
+		return
+	var target := find_best_lock_target()
+	if is_instance_valid(target):
+		locked_target = target
+		target_lock_enabled = true
+		_target_lock_lost_timer = 0.0
+
+func unlock_target() -> void:
+	target_lock_enabled = false
+	_target_lock_lost_timer = 0.0
+	locked_target = null
+	if player_input:
+		player_input.locked_basic_attack_queued = false
+
+func is_live_target(target: Variant) -> bool:
+	return is_instance_valid(target) and not target.is_queued_for_deletion() and not target.get("is_dead") and target.get("current_health") > 0
+
+func get_attack_aim_point() -> Vector3:
+	return locked_target.global_position if is_live_target(locked_target) else get_mouse_3d_pos()
+
+func find_best_lock_target() -> Node3D:
+	var camera := get_viewport().get_camera_3d()
+	if not camera:
+		return null
+	var viewport_rect := get_viewport().get_visible_rect()
+	var screen_center := viewport_rect.get_center()
+	var best_target: Node3D = null
+	var best_score := INF
+	for candidate in get_tree().get_nodes_in_group("Enemy"):
+		if not candidate is CollisionObject3D or not is_live_target(candidate):
+			continue
+		var distance := global_position.distance_to(candidate.global_position)
+		if distance > target_lock_range or camera.is_position_behind(candidate.global_position):
+			continue
+		var screen_pos := camera.unproject_position(candidate.global_position + Vector3.UP)
+		if not viewport_rect.has_point(screen_pos) or not _target_has_line_of_sight(candidate):
+			continue
+		var screen_distance := screen_pos.distance_to(screen_center)
+		var score := screen_distance + distance * 8.0
+		if score < best_score:
+			best_score = score
+			best_target = candidate
+	return best_target
+
+func _target_has_line_of_sight(target: CollisionObject3D) -> bool:
+	var origin := global_position + Vector3.UP
+	var destination := target.global_position + Vector3.UP
+	var query := PhysicsRayQueryParameters3D.create(origin, destination, 1, [get_rid(), target.get_rid()])
+	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+
+func _update_target_lock(delta: float) -> void:
+	if not target_lock_enabled:
+		return
+	if is_dead or not is_live_target(locked_target):
+		unlock_target()
+		return
+	var distance := global_position.distance_to(locked_target.global_position)
+	if distance > target_lock_range or not _target_has_line_of_sight(locked_target):
+		_target_lock_lost_timer += delta
+	else:
+		_target_lock_lost_timer = 0.0
+	if _target_lock_lost_timer >= target_lock_grace:
+		unlock_target()
+
 func _update_enemy_indicator():
 	var hovered_enemy = get_enemy_under_mouse()
 	
-	if is_instance_valid(locked_target):
+	if is_live_target(locked_target):
 		if not is_instance_valid(enemy_indicator_mesh):
 			enemy_indicator_mesh = MeshInstance3D.new()
-			var cyl = CylinderMesh.new()
-			cyl.height = 0.05
-			cyl.top_radius = 1.0
-			cyl.bottom_radius = 1.0
-			enemy_indicator_mesh.mesh = cyl
+			var ring = TorusMesh.new()
+			ring.inner_radius = 0.78
+			ring.outer_radius = 1.0
+			ring.rings = 32
+			ring.ring_segments = 8
+			enemy_indicator_mesh.mesh = ring
 			var mat = StandardMaterial3D.new()
-			mat.albedo_color = Color(1, 0, 0, 0.4)
+			mat.albedo_color = Color(1.0, 0.18, 0.12, 0.88)
 			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 			enemy_indicator_mesh.material_override = mat
-			get_tree().get_root().add_child(enemy_indicator_mesh)
+			enemy_indicator_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(enemy_indicator_mesh)
+			enemy_indicator_mesh.top_level = true
 		
 		enemy_indicator_mesh.visible = true
-		# Position under the enemy
 		var t_pos = locked_target.global_position
-		enemy_indicator_mesh.global_position = Vector3(t_pos.x, 0.05, t_pos.z)
+		enemy_indicator_mesh.global_position = t_pos + Vector3.UP * 0.08
+		enemy_indicator_mesh.scale = Vector3(0.95, 0.95, 0.95)
+
+		if enemy_lock_brackets.is_empty():
+			for i in range(4):
+				var bracket := MeshInstance3D.new()
+				var box := BoxMesh.new()
+				box.size = Vector3(0.16, 0.16, 0.025)
+				bracket.mesh = box
+				var bracket_mat := StandardMaterial3D.new()
+				bracket_mat.albedo_color = Color(1.0, 0.20, 0.14, 0.95)
+				bracket_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+				bracket_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+				bracket.material_override = bracket_mat
+				bracket.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				add_child(bracket)
+				bracket.top_level = true
+				enemy_lock_brackets.append(bracket)
+
+		var camera := get_viewport().get_camera_3d()
+		if camera:
+			var center: Vector3 = t_pos + Vector3.UP * 1.15
+			var right := camera.global_basis.x.normalized()
+			var up := camera.global_basis.y.normalized()
+			var corners := [
+				center - right * 0.55 + up * 0.55,
+				center + right * 0.55 + up * 0.55,
+				center - right * 0.55 - up * 0.55,
+				center + right * 0.55 - up * 0.55,
+			]
+			for i in range(enemy_lock_brackets.size()):
+				enemy_lock_brackets[i].visible = true
+				enemy_lock_brackets[i].global_position = corners[i]
+				enemy_lock_brackets[i].look_at(camera.global_position, Vector3.UP)
 	else:
 		if is_instance_valid(enemy_indicator_mesh):
 			enemy_indicator_mesh.visible = false
-			locked_target = null
+		for bracket in enemy_lock_brackets:
+			if is_instance_valid(bracket):
+				bracket.visible = false
 			
 	if is_instance_valid(hovered_enemy) and hovered_enemy != locked_target:
 		if not is_instance_valid(hover_indicator_mesh):
 			hover_indicator_mesh = MeshInstance3D.new()
-			var cyl = CylinderMesh.new()
-			cyl.height = 0.05
-			cyl.top_radius = 1.0
-			cyl.bottom_radius = 1.0
-			hover_indicator_mesh.mesh = cyl
+			var ring = TorusMesh.new()
+			ring.inner_radius = 0.94
+			ring.outer_radius = 1.0
+			ring.rings = 32
+			ring.ring_segments = 6
+			hover_indicator_mesh.mesh = ring
 			var mat = StandardMaterial3D.new()
-			mat.albedo_color = Color(1.0, 1.0, 0.0, 0.3) # Kuning pucat/transparan
+			mat.albedo_color = Color(0.72, 0.92, 1.0, 0.72)
 			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 			hover_indicator_mesh.material_override = mat
-			get_tree().get_root().add_child(hover_indicator_mesh)
+			hover_indicator_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(hover_indicator_mesh)
+			hover_indicator_mesh.top_level = true
 		
 		hover_indicator_mesh.visible = true
 		var h_pos = hovered_enemy.global_position
-		hover_indicator_mesh.global_position = Vector3(h_pos.x, 0.06, h_pos.z) # Sedikit di atas merah
+		hover_indicator_mesh.global_position = h_pos + Vector3.UP * 0.09
+		hover_indicator_mesh.scale = Vector3(0.62, 0.62, 0.62)
 	else:
 		if is_instance_valid(hover_indicator_mesh):
 			hover_indicator_mesh.visible = false

@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://Scripts/Player/bow_combat.gd" id="bow_combat"]
 [ext_resource type="Script" uid="uid://bgcsa623hp0xw" path="res://Scripts/Player/player_ui_manager.gd" id="99_uimanager"]
 [ext_resource type="AnimationLibrary" path="res://Assets/Models/Player/Luneth/staff_cast_animations.tres" id="staff_cast"]
+[ext_resource type="AnimationLibrary" path="res://Assets/Models/Animation/Sword/provoke.tres" id="provoke"]
 
 [sub_resource type="AnimationNodeAnimation" id="CleanIdle"]
 animation = &"base/idle"
@@ -61,6 +62,12 @@ animation = &"fatal_blow/strike"
 
 [sub_resource type="AnimationNodeAnimation" id="ImpactWave"]
 animation = &"impact_wave/slash"
+
+[sub_resource type="AnimationNodeAnimation" id="Endure"]
+animation = &"endure/brace"
+
+[sub_resource type="AnimationNodeAnimation" id="Provoke"]
+animation = &"provoke/point"
 
 [sub_resource type="AnimationNodeAnimation" id="BowIdle"]
 animation = &"base/bow_idle"
@@ -154,6 +161,10 @@ states/FatalBlow/node = SubResource("FatalBlow")
 states/FatalBlow/position = Vector2(1180, 480)
 states/ImpactWave/node = SubResource("ImpactWave")
 states/ImpactWave/position = Vector2(1380, 480)
+states/Endure/node = SubResource("Endure")
+states/Endure/position = Vector2(1580, 480)
+states/Provoke/node = SubResource("Provoke")
+states/Provoke/position = Vector2(1780, 480)
 states/longbow_Idle/node = SubResource("BowIdle")
 states/longbow_Idle/position = Vector2(180, 620)
 states/longbow_AttackLoad/node = SubResource("BowDraw")
@@ -234,6 +245,7 @@ script = ExtResource("15_43gew")
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
 
 [node name="AnimationPlayer" parent="visual_player" index="1"]
+libraries/provoke = ExtResource("provoke")
 libraries/staff_cast = ExtResource("staff_cast")
 
 [editable path="visual_player"]

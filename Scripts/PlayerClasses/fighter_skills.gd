@@ -100,38 +100,10 @@ static func execute(p: Node3D, skill_id: String, data: Dictionary, t_pos: Vector
 		)
 		
 	elif skill_id == "endure":
-		if p.status_manager:
-			p.status_manager.apply_effect("endure", dur)
-		p.spawn_floating_text("Endure!", Color(1, 0.8, 0))
+		p.player_combat.start_endure(dur)
 		
 	elif skill_id == "provoke":
-		var prov_radius = 5.0
-		var enemies = p.get_tree().get_nodes_in_group("Enemy")
-		for e in enemies:
-			if e.global_position.distance_to(p.global_position) <= prov_radius:
-				if e.has_method("set_target"):
-					e.set_target(p)
-				if e.get("status_manager") != null:
-					e.status_manager.apply_effect("taunt", dur)
-					
-		var circle = CSGCylinder3D.new()
-		circle.radius = prov_radius
-		circle.height = 0.1
-		circle.sides = 48
-		var mat = StandardMaterial3D.new()
-		mat.albedo_color = Color(1.0, 0.2, 0.2, 0.3)
-		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		circle.material = mat
-		var visual_node = Node3D.new()
-		visual_node.position = p.global_position
-		visual_node.add_child(circle)
-		p.get_tree().current_scene.add_child(visual_node)
-		
-		var visual_tween = p.get_tree().create_tween()
-		visual_tween.tween_property(mat, "albedo_color:a", 0.0, 0.5).set_ease(Tween.EASE_OUT)
-		visual_tween.tween_callback(visual_node.queue_free)
-		p.spawn_floating_text("Provoke!", Color(1, 0.5, 0))
+		p.player_combat.start_provoke(aoe, dur)
 		
 	elif skill_id == "implosion":
 		p.is_invincible = true

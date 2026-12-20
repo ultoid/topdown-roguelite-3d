@@ -17,6 +17,7 @@
 [ext_resource type="AnimationLibrary" path="res://Assets/Models/Animation/Sword/fatal_blow.tres" id="13_fatal_blow"]
 
 [ext_resource type="AnimationLibrary" path="res://Assets/Models/Animation/Sword/impact_wave.tres" id="14_impact_wave"]
+[ext_resource type="AnimationLibrary" path="res://Assets/Models/Animation/Sword/endure.tres" id="15_endure"]
 
 [sub_resource type="StandardMaterial3D" id="SwordMaterial"]
 albedo_texture = ExtResource("6_sword_texture")
@@ -72,26 +73,34 @@ unique_name_in_owner = true
 [node name="HandAttachment" type="BoneAttachment3D" parent="base_model/GeneralSkeleton"]
 bone_name = "RightHand"
 
-[node name="Slot_Weapon" type="Node3D" parent="base_model/GeneralSkeleton/HandAttachment"]
+[node name="SwordPivot" type="Node3D" parent="base_model/GeneralSkeleton/HandAttachment"]
 
-[node name="Sword" parent="base_model/GeneralSkeleton/HandAttachment/Slot_Weapon" instance=ExtResource("5_sword")]
+[node name="Slot_Weapon" type="Node3D" parent="base_model/GeneralSkeleton/HandAttachment/SwordPivot"]
+
+[node name="Sword" parent="base_model/GeneralSkeleton/HandAttachment/SwordPivot/Slot_Weapon" instance=ExtResource("5_sword")]
 visible = false
-position = Vector3(0, 0, 0.006)
+position = Vector3(-0.0078, -0.0023, -0.0004)
 rotation = Vector3(0, 0, -0.855211)
 
-[node name="w021" parent="base_model/GeneralSkeleton/HandAttachment/Slot_Weapon/Sword/Skeleton3D" index="0"]
+[node name="w021" parent="base_model/GeneralSkeleton/HandAttachment/SwordPivot/Slot_Weapon/Sword/Skeleton3D" index="0"]
 material_override = SubResource("SwordMaterial")
 
-[node name="Staff" parent="base_model/GeneralSkeleton/HandAttachment/Slot_Weapon" instance=ExtResource("10_staff")]
+[node name="SwordTrailBase" type="Marker3D" parent="base_model/GeneralSkeleton/HandAttachment/SwordPivot/Slot_Weapon/Sword"]
+position = Vector3(0, 0, 0.015)
+
+[node name="SwordTrailTip" type="Marker3D" parent="base_model/GeneralSkeleton/HandAttachment/SwordPivot/Slot_Weapon/Sword"]
+position = Vector3(0, 0, 0.0952)
+
+[node name="Staff" parent="base_model/GeneralSkeleton/HandAttachment/SwordPivot/Slot_Weapon" instance=ExtResource("10_staff")]
 visible = false
 position = Vector3(-0.005, 0, 0.002)
 rotation = Vector3(-1.5707964, 0, 0)
 scale = Vector3(0.85, 0.85, 0.85)
 
-[node name="w274" parent="base_model/GeneralSkeleton/HandAttachment/Slot_Weapon/Staff/Skeleton3D" index="0"]
+[node name="w274" parent="base_model/GeneralSkeleton/HandAttachment/SwordPivot/Slot_Weapon/Staff/Skeleton3D" index="0"]
 material_override = SubResource("StaffMaterial")
 
-[node name="StaffTip" type="Marker3D" parent="base_model/GeneralSkeleton/HandAttachment/Slot_Weapon/Staff"]
+[node name="StaffTip" type="Marker3D" parent="base_model/GeneralSkeleton/HandAttachment/SwordPivot/Slot_Weapon/Staff"]
 position = Vector3(-0.0025, -0.0047, 0.0566)
 
 [node name="RightHandHitBox" type="Area3D" parent="base_model/GeneralSkeleton/HandAttachment"]
@@ -117,11 +126,12 @@ material_override = SubResource("BowMaterial")
 libraries/ = SubResource("AnimationLibrary_reset")
 libraries/base = ExtResource("2_animations")
 libraries/cyclone = ExtResource("12_cyclone")
+libraries/endure = ExtResource("15_endure")
 libraries/fatal_blow = ExtResource("13_fatal_blow")
 libraries/impact_wave = ExtResource("14_impact_wave")
 libraries/staff = ExtResource("9_staff_animations")
 
-[editable path="base_model/GeneralSkeleton/HandAttachment/Slot_Weapon/Sword"]
+[editable path="base_model/GeneralSkeleton/HandAttachment/SwordPivot/Slot_Weapon/Sword"]
 
 [editable path="base_model/GeneralSkeleton/LeftHandAttachment/LongBow"]
-[editable path="base_model/GeneralSkeleton/HandAttachment/Slot_Weapon/Staff"]
+[editable path="base_model/GeneralSkeleton/HandAttachment/SwordPivot/Slot_Weapon/Staff"]

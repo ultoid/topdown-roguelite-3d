@@ -76,7 +76,12 @@ func _physics_process(delta: float) -> void:
   var distance := offset.length()
   var radius := chase_radius * (0.2 if status_manager.has_effect("blind") else 1.0)
   if not is_chasing: alert_distance = 0.0
-  is_chasing = Detection.within_leash(self, player, spawn_position, leash_radius) and not (player.status_manager and player.status_manager.has_effect("shadow_walk")) and (distance <= maxf(lose_interest_radius, alert_distance) if is_chasing else distance <= radius and Detection.can_see(self, player))
+  if Detection.is_taunted_by(self, player):
+   is_chasing = true
+  elif Detection.within_leash(self, player, spawn_position, leash_radius) and not (player.status_manager and player.status_manager.has_effect("shadow_walk")):
+   is_chasing = distance <= maxf(lose_interest_radius, alert_distance) if is_chasing else distance <= radius and Detection.can_see(self, player)
+  else:
+   is_chasing = false
   if is_chasing:
    var forward := offset.normalized()
    if not forward.is_zero_approx(): visuals.look_at(visuals.global_position + forward, Vector3.UP)

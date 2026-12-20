@@ -14,17 +14,28 @@ const FATAL_BLOW_RANGE := 5.0
 const FATAL_BLOW_REACH := 1.25
 const FATAL_BLOW_PUSH_DISTANCE := 2.0
 const MAGIC_PROJECTILE := preload("res://Scenes/Skills/mana_projectile.tscn")
+const WeaponFeedback := preload("res://Scripts/Skills/weapon_feedback.gd")
+const SwordTrail := preload("res://Scripts/Skills/sword_trail.gd")
 
 # Sequence counter untuk mencegah timer dari serangan lama mengaktifkan hitbox serangan baru
 var _attack_seq: int = 0
 var _staff_shot_pending := false
+var _staff_charge_glow: MeshInstance3D
+var _staff_charge_tip: Marker3D
+var _sword_trail: SwordTrail
+var _sword_impact_seq := -1
 var _cyclone_hit_timer := 0.0
 var _cyclone_critical: Callable
 var _cyclone_recovery_time := 0.0
 var _fighter_attack_tween: Tween
+var _provoke_active := false
+var _provoke_radius := 0.0
+var _provoke_duration := 0.0
 
 func cancel_attack():
 	if player.bow_combat: player.bow_combat.cancel()
+	_clear_staff_charge()
+	_stop_sword_trail()
 	_attack_seq += 1
 	_staff_shot_pending = false
 	player.combo_step = 1
@@ -32,6 +43,9 @@ func cancel_attack():
 		player.animation_tree.set("parameters/AttackTimeScale/scale", 1.0)
 	if player.player_input and player.player_input.has_method("clear_attack_buffer"):
 		player.player_input.clear_attack_buffer()
+	if player.player_movement:
+		player.player_movement.heavy_attack_buffer_remaining = 0.0
+		player.player_movement.clear_basic_attack_step()
 	player.is_attacking = false
 	player.is_charge_attacking = false
 	player.attack_lunge_timer = 0.0
@@ -40,6 +54,9 @@ func cancel_attack():
 		player.sword_hitbox_area.deactivate()
 
 @onready var player: CharacterBody3D = get_parent()
+
+static func supports_basic_leap(weapon_type: String) -> bool:
+	return weapon_type in ["None", "", "sword"]
 
 func _find_kick_target() -> Node3D:
 	return _find_leap_target(KICK_LEAP_RANGE)
@@ -51,6 +68,8 @@ func _find_leap_target(max_range: float, aim := Vector3.ZERO) -> Node3D:
 	var best_distance := max_range
 	for candidate in get_tree().get_nodes_in_group("Enemy"):
 		if not candidate is CharacterBody3D or candidate.is_queued_for_deletion():
+			continue
+		if player.target_lock_enabled and player.is_live_target(player.locked_target) and candidate != player.locked_target:
 			continue
 		if candidate.get("is_dead") or candidate.get("current_health") <= 0:
 			continue
@@ -88,7 +107,7 @@ func _execute_skill(skill_id: String, data: Dictionary, t_pos: Vector3, indicato
 	
 	var el_multiplier = 1.0 + player.elemental_mastery_bonus_pct
 	
-	var manual_anim_skills = ["aqua_blast", "cyclone_sweep", "fatal_blow", "impact_wave", "fatal_smash", "implosion"]
+	var manual_anim_skills = ["aqua_blast", "cyclone_sweep", "fatal_blow", "impact_wave", "fatal_smash", "endure", "provoke", "implosion"]
 	if not skill_id in manual_anim_skills:
 		player.is_animating_skill = true
 		var anim_state = skill_id.capitalize().replace(" ", "")
@@ -377,7 +396,7 @@ func _start_cast_skill(skill_id: String, data: Dictionary, cost: int, t_pos: Vec
 
 
 
-func attack(is_charge: bool):
+func attack(is_charge: bool, free_aim := false):
 	if player.status_manager and not player.status_manager.can_attack(): return
 	
 	var current_time = Time.get_ticks_msec() / 1000.0
@@ -545,6 +564,8 @@ func attack(is_charge: bool):
 		player.animation_tree.set("parameters/AttackTimeScale/scale", player.current_attack_speed * player.current_anim_speed_ratio)
 	
 	player.play_anim(base_state_name)
+	if w_type == "sword":
+		_start_sword_trail(target_state)
 		
 	var current_attack_duration = base_dur / player.current_attack_speed
 	if is_charge and w_type in ["None", ""]:
@@ -561,7 +582,7 @@ func attack(is_charge: bool):
 			player.charge_lunge_speed = maxf(0.0, distance - KICK_LEAP_STOP_DISTANCE) / player.charge_lunge_duration
 			var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 			player.velocity.y = gravity * current_attack_duration * 0.4
-	if not is_charge and w_type in ["None", "", "sword"]:
+	if not is_charge and not free_aim and supports_basic_leap(w_type):
 		var target := _find_leap_target(BASIC_LEAP_RANGE)
 		if is_instance_valid(target):
 			var offset: Vector3 = target.global_position - player.global_position
@@ -608,7 +629,7 @@ func attack(is_charge: bool):
 			player.charge_lunge_timer = current_attack_duration * 0.2
 			player.charge_lunge_duration = current_attack_duration * 0.2
 			player.charge_lunge_speed = player.dash_speed
-	elif not is_charge and w_type == "long_sword":
+	elif not is_charge and not free_aim and w_type == "long_sword":
 		player.attack_lunge_timer = current_attack_duration * 0.15 # Slide smoothly for a fraction of the attack duration
 		player.attack_lunge_speed = player.dash_speed * 0.4 # A subtle, realistic lunge (40% of dash speed)
 
@@ -620,15 +641,16 @@ func attack(is_charge: bool):
 		await get_tree().create_timer(current_attack_duration + 0.05).timeout
 
 	if player.is_attacking and _attack_seq == seq:
-		if w_type == "sword" and not is_charge and player.player_input and player.player_input.consume_sword_combo():
-			player.is_attacking = false
-			player.last_attack_time = Time.get_ticks_msec() / 1000.0
-			player.attack(false)
-		else:
-			player.attack_finished()
+		if w_type == "sword" and not is_charge and player.player_input and player.player_input.start_queued_sword_combo():
+			return
+		player.attack_finished()
 
 
 func attack_finished():
+	_clear_staff_charge()
+	_stop_sword_trail()
+	if player.player_movement:
+		player.player_movement.clear_basic_attack_step()
 	if player.player_input:
 		player.player_input.sword_combo_queued = false
 	if player.animation_tree and player.animation_tree.tree_root.has_node("AttackTimeScale"):
@@ -639,6 +661,38 @@ func attack_finished():
 	player.last_attack_time = Time.get_ticks_msec() / 1000.0
 	# Deactivate di-handle oleh AnimationPlayer (atau reset state)
 	player.play_anim("Idle")
+
+func _start_sword_trail(attack_state: StringName) -> void:
+	_stop_sword_trail()
+	var scene := get_tree().current_scene
+	var blade := player.find_child("Sword", true, false) as Node3D
+	if not scene or not blade or not player.general_skeleton or not SwordTrail.SWING_WINDOWS.has(attack_state):
+		return
+	var hand := player.general_skeleton.get_node("HandAttachment") as BoneAttachment3D
+	_sword_trail = SwordTrail.new()
+	_sword_trail.name = "SwordTrail"
+	_sword_trail.track_blade(hand, blade.get_node("SwordTrailBase"), blade.get_node("SwordTrailTip"))
+	_sword_trail.playback = player.state_machine
+	_sword_trail.attack_state = attack_state
+	scene.add_child(_sword_trail)
+	if player.is_charge_attacking:
+		WeaponFeedback.sword_windup(scene, blade.global_position)
+
+func _stop_sword_trail() -> void:
+	if is_instance_valid(_sword_trail):
+		_sword_trail.stop()
+	_sword_trail = null
+
+func play_sword_impact(contact: Vector3, direction: Vector3, critical: bool) -> void:
+	var scene := get_tree().current_scene
+	if not scene:
+		return
+	var first_hit := _sword_impact_seq != _attack_seq
+	_sword_impact_seq = _attack_seq
+	var heavy: bool = player.is_charge_attacking
+	WeaponFeedback.impact(scene, contact, direction, WeaponFeedback.STEEL, 1.50 if heavy else 0.85, critical, first_hit)
+	if first_hit:
+		player.apply_camera_shake((7.0 if heavy else 3.2) + (1.8 if critical else 0.0), 0.15 if heavy else 0.09)
 
 
 func _get_state_length(state_name: String, fallback: float) -> float:
@@ -741,34 +795,23 @@ func _spawn_mana_blast(damage: int) -> void:
 	const DURATION := 0.24
 	const KNOCKBACK := 6.0
 	var origin: Vector3 = player.global_position + Vector3.UP * 0.08
-	var ring := MeshInstance3D.new()
-	ring.name = "ManaBlastWave"
-	var mesh := TorusMesh.new()
-	mesh.inner_radius = RADIUS - 0.24
-	mesh.outer_radius = RADIUS
-	mesh.rings = 32
-	mesh.ring_segments = 8
-	ring.mesh = mesh
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.albedo_color = Color(0.20, 0.78, 1.0, 0.85)
-	ring.material_override = material
-	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	ring.scale = Vector3(0.02, 0.6, 0.02)
-	get_tree().current_scene.add_child(ring)
-	ring.global_position = origin
+	var scene := get_tree().current_scene
+	var ring := WeaponFeedback.mana_wave(scene, origin, RADIUS)
+	WeaponFeedback.update_mana_wave(ring, 0.02)
+	player.apply_camera_shake(6.3, 0.12)
+	var show_impact := func(enemy: Node3D, critical: bool):
+		var contact := enemy.global_position + Vector3.UP * 0.76
+		WeaponFeedback.impact(scene, contact, origin.direction_to(contact), WeaponFeedback.MANA, 1.23, critical, false)
 
 	var targets_hit: Array = []
 	var wave := ring.create_tween()
 	wave.tween_method(func(progress: float):
-		ring.scale = Vector3(progress, 0.6, progress)
+		WeaponFeedback.update_mana_wave(ring, progress)
 		targets_hit.append_array(_aoe_instant_hit(
 			origin, RADIUS * progress, damage, ["netral"], KNOCKBACK,
-			targets_hit, EnemyHurtbox.DamageType.MAGIC, true
+			targets_hit, EnemyHurtbox.DamageType.MAGIC, true, show_impact
 		))
 	, 0.02, 1.0, DURATION)
-	wave.parallel().tween_property(material, "albedo_color:a", 0.0, DURATION)
 	wave.tween_callback(ring.queue_free)
 
 
@@ -782,11 +825,21 @@ func start_staff_heavy():
 	player.current_mana -= STAFF_HEAVY_MP
 	player.emit_signal("mana_changed", player.current_mana, player.max_mana)
 	player.charge_attack_cooldown = 1.0
+	_staff_charge_tip = player.find_child("StaffTip", true, false) as Marker3D
+	if _staff_charge_tip:
+		_staff_charge_glow = WeaponFeedback.charge_glow(player, WeaponFeedback.MANA)
+		_staff_charge_glow.top_level = true
+		_staff_charge_glow.global_position = _staff_charge_tip.global_position
+		WeaponFeedback.update_charge_glow(_staff_charge_glow, 0.16)
+		var glow := _staff_charge_glow
+		var windup := glow.create_tween()
+		windup.tween_method(func(charge: float): WeaponFeedback.update_charge_glow(glow, charge), 0.16, 1.0, 0.24)
 
 
 func release_staff_mana_blast():
 	if not _is_staff_heavy_active():
 		return
+	_clear_staff_charge()
 	if player.status_manager and not player.status_manager.can_cast():
 		return
 	var weapon_id: String = Global.equipment.get("main_weapon", "")
@@ -796,6 +849,12 @@ func release_staff_mana_blast():
 		return
 	player.charge_attack_cooldown = 1.0
 	_spawn_mana_blast(int(player.magic_attack * 1.5))
+
+func _clear_staff_charge() -> void:
+	if is_instance_valid(_staff_charge_glow):
+		_staff_charge_glow.queue_free()
+	_staff_charge_glow = null
+	_staff_charge_tip = null
 
 
 func finish_staff_mana_blast():
@@ -865,7 +924,8 @@ func start_fatal_blow(damage: int, roll_critical: Callable) -> void:
 	var start := player.global_position
 	var direction := _ground_aim()
 	var target := _find_leap_target(FATAL_BLOW_RANGE, direction) as CharacterBody3D
-	player.locked_target = null
+	if not player.target_lock_enabled:
+		player.locked_target = null
 	var distance := FATAL_BLOW_RANGE
 	if target:
 		var offset := target.global_position - start
@@ -893,12 +953,8 @@ func start_fatal_blow(damage: int, roll_critical: Callable) -> void:
 
 func start_impact_wave(damage: int, slow_duration: float, roll_critical: Callable) -> void:
 	var direction := _ground_aim()
-	if is_instance_valid(player.locked_target) and not player.locked_target.get("is_dead"):
-		var offset: Vector3 = player.locked_target.global_position - player.global_position
-		offset.y = 0.0
-		if not offset.is_zero_approx():
-			direction = offset.normalized()
-	player.locked_target = null
+	if not player.target_lock_enabled:
+		player.locked_target = null
 	_begin_fighter_attack(&"ImpactWave", direction)
 
 	var clip: Animation = player.animation_player.get_animation(&"impact_wave/slash")
@@ -907,6 +963,56 @@ func start_impact_wave(damage: int, slow_duration: float, roll_critical: Callabl
 	_fighter_attack_tween.tween_callback(_release_impact_wave.bind(direction, damage, slow_duration, roll_critical))
 	_fighter_attack_tween.tween_interval(clip.length - release)
 	_fighter_attack_tween.tween_callback(_finish_fighter_attack)
+
+
+func start_endure(duration: float) -> void:
+	_begin_fighter_attack(&"Endure", player.last_direction)
+	var clip: Animation = player.animation_player.get_animation(&"endure/brace")
+	var harden := clip.get_marker_time(&"harden")
+	_fighter_attack_tween.tween_interval(harden)
+	_fighter_attack_tween.tween_callback(_activate_endure.bind(duration))
+	_fighter_attack_tween.tween_interval(clip.length - harden)
+	_fighter_attack_tween.tween_callback(_finish_fighter_attack)
+
+
+func _activate_endure(duration: float) -> void:
+	if not player.status_manager or player.current_health <= 0 or not player.status_manager.can_move():
+		return
+	player.status_manager.apply_effect("endure", duration)
+
+
+func start_provoke(radius: float, duration: float) -> void:
+	cancel_attack()
+	_provoke_active = true
+	_provoke_radius = radius
+	_provoke_duration = duration
+	_begin_fighter_attack(&"Provoke", _ground_aim(), true)
+
+
+func release_provoke() -> void:
+	var duration := _provoke_duration
+	_provoke_duration = 0.0
+	if duration <= 0.0 or player.state_machine.get_current_node() != &"Provoke" or not _provoke_active:
+		return
+	if player.is_dead or player.current_health <= 0 or (player.status_manager and not player.status_manager.can_move()):
+		return
+	var origin: Vector3 = player.global_position
+	for enemy: Node3D in get_tree().get_nodes_in_group("Enemy"):
+		if not player.is_live_target(enemy) or origin.distance_to(enemy.global_position) > _provoke_radius:
+			continue
+		var status := enemy.get("status_manager") as StatusEffectManager
+		if status:
+			status.apply_effect("taunt", duration, {"caster": player})
+	var scene := get_tree().current_scene
+	if scene:
+		WeaponFeedback.provoke_pulse(scene, origin + Vector3.UP * 0.07, _provoke_radius)
+
+
+func finish_provoke() -> void:
+	if _provoke_active:
+		_provoke_active = false
+		_provoke_duration = 0.0
+		_finish_fighter_attack()
 
 
 func _release_impact_wave(direction: Vector3, damage: int, slow_duration: float, roll_critical: Callable) -> void:
@@ -923,18 +1029,19 @@ func _release_impact_wave(direction: Vector3, damage: int, slow_duration: float,
 
 
 func _ground_aim() -> Vector3:
-	var aim: Vector3 = player.get_mouse_3d_pos() - player.global_position
+	var aim: Vector3 = player.get_attack_aim_point() - player.global_position
 	aim.y = 0.0
 	return player.last_direction if aim.is_zero_approx() else aim.normalized()
 
 
-func _begin_fighter_attack(state: StringName, direction: Vector3) -> void:
+func _begin_fighter_attack(state: StringName, direction: Vector3, animation_driven := false) -> void:
 	player.last_direction = direction
 	player.sprite.rotation.y = atan2(-direction.z, direction.x) + PI / 2.0
 	player.is_animating_skill = true
 	player.animation_tree.set("parameters/AttackTimeScale/scale", 1.0)
 	player.state_machine.start(state)
-	_fighter_attack_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	if not animation_driven:
+		_fighter_attack_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 
 
 func _finish_fighter_attack() -> void:
@@ -944,7 +1051,7 @@ func _finish_fighter_attack() -> void:
 
 
 func is_fighter_attack_active() -> bool:
-	return _fighter_attack_tween != null
+	return _fighter_attack_tween != null or _provoke_active
 
 
 func _move_fatal_blow_to(position: Vector3) -> void:
@@ -1046,8 +1153,10 @@ func release_staff_basic():
 	projectile.direction = player.last_direction
 	projectile.speed = STAFF_BASIC_SPEED
 	projectile.lifetime = STAFF_BASIC_RANGE / STAFF_BASIC_SPEED
+	projectile.staff_feedback = true
 	projectile.position = scene.to_local(spawn_position) if scene is Node3D else spawn_position
 	scene.add_child(projectile)
+	WeaponFeedback.launch(scene, spawn_position, projectile.direction, 0.92, false)
 
 
 func finish_staff_basic():
@@ -1220,6 +1329,8 @@ func _fire_projectile(type: String, is_charge: bool, charge_time: float = 0.0):
 func take_damage(amount: int, knockback_source: Vector3 = Vector3.ZERO, attack_element: String = "netral", kb_force: float = 200.0, damage_type: String = "physical"):
 	var roll_progress = 1.0 - clamp(player.dash_timer / max(player.dash_duration / max(player.global_movement_scale, 0.001), 0.001), 0.0, 1.0)
 	if player.is_dead or player.is_invincible or (player.is_dashing and roll_progress >= 0.15 and roll_progress <= 0.8): return
+	if player.status_manager and player.status_manager.has_effect("endure"):
+		return
 	
 	# Reset combo saat terkena hit
 	player.combo_step = 1
@@ -1339,6 +1450,12 @@ func spawn_floating_text(msg: String, color: Color):
 func die():
 	if player.is_dead: return
 	player.is_dead = true
+	_provoke_active = false
+	_provoke_duration = 0.0
+	_clear_staff_charge()
+	_stop_sword_trail()
+	if player.status_manager and player.status_manager.has_effect("endure"):
+		player.status_manager.remove_effect("endure")
 	if _fighter_attack_tween:
 		_fighter_attack_tween.kill()
 		_fighter_attack_tween = null
@@ -1404,16 +1521,17 @@ func restore_mp(amount: int):
 
 func _process(delta):
 	if player.is_dead: return
+	if _provoke_active and player.status_manager and not player.status_manager.can_move():
+		finish_provoke()
+	if is_instance_valid(_staff_charge_glow) and is_instance_valid(_staff_charge_tip):
+		_staff_charge_glow.global_position = _staff_charge_tip.global_position
 	
-	var has_endure = player.status_manager and player.status_manager.has_effect("endure")
 	var has_holy_veil = player.status_manager and player.status_manager.has_effect("holy_veil")
 	
 	if has_holy_veil:
 		player.modulate = Color(1.5, 1.5, 0.8)
-	elif has_endure:
-		player.modulate = Color(1.0, 0.8, 0.2)
 	else:
-		if player.modulate == Color(1.0, 0.8, 0.2) or player.modulate == Color(1.5, 1.5, 0.8):
+		if player.modulate == Color(1.5, 1.5, 0.8):
 			player.modulate = Color(1, 1, 1)
 	
 	if player.is_spinning:
@@ -1457,7 +1575,8 @@ func _aoe_instant_hit(
 	kb_force: float = 3.0,
 	exclude_list: Array = [],
 	damage_type: EnemyHurtbox.DamageType = EnemyHurtbox.DamageType.PHYSICAL,
-	can_crit: bool = false
+	can_crit: bool = false,
+	on_hit: Callable = Callable()
 ) -> Array:
 	var hit_list = []
 	var enemies = get_tree().get_nodes_in_group("Enemy")
@@ -1473,10 +1592,13 @@ func _aoe_instant_hit(
 			var hit_elements := elements.duplicate() if can_crit else elements
 			var hit_damage := apply_hit_critical(damage, hit_elements) if can_crit else damage
 			var hurtbox := e.get_node_or_null("Hurtbox") as EnemyHurtbox
+			var health_before: int = e.current_health if on_hit.is_valid() else 0
 			if hurtbox:
 				hurtbox.receive_hit(hit_damage, origin, hit_elements, kb_force, damage_type)
 			elif e.has_method("take_damage"):
 				e.take_damage(hit_damage, origin, hit_elements, kb_force)
+			if on_hit.is_valid() and e.current_health < health_before:
+				on_hit.call(e, "CRITICAL" in hit_elements)
 	return hit_list
 
 

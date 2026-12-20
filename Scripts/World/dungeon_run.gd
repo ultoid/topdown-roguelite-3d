@@ -4,6 +4,7 @@ const MELEE := preload("res://Scenes/Entities/Enemies/enemy.tscn")
 const RANGED := preload("res://Scenes/Entities/Enemies/ranged_enemy.tscn")
 const MAGIC := preload("res://Scenes/Entities/Enemies/magic_enemy.tscn")
 const BOSS := preload("res://Scenes/Entities/Enemies/boss_enemy.tscn")
+const CLASS_MENU := preload("res://Scenes/UI/class_changer_menu.tscn")
 const TILE_SIZE := 3.0
 const ROOM_SPACING := 10
 const ENEMY_COUNT := 12
@@ -103,7 +104,7 @@ func _move_entrance_shot(depth: float, camera: Camera3D) -> void:
 	camera.look_at(to_global(player.position + Vector3(0, 1.5, -2.5)), Vector3.UP)
 
 func _choose_starter_class() -> void:
-	var menu := preload("res://Scenes/UI/class_changer_menu.tscn").instantiate()
+	var menu := CLASS_MENU.instantiate()
 	menu.selection_required = true
 	add_child(menu)
 	get_tree().paused = true
@@ -214,6 +215,30 @@ func debug_unlock_all_skills() -> bool:
 		Global.unlocked_skills[skill_id] = SkillDB.skills[skill_id]["max_level"]
 	player.recalculate_stats()
 	return true
+
+func debug_open_class_menu() -> bool:
+	if not OS.has_feature("debug") or not run_started or completed or failed or player.is_dead or get_tree().paused:
+		return false
+	if (player.process_mode == Node.PROCESS_MODE_DISABLED or player.is_casting or player.is_animating_skill
+			or player.is_targeting or player.is_farming_targeting or player.is_doing_life_skill or player.is_spinning
+			or player.is_smashing or player.falcon_dive_active or player.is_dashing or player.is_jumping):
+		return false
+	var menu := CLASS_MENU.instantiate()
+	menu.class_selected.connect(_on_debug_class_selected)
+	add_child(menu)
+	get_tree().paused = true
+	menu.btn_fighter.grab_focus()
+	return true
+
+
+func _on_debug_class_selected(character_class: String) -> void:
+	player.player_combat.cancel_attack()
+	player.unlock_target()
+	if Global.equip_class_starter(character_class, true):
+		player.recalculate_stats()
+		player.update_equipped_weapon()
+	player.play_anim("Idle")
+	$DungeonUI.show_debug_class_changed(character_class)
 
 
 func debug_start_boss() -> bool:

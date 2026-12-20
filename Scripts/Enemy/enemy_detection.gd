@@ -13,6 +13,10 @@ static func can_see(enemy: CollisionObject3D, player: CollisionObject3D) -> bool
 	var ray := PhysicsRayQueryParameters3D.create(enemy.global_position + height, player.global_position + height, 1, [enemy.get_rid(), player.get_rid()])
 	return enemy.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
+static func is_taunted_by(enemy: Node3D, player: Node3D) -> bool:
+	var status := enemy.get("status_manager") as StatusEffectManager
+	return status != null and status.has_effect("taunt") and status.get_effect_data("taunt").get("caster") == player
+
 static func alert_from_projectile(enemy: Node) -> void:
 	if not is_instance_valid(enemy) or enemy.get("is_dead"):
 		return

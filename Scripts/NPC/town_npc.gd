@@ -140,17 +140,9 @@ func on_interact(player: Node3D) -> void:
 			_show_message(dialogue)
 
 func _equip_owned_starter(character_class: String, player: Node3D) -> void:
-	var weapon: String = Global.STARTER_WEAPONS[character_class]
-	var owned: int = Global.inventory.get(weapon, 0)
-	if Global.equipment["main_weapon"] != "" or owned == 0:
-		return
-	if owned == 1:
-		Global.inventory.erase(weapon)
-	else:
-		Global.inventory[weapon] = owned - 1
-	Global.equipment["main_weapon"] = weapon
-	player.recalculate_stats()
-	player.update_equipped_weapon()
+	if Global.equip_class_starter(character_class):
+		player.recalculate_stats()
+		player.update_equipped_weapon()
 
 func _open_shop(items: Array[String]) -> void:
 	var tree := get_tree()

@@ -131,7 +131,7 @@ vframes = 137
 frame = 1121
 script = ExtResource("3_skilldata")
 skill_name = "Endure"
-description = "Kebal akan status effect."
+description = "Keraskan tubuh untuk menahan damage dan menolak efek status negatif baru selama aura aktif."
 type = "buff"
 max_level = 10
 prerequisite_skill = "vitality_mastery"
@@ -148,13 +148,13 @@ vframes = 137
 frame = 1158
 script = ExtResource("3_skilldata")
 skill_name = "Provoke"
-description = "Meneriakkan taunt, musuh di radius 100 akan menyerang pemain."
+description = "Angkat pedang dan arahkan ke depan untuk memancing musuh dalam radius 5 m menyerangmu."
 type = "buff"
 max_level = 5
 ep_costs = Array[int]([60, 60, 60, 60, 60])
 cooldowns = Array[float]([20.0, 20.0, 20.0, 20.0, 20.0])
 effect_durations = Array[float]([3.0, 4.0, 5.0, 6.0, 8.0])
-aoe_radiuses = Array[float]([1.0, 1.0, 1.0, 1.0, 1.0])
+aoe_radiuses = Array[float]([5.0, 5.0, 5.0, 5.0, 5.0])
 
 [node name="implosion" type="Sprite2D" parent="Fighter" unique_id=1065852846]
 position = Vector2(-282, 475)

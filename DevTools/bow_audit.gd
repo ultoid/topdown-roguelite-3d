@@ -28,6 +28,7 @@ func _ready() -> void:
  var hp: int = target.current_health
  player.locked_target = target
  if not player.bow_combat.start_basic(): return _fail("Basic tidak dimulai")
+ if is_instance_valid(player.bow_combat.aim_indicator): return _fail("Basic memunculkan indikator heavy")
  if not is_equal_approx(player.bow_combat.shot_speed, 1.4): return _fail("Attack speed dasar Scout tidak dipakai")
  player.locked_target = null
  target.global_position.x = 1.0
@@ -71,8 +72,14 @@ func _ready() -> void:
  if not player.bow_combat.start_heavy(): return _fail("Heavy tidak dimulai")
  player.locked_target = null
  if ep - player.current_energy != 30.0: return _fail("Biaya heavy bukan 30 EP")
+ var indicator: Node3D = player.bow_combat.aim_indicator
+ if not is_instance_valid(indicator) or not is_equal_approx(indicator.global_basis.z.length(), 15.0):
+  return _fail("Indikator draw tidak mulai dari 15 meter")
  hp = target.current_health
- await get_tree().create_timer(1.1).timeout
+ await get_tree().create_timer(0.2).timeout
+ if player.bow_combat.phase != player.bow_combat.Phase.DRAW or indicator.global_basis.z.length() <= 15.0:
+  return _fail("Indikator tidak memanjang saat tombol ditahan dari awal draw")
+ await get_tree().create_timer(0.9).timeout
  if player.bow_combat.phase != player.bow_combat.Phase.AIM or not is_instance_valid(player.magic_charge_bar):
   return _fail("Bar charge dan aim tidak aktif")
  if target.current_health != hp: return _fail("Panah keluar saat tombol masih ditahan")
@@ -86,14 +93,21 @@ func _ready() -> void:
  if absf(horizontal_speed - player.walk_speed * 0.5) > 0.1 or player.global_position.distance_to(before_move) < 0.05:
   return _fail("Gerak saat aim tidak memakai 50 persen kecepatan jalan")
  Input.action_release("move_right")
+ var expected_range := lerpf(15.0, 22.5, player.bow_combat.charge_time / 2.0)
+ if not is_equal_approx(indicator.global_basis.z.length(), expected_range):
+  return _fail("Panjang indikator tidak sesuai charge")
+ var origin_error: float = indicator.global_position.distance_to(player.bow_combat._arrow_launch_position())
+ if origin_error > 0.05 or not (-indicator.global_basis.z.normalized()).is_equal_approx(player.bow_combat._arrow_direction()):
+  return _fail("Indikator tidak mengikuti posisi dan arah bidikan (selisih posisi %.3f m)" % origin_error)
  await get_tree().create_timer(2.1).timeout
  if not is_equal_approx(player.bow_combat.charge_time, 2.0): return _fail("Charge tidak dibatasi pada penuh")
+ if not is_equal_approx(indicator.global_basis.z.length(), 22.5): return _fail("Indikator penuh tidak berhenti di 22,5 meter")
  Input.action_release("charge_attack")
  await get_tree().create_timer(0.8).timeout
  var critical_full_charge := int(base_damage * 2 * player.critical_damage_multiplier)
  if hp - target.current_health != critical_full_charge:
   return _fail("Damage critical charge penuh salah: %d expected %d" % [hp - target.current_health, critical_full_charge])
- if player.is_attacking or is_instance_valid(player.magic_charge_bar) or is_instance_valid(player.bow_combat.held_arrow):
+ if player.is_attacking or is_instance_valid(player.magic_charge_bar) or is_instance_valid(player.bow_combat.held_arrow) or is_instance_valid(player.bow_combat.aim_indicator):
   return _fail("State charge atau panah aim tidak dibersihkan")
  # Intermediate charge damage follows the bar proportion.
  player.critical_chance = 0.0
@@ -104,9 +118,6 @@ func _ready() -> void:
  if not player.bow_combat.start_heavy(): return _fail("Heavy charge sebagian tidak dimulai")
  player.locked_target = null
  hp = target.current_health
- for i in 120:
-  if player.bow_combat.phase == player.bow_combat.Phase.AIM: break
-  await get_tree().physics_frame
  await get_tree().create_timer(1.0).timeout
  var partial_charge: float = player.bow_combat.charge_time
  var expected_damage := int(round(base_damage * (1.0 + partial_charge / 2.0)))
@@ -114,7 +125,7 @@ func _ready() -> void:
  await get_tree().create_timer(0.8).timeout
  if partial_charge < 0.7 or partial_charge > 1.3 or hp - target.current_health != expected_damage:
   return _fail("Damage charge sebagian tidak sesuai isi bar")
- # Releasing during draw still finishes the draw, then fires at 1x.
+ # Releasing during draw retains only the charge accumulated before release.
  player.charge_attack_cooldown = 0.0
  player.current_energy = player.max_energy
  player.locked_target = target
@@ -123,10 +134,15 @@ func _ready() -> void:
  player.locked_target = null
  hp = target.current_health
  await get_tree().create_timer(0.2).timeout
+ var quick_charge: float = player.bow_combat.charge_time
+ var quick_damage := roundi(base_damage * (1.0 + quick_charge / 2.0))
  Input.action_release("charge_attack")
+ await get_tree().create_timer(0.08).timeout
+ if is_instance_valid(player.bow_combat.aim_indicator) or not is_equal_approx(player.bow_combat.charge_time, quick_charge):
+  return _fail("Lepas saat draw tidak mengunci charge dan menyembunyikan indikator")
  await get_tree().create_timer(1.3).timeout
- if hp - target.current_health != base_damage:
-  return _fail("Pelepasan awal tidak memberi damage 1x")
+ if quick_charge <= 0.0 or hp - target.current_health != quick_damage:
+  return _fail("Damage lepas awal tidak memakai charge saat tombol dilepas")
  # Arrow collision prevents damage through walls.
  var wall := StaticBody3D.new()
  var collision := CollisionShape3D.new()
@@ -156,7 +172,7 @@ func _ready() -> void:
  Input.action_release("charge_attack")
  hp = target.current_health
  await get_tree().create_timer(1.1).timeout
- if target.current_health != hp or player.bow_combat.phase != player.bow_combat.Phase.IDLE:
+ if target.current_health != hp or player.bow_combat.phase != player.bow_combat.Phase.IDLE or is_instance_valid(player.bow_combat.aim_indicator):
   return _fail("Heavy yang dibatalkan tetap menembak")
  # The moving projectile starts exactly where the held arrow was placed.
  player.charge_attack_cooldown = 0.0
@@ -179,10 +195,32 @@ func _ready() -> void:
   return _fail("Proyektil tidak dimulai dari panah di busur")
  if projectile.damage != base_damage * 2 or "CRITICAL" in projectile.atk_elements:
   return _fail("Damage charge penuh tanpa critical harus 2x")
+ if not is_equal_approx(projectile.max_distance, 22.5):
+  return _fail("Proyektil charge penuh harus punya jangkauan 22,5 meter")
  projectile.queue_free()
  Input.action_release("charge_attack")
  player.player_combat.cancel_attack()
  await get_tree().create_timer(0.1).timeout
+ # The charged arrow can reach an enemy beyond the basic arrow's travel limit.
+ player.global_position = Vector3(3.5, 0, 7.0)
+ target.global_position = Vector3(3.5, 0, -13.0)
+ await get_tree().create_timer(0.15).timeout
+ hp = target.current_health
+ player.locked_target = target
+ if not player.bow_combat.start_basic(): return _fail("Uji batas jangkauan basic tidak dimulai")
+ player.locked_target = null
+ await get_tree().create_timer(1.4).timeout
+ if target.current_health != hp: return _fail("Basic mencapai target pada jarak 20 meter")
+ player.charge_attack_cooldown = 0.0
+ player.current_energy = player.max_energy
+ player.locked_target = target
+ Input.action_press("charge_attack")
+ if not player.bow_combat.start_heavy(): return _fail("Uji jangkauan charge penuh tidak dimulai")
+ player.locked_target = null
+ await get_tree().create_timer(2.1).timeout
+ Input.action_release("charge_attack")
+ await get_tree().create_timer(0.85).timeout
+ if hp - target.current_health != base_damage * 2: return _fail("Heavy charge penuh tidak mengenai target pada jarak 20 meter")
  # The heavy input is detected by the bow controller itself.
  player.charge_attack_cooldown = 0.0
  player.current_energy = player.max_energy
@@ -195,7 +233,7 @@ func _ready() -> void:
  Global.equipment["main_weapon"] = ""
  player.update_equipped_weapon()
  if bow.visible: return _fail("Busur tetap terlihat setelah dilepas")
- print("BOW AUDIT PASS: equip, held arrow, bow origin, draw, aim movement, 2x charge, critical and cancellation")
+ print("BOW AUDIT PASS: equip, draw, aim movement, charge indicator, 22.5 m range, 2x damage, critical and cancellation")
  get_tree().quit(0)
 
 func _fail(message: String) -> void:

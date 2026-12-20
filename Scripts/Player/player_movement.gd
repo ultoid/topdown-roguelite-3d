@@ -2,6 +2,8 @@ extends Node
 class_name PlayerMovement
 
 const BowCombat := preload("res://Scripts/Player/bow_combat.gd")
+const BASIC_ATTACK_STEP_DISTANCE := 0.70
+const BASIC_ATTACK_STEP_DURATION := 0.18
 
 @onready var player: CharacterBody3D = get_parent()
 
@@ -10,6 +12,19 @@ var was_on_floor: bool = true
 var sprint_toggled: bool = false
 var sprint_exhausted: bool = false
 var auto_target_running: bool = false
+var heavy_attack_buffer_remaining := 0.0
+var _basic_attack_step_remaining := 0.0
+var _basic_attack_step_direction := Vector3.ZERO
+
+func start_basic_attack_step() -> void:
+	if player.is_on_floor():
+		_basic_attack_step_remaining = BASIC_ATTACK_STEP_DURATION
+		var direction: Vector3 = player.last_direction
+		direction.y = 0.0
+		_basic_attack_step_direction = direction.normalized()
+
+func clear_basic_attack_step() -> void:
+	_basic_attack_step_remaining = 0.0
 
 func _get_camera_relative_input() -> Vector3:
 	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
@@ -28,6 +43,8 @@ func _get_camera_relative_input() -> Vector3:
 
 func _physics_process(delta):
 	auto_target_running = false
+	if not player.is_attacking or player.is_charge_attacking or player.is_dead or player.is_damaged or player.is_dashing or (player.status_manager and not player.status_manager.can_move()):
+		clear_basic_attack_step()
 	var current_y_velocity = player.velocity.y
 	if not player.is_on_floor():
 		var gravity = ProjectSettings.get_setting("physics/3d/default_gravity")
@@ -48,6 +65,12 @@ func _physics_process(delta):
 	
 	if not Input.is_action_pressed("charge_attack"):
 		player.charge_input_consumed = false
+
+	heavy_attack_buffer_remaining = maxf(0.0, heavy_attack_buffer_remaining - delta)
+	if player.is_dead or player.is_damaged or player.is_dashing or player.is_jumping or player.is_targeting or player.is_farming_targeting or player.is_doing_life_skill or player.charge_input_consumed or player.targeting_cancel_cooldown > 0.0:
+		heavy_attack_buffer_remaining = 0.0
+	elif player.is_attacking and player.charge_attack_cooldown <= 0.0 and Input.is_action_just_pressed("charge_attack"):
+		heavy_attack_buffer_remaining = PlayerInput.ATTACK_BUFFER_SECONDS
 
 	if player.is_farming_targeting and is_instance_valid(player.farming_indicator):
 		player.farming_indicator.global_position = player.get_mouse_3d_pos()
@@ -87,6 +110,9 @@ func _physics_process(delta):
 	if item_db and Global.equipment.get("main_weapon", "") != "":
 		var w_data = item_db.get_item(Global.equipment["main_weapon"])
 		w_type = w_data.get("weapon_type", "None")
+	var supports_basic_leap := PlayerCombat.supports_basic_leap(w_type)
+	if player.is_dead or player.is_damaged or player.is_attacking or player.is_dashing or player.is_jumping or player.is_casting or player.is_targeting or player.is_farming_targeting or player.is_animating_skill or player.is_spinning or not supports_basic_leap:
+		player.player_input.locked_basic_attack_queued = false
 		
 	# Handle Run (Hold Shift + Direction)
 	var move_keys = ["move_up", "move_down", "move_left", "move_right"]
@@ -239,10 +265,11 @@ func _physics_process(delta):
 		
 	var raw_input = _get_camera_relative_input()
 	
-	if is_instance_valid(player.locked_target):
+	if player.is_live_target(player.locked_target) and (not player.target_lock_enabled or player.player_input.locked_basic_attack_queued):
 		# Batal HANYA JIKA player menekan tombol gerakan BARU. 
 		# Jika tombol sudah ditahan sebelum klik, biarkan auto-walk mengambil alih sementara!
-		if Input.is_action_just_pressed("move_right") or Input.is_action_just_pressed("move_left") or Input.is_action_just_pressed("move_up") or Input.is_action_just_pressed("move_down"):
+		var new_movement := Input.is_action_just_pressed("move_right") or Input.is_action_just_pressed("move_left") or Input.is_action_just_pressed("move_up") or Input.is_action_just_pressed("move_down")
+		if not player.target_lock_enabled and new_movement:
 			player.locked_target = null # Batal jika player gerak sendiri
 		else:
 			var t_pos = player.locked_target.global_position
@@ -260,9 +287,11 @@ func _physics_process(delta):
 				var ray := PhysicsRayQueryParameters3D.create(player.global_position + Vector3.UP, t_pos + Vector3.UP, 1, [player.get_rid(), player.locked_target.get_rid()])
 				var ranged_reach := PlayerCombat.STAFF_BASIC_RANGE if w_type == "staff" else BowCombat.BOW_RANGE
 				can_reach = dist <= ranged_reach and player.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
-			elif dist <= 3.0 and w_type in ["None", "", "sword"]:
-				var ray := PhysicsRayQueryParameters3D.create(player.global_position + Vector3.UP, t_pos + Vector3.UP, 1, [player.get_rid(), player.locked_target.get_rid()])
-				can_reach = player.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+			elif supports_basic_leap:
+				var offset: Vector3 = t_pos - player.global_position
+				var flat_distance := Vector2(offset.x, offset.z).length()
+				if absf(offset.y) <= 1.0 and flat_distance <= PlayerCombat.BASIC_LEAP_RANGE:
+					can_reach = player.is_on_floor() and player._target_has_line_of_sight(player.locked_target)
 
 			if can_reach:
 				# Sudah dalam jarak, saatnya menyerang!
@@ -270,7 +299,7 @@ func _physics_process(delta):
 				dir.y = 0
 				if dir.length_squared() > 0.01:
 					player.last_direction = dir.normalized()
-				if not player.is_attacking and not player.is_casting and not player.is_dashing and not player.is_jumping and not player.is_damaged:
+				if not player.is_attacking and not player.is_casting and not player.is_dashing and not player.is_jumping and not player.is_damaged and not player.is_animating_skill and not player.is_spinning and (not player.status_manager or player.status_manager.can_move()):
 					if w_type == "long_bow":
 						player.bow_combat.start_basic()
 					elif w_type == "staff":
@@ -280,8 +309,10 @@ func _physics_process(delta):
 					current_y_velocity = player.velocity.y
 					# Hanya serang SATU kali, lalu hapus lock-on agar tidak nyepam auto-attack
 					if player.is_attacking:
-						player.locked_target = null
-			else:
+						player.player_input.locked_basic_attack_queued = false
+						if not player.target_lock_enabled:
+							player.locked_target = null
+			elif not player.target_lock_enabled or raw_input.is_zero_approx():
 				# Berjalan ke arah musuh
 				auto_target_running = not sprint_exhausted and player.current_energy > 0
 				if auto_target_running: player.is_running_from_double_tap = true
@@ -301,7 +332,6 @@ func _physics_process(delta):
 					raw_input.y = 0
 					raw_input = raw_input.normalized()
 
-	
 	if player.is_auto_walking:
 		if raw_input != Vector3.ZERO:
 			player._cancel_auto_walk()
@@ -368,6 +398,14 @@ func _physics_process(delta):
 			player.attack_lunge_timer -= delta
 			player.velocity = player.last_direction * player.attack_lunge_speed
 			player.velocity.y = current_y_velocity
+		elif _basic_attack_step_remaining > 0.0:
+			var before := _basic_attack_step_remaining / BASIC_ATTACK_STEP_DURATION
+			_basic_attack_step_remaining = maxf(0.0, _basic_attack_step_remaining - delta)
+			var after := _basic_attack_step_remaining / BASIC_ATTACK_STEP_DURATION
+			# Apply the distance covered by this tick of the ease-out curve.
+			var step_distance := BASIC_ATTACK_STEP_DISTANCE * (before * before - after * after)
+			player.velocity = _basic_attack_step_direction * (step_distance / delta)
+			player.velocity.y = current_y_velocity
 		else:
 			# Saat menyerang, karakter tidak bisa berlari/berjalan (diam di tempat)
 			player.velocity.x = 0
@@ -379,9 +417,16 @@ func _physics_process(delta):
 	
 	var current_speed = player.walk_speed
 	var anim_stride = 1.6
+	var faces_locked_target: bool = (
+		player.target_lock_enabled and player.is_live_target(player.locked_target)
+		and not player.is_damaged and not player.is_spinning and not player.is_animating_skill
+		and not player.is_targeting and not player.is_farming_targeting
+	)
 	
-	if player.is_casting:
+	if player.is_casting or faces_locked_target:
 		player._update_aim_to_mouse(false)
+
+	if player.is_casting:
 		if w_type == "long_bow":
 			current_speed = player.walk_speed * 0.25
 		else:
@@ -408,9 +453,10 @@ func _physics_process(delta):
 		player.velocity.y = current_y_velocity
 		
 		# Selalu simpan arah terakhir agar dash/player.attack yang dilakukan saat diam mengarah ke arah yang benar
-		player.last_direction = input_direction
+		if not faces_locked_target:
+			player.last_direction = input_direction
 		
-		if player.sprite and not player.is_attacking and not player.is_casting and not player.is_spinning:
+		if player.sprite and not player.is_attacking and not player.is_casting and not player.is_spinning and not faces_locked_target:
 			var target_angle = atan2(-input_direction.z, input_direction.x)
 			player.sprite.rotation.y = lerp_angle(player.sprite.rotation.y, target_angle + PI/2.0, 15.0 * delta)
 			if is_instance_valid(player.sword_hitbox_area):
@@ -431,7 +477,9 @@ func _physics_process(delta):
 	player.move_and_slide()
 		
 
-	if Input.is_action_just_pressed("charge_attack") and not player.charge_input_consumed and not player.is_attacking and not player.is_jumping and not player.is_casting and not player.is_targeting and not player.is_farming_targeting and player.targeting_cancel_cooldown <= 0.0 and player.magic_charge_timer == 0.0 and not player.is_animating_skill and not player.is_spinning and not player.is_dashing:
+	var heavy_requested := Input.is_action_just_pressed("charge_attack") or heavy_attack_buffer_remaining > 0.0
+	if w_type != "long_bow" and heavy_requested and not player.charge_input_consumed and not player.is_attacking and not player.is_jumping and not player.is_casting and not player.is_targeting and not player.is_farming_targeting and player.targeting_cancel_cooldown <= 0.0 and player.magic_charge_timer == 0.0 and not player.is_animating_skill and not player.is_spinning and not player.is_dashing and not player.is_damaged:
+		heavy_attack_buffer_remaining = 0.0
 		if player.status_manager and not player.status_manager.can_move():
 			var effect_name = player.status_manager.get_movement_restriction_name()
 			player.spawn_floating_text("Terkena " + effect_name + "!", Color(1, 0.2, 0.2))

@@ -1,6 +1,8 @@
 extends Area3D
 class_name PlayerProjectile
 
+const WeaponFeedback := preload("res://Scripts/Skills/weapon_feedback.gd")
+
 @export var speed: float = 4.0
 @export var damage: int = 10
 @export var lifetime: float = 3.0
@@ -8,6 +10,7 @@ class_name PlayerProjectile
 var direction: Vector3 = Vector3.ZERO
 var atk_elements: Array = ["netral"]
 var damage_type := EnemyHurtbox.DamageType.PHYSICAL
+var staff_feedback := false
 
 var is_piercing: bool = false
 var hit_enemies: Array = []
@@ -55,11 +58,16 @@ func _deal_damage(enemy_node):
 		if not is_piercing:
 			queue_free()
 		var hurtbox := enemy_node.get_node_or_null("Hurtbox") as EnemyHurtbox
+		var health_before: int = enemy_node.current_health if staff_feedback else 0
 		if hurtbox:
 			if not hurtbox.receive_hit(final_damage, Vector3.ZERO, atk_elements, 3.0, damage_type):
 				return
 		else:
 			enemy_node.take_damage(final_damage, Vector3.ZERO, atk_elements)
+		var critical := "CRITICAL" in atk_elements
+		var confirm_hit: bool = not staff_feedback or enemy_node.current_health < health_before
+		if staff_feedback and confirm_hit and get_tree().current_scene:
+			WeaponFeedback.impact(get_tree().current_scene, global_position, direction, WeaponFeedback.MANA, 0.98, critical)
 		
 		# Terapkan custom knockback 0.5 meter (velocity 2.449 dengan friksi 6.0)
 		if "knockback_velocity" in enemy_node:
@@ -72,8 +80,10 @@ func _deal_damage(enemy_node):
 		var players = get_tree().get_nodes_in_group("Player")
 		if players.size() > 0:
 			var player = players[0]
-			if player.has_method("apply_camera_shake"):
-				if scale.x > 1.1:
+			if confirm_hit and player.has_method("apply_camera_shake"):
+				if staff_feedback:
+					player.apply_camera_shake(4.0 if critical else 2.6, 0.1)
+				elif scale.x > 1.1:
 					player.apply_camera_shake(6.0, 0.2)
 				else:
 					player.apply_camera_shake(2.0, 0.1)
