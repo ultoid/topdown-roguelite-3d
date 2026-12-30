@@ -854,6 +854,9 @@ func release_staff_basic():
 		var hand := skeleton.get_node("HandAttachment") as BoneAttachment3D
 		var hand_to_tip := hand.to_local(marker.global_position)
 		var muzzle := skeleton.to_global(skeleton.get_bone_global_pose(hand.bone_idx) * hand_to_tip)
+		# Cassian's tall staff swings to the side. Keep horizontal shots on the aim line.
+		var forward := Vector3(player.last_direction.x, 0.0, player.last_direction.z).normalized()
+		muzzle = origin + forward * maxf(0.0, (muzzle - origin).dot(forward))
 		# Keep close targets and walls between the player and an extended staff hittable.
 		var query := PhysicsRayQueryParameters3D.create(origin, muzzle, projectile.collision_mask, [player.get_rid()])
 		query.collide_with_areas = true

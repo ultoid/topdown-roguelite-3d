@@ -1,0 +1,36 @@
+# Rencana pengembangan Nusvanir
+
+## Checkpoint · 30 Desember 2026
+
+[Cassian v10](../Scenes/Entities/cassian_visual.tscn) sudah menjadi pemain utama. Bentuk, pakaian, warna, dan aksesori dikunci untuk tahap berikutnya. Gunakan model ini sebagai acuan skala dan keterbacaan karakter dari kamera top-down.
+
+Alur yang tersedia sekarang dimulai dari New Game di Desa Rimbun. Pemain bisa memilih class, membeli perlengkapan, menyimpan progres, memasuki dungeon, mengalahkan Minotaur, dan kembali ke desa. Alur ini menjadi acuan untuk menguji mekanik di setiap bagian cerita.
+
+## 1. Hector
+
+- Cocokkan profil Hector dan konsep visual di `Nusvanir/05_Karakter & Tokoh Penting/10_Tokoh_Utama/Hector.md` serta `Nusvanir/Concept Art/` dengan bab yang akan dimainkan. Pada pembukaan Prologue, Hector adalah Paladin. Profil Death Knight menggambarkan fase lain.
+- Tentukan siluet, perlengkapan, dan peran Hector dalam pertarungan. Uji model bersama Cassian pada jarak kamera permainan, termasuk saat keduanya bergerak dan menyerang.
+- Periksa genggaman senjata, jangkauan serangan, dan keterbacaan gerakan sebelum mengunci model.
+
+## 2. Musuh Nusvanir
+
+- Pilih musuh dari `Nusvanir/07_Bestiary/` berdasarkan lokasi, peran dalam cerita, dan tantangan yang diberikan. Daftar spesies masih terbuka.
+- Untuk setiap musuh, catat cara mendekati pemain, tanda sebelum serangan, jangkauan, waktu pemulihan, dan peluang serangan balasan. Uji satu lawan satu lalu dalam kelompok.
+- Uji respons pemain dengan Fighter, Apprentice, dan Scout. Periksa apakah pemain bisa mengenali ancaman, menghindar, dan membalas tanpa menebak.
+
+## 3. Greybox permainan utuh
+
+Targetnya satu jalur yang bisa dimainkan dari **New Game sampai akhir cerita** dengan model, tekstur, dan lingkungan sementara. Gunakan horizontal slice untuk menguji kualitas pertarungan pada satu bagian yang mewakili permainan, lalu terapkan hasilnya ke seluruh jalur.
+
+1. Petakan pembuka, tujuan setiap bab, perpindahan lokasi, pertemuan penting, dan akhir cerita dari `Nusvanir/08_Story/`. Tentukan hubungan Desa Rimbun dengan jalur cerita itu.
+2. Hubungkan semua bagian dengan geometri sederhana, penanda tujuan, dialog sementara, dan checkpoint. Setiap bagian harus punya jalur masuk, kondisi selesai, dan jalan keluar.
+3. Tempatkan pertarungan, hadiah, dan pilihan perkembangan karakter. Pastikan pemain bisa merasakan pengaruh skill, equipment, dan peningkatan stat pada pertemuan berikutnya.
+4. Jalankan playtest penuh dari save baru. Catat durasi, titik pemain tersesat, kematian, hambatan progres, dan bagian pertarungan yang terasa berulang.
+
+### Kriteria playtest
+
+- Pemain dapat mencapai akhir melalui kontrol normal tanpa perintah debug atau lompat scene.
+- Tujuan berikutnya terbaca setelah dialog, kemenangan, perpindahan lokasi, dan pemuatan save.
+- Serangan dasar, serangan berat, skill, dan roll punya kegunaan yang jelas. Tanda serangan musuh memberi waktu untuk bereaksi.
+- Kekalahan memungkinkan pemain mencoba lagi. Save dan pemuatan ulang mempertahankan progres, perlengkapan, dan hadiah.
+- Akhir cerita punya kondisi selesai yang jelas. Perbaiki hambatan gameplay sebelum memoles aset dan tekstur.

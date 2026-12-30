@@ -62,7 +62,7 @@ func play() -> void:
 	var conversation_target: Vector3 = (player.global_position + elder.global_position) * 0.5 + Vector3.UP * 1.15
 	await _move_camera(conversation_target + Vector3(-4.3, 1.2, 2.8), conversation_target, 1.1)
 	_build_dialogue()
-	await _say("Selamat datang, Luneth. Aku %s. Kau bisa beristirahat di penginapan dan membeli bekal sebelum berangkat." % elder.get("display_name"), "Lanjut")
+	await _say("Selamat datang, Cassian. Aku %s. Kau bisa beristirahat di penginapan dan membeli bekal sebelum berangkat." % elder.get("display_name"), "Lanjut")
 	await _say("Sebelum berangkat, pilih jalanmu. Fighter bertarung dengan pedang, Apprentice memakai sihir, dan Scout mengandalkan busur.", "Pilih kelas")
 
 	var menu := ClassMenu.instantiate()

@@ -1,8 +1,14 @@
 # Nusvanir: Tales of The Dark Time
 
-Action RPG roguelite 3D dengan kamera top-down, dibuat dengan Godot. Siapkan perlengkapan di Desa Rimbun, jelajahi dungeon, lalu hadapi Minotaur.
+Action RPG 3D dengan kamera top-down, dibuat dengan Godot. Mainkan Cassian, siapkan perlengkapan di Desa Rimbun, jelajahi dungeon, lalu hadapi Minotaur.
 
 ![Desa Rimbun dengan rumah modular, jalan tanah, dan gua di kaki bukit](media/screenshots/desa-rimbun.webp)
+
+## Checkpoint Cassian · 30 Desember 2026
+
+**Model Cassian v10 dikunci** sebagai acuan visual pemain. [Scene pemain](Scenes/Entities/player.tscn) dan potret HUD memakai [model Cassian](Scenes/Entities/cassian_visual.tscn) dengan rig 24 tulang dan 22 klip animasi asli Luneth. Jubah mengikuti langkah kaki, tekstur memakai Nearest, dan **Elder Tree Staff** muncul di tangan kanan saat dipasang. ID `practice_staff` tetap dipakai untuk save lama.
+
+[Lihat Cassian dengan Elder Tree Staff](media/screenshots/cassian-elder-tree-staff.png) · [Catatan desain Cassian](Design/Cassian/implementation.md)
 
 ## Fitur
 
@@ -20,14 +26,24 @@ Action RPG roguelite 3D dengan kamera top-down, dibuat dengan Godot. Siapkan per
 
 **Kontrol bawaan** · **WASD** bergerak, **Shift** berlari, **Space** lompat atau roll, **klik kiri** serangan dasar, **klik kanan** serangan berat, **Q** interaksi, **F10** pengaturan kontrol.
 
+## Rencana berikutnya
+
+1. Buat model **Hector** dengan acuan penampilan Paladin pada masa Prologue.
+2. Tambahkan **musuh dari Bestiary Nusvanir** dengan pola serangan yang bisa dibaca dan direspons pemain.
+3. Bangun **greybox dari awal sampai akhir game**. Gunakan aset dan tekstur sementara untuk menguji alur cerita, eksplorasi, pertarungan, perkembangan karakter, dan akhir permainan.
+
+[Cakupan dan kriteria playtest](Docs/ROADMAP.md)
+
 ## Screenshot
 
 | Pertarungan Minotaur | Dialog NPC |
 | --- | --- |
-| ![Luneth menghadapi Minotaur di ruang boss](media/screenshots/minotaur.webp) | ![Kamera dialog dari belakang bahu Luneth saat berbicara dengan Damar](media/screenshots/dialog-npc.webp) |
+| ![Pertarungan Minotaur di ruang boss](media/screenshots/minotaur.webp) | ![Kamera dialog dari belakang bahu pemain saat berbicara dengan Damar](media/screenshots/dialog-npc.webp) |
 | **Pergantian class** | **Home Editor** |
 | ![Tetua Jati menawarkan pilihan Fighter, Apprentice, dan Scout](media/screenshots/pilihan-class.webp) | ![Home Editor dengan rumah 4×4, katalog modul, dan pengaturan posisi](media/screenshots/home-editor.webp) |
 
 ## Dokumentasi
 
-[Changelog](Change%20Log/) · [Rencana dan audit core loop](ACTION_PLAN_CORE_LOOP.md) · [Panduan database](DATABASE_MANAGER.md)
+[Changelog](Change%20Log/) · [Rencana dan audit core loop](Docs/ACTION_PLAN_CORE_LOOP.md) · [Panduan database](Docs/DATABASE_MANAGER.md)
+
+Folder `Scenes/`, `Scripts/`, `Assets/`, dan `Data/` berisi komponen game. `DevTools/` dan `Scenes/DevTools/` memuat alat serta audit. `Design/` menyimpan konsep dan sumber model di luar impor Godot. Catatan teknis ada di `Docs/`.

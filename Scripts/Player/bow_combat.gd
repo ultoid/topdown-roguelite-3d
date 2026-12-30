@@ -156,7 +156,11 @@ func _release() -> void:
  player.magic_charge_bar = null
  phase = Phase.RECOIL
  phase_time = 0.0
- var launch_position := _bow_position() + aim_direction.normalized() * 0.08
+ # Keep the shot on the aim line as the bow hand moves during the draw.
+ var origin := player.global_position + Vector3.UP * 0.85
+ var direction := aim_direction.normalized()
+ var reach := maxf(0.0, (_bow_position() - origin).dot(direction))
+ var launch_position := origin + direction * (reach + 0.08)
  _clear_held_arrow()
  _set_animation("AttackRelease", 0.7 * shot_speed / RECOIL_DURATION)
  var arrow := preload("res://Scenes/Skills/arrow_projectile.tscn").instantiate()
@@ -164,7 +168,7 @@ func _release() -> void:
  if not level: level = get_parent()
  level.add_child(arrow)
  arrow.global_position = launch_position
- arrow.direction = aim_direction.normalized()
+ arrow.direction = direction
  arrow.atk_elements = player.atk_elements.duplicate()
  var damage: int = player.physical_attack
  if charged:

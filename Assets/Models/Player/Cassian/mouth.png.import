@@ -2,18 +2,17 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c4jsfbmbtebq1"
-path.s3tc="res://.godot/imported/model.png-320b2de6bb2b06afaec4603115e41d2a.s3tc.ctex"
+uid="uid://cko53y5qpbhot"
+path.s3tc="res://.godot/imported/mouth.png-957b15267c6692ced1160fcfbfefdcf9.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
-generator_parameters={}
 
 [deps]
 
-source_file="res://Assets/Models/Player/Luneth/textures/model.png"
-dest_files=["res://.godot/imported/model.png-320b2de6bb2b06afaec4603115e41d2a.s3tc.ctex"]
+source_file="res://Assets/Models/Player/Cassian/mouth.png"
+dest_files=["res://.godot/imported/mouth.png-957b15267c6692ced1160fcfbfefdcf9.s3tc.ctex"]
 
 [params]
 

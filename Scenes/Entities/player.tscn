@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bcvt2bjn0ien8"]
 
 [ext_resource type="Script" uid="uid://bffshe0dayskm" path="res://Scripts/Player/player.gd" id="1_i3pqv"]
-[ext_resource type="PackedScene" path="res://Scenes/Entities/luneth_visual.tscn" id="8_udx2w"]
+[ext_resource type="PackedScene" path="res://Scenes/Entities/cassian_visual.tscn" id="8_udx2w"]
 [ext_resource type="Script" uid="uid://crmwbx85pg1ck" path="res://Scripts/Player/player_movement.gd" id="14_pm2yg"]
 [ext_resource type="Script" uid="uid://bqtdf5yupcnkn" path="res://Scripts/Player/player_input.gd" id="15_43gew"]
 [ext_resource type="Script" uid="uid://cocmtmwp6nmai" path="res://Scripts/Player/player_combat.gd" id="99_combat"]

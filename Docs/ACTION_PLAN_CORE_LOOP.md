@@ -133,7 +133,7 @@ Pengujian dapat dijalankan lewat `godot --headless --fixed-fps 60 res://Scenes/D
 - [x] Minotaur memulai ayunan dan lompatan lewat AI di ruang boss. Ayunan mengenai pemain dalam jangkauan dan meleset saat pemain menjauh. Lompatan menampilkan area peringatan dan memberi damage saat mendarat pada target. Audit benturan terpisah juga menguji pendaratan yang meleset.
 - [x] Verifikasi kematian Minotaur, delapan drop di dekat posisi kematian, dan hadiah penyelesaian dungeon sekali. Audit intro boss melalui debug dan alur kalah/coba lagi juga lulus. Tidak ada bug penghambat yang ditemukan.
 
-Jalankan [audit dungeon](Scenes/DevTools/dungeon_audit.tscn) dan [audit benturan Minotaur](Scenes/DevTools/bovian_impact_audit.tscn) lewat F6 atau dengan `godot --headless --fixed-fps 60` diikuti path scene. Audit mengatur posisi pemain dan memicu hit fatal untuk mengisolasi pemeriksaan. Playtest satu run penuh masuk tahap 8.
+Jalankan [audit dungeon](../Scenes/DevTools/dungeon_audit.tscn) dan [audit benturan Minotaur](../Scenes/DevTools/bovian_impact_audit.tscn) lewat F6 atau dengan `godot --headless --fixed-fps 60` diikuti path scene. Audit mengatur posisi pemain dan memicu hit fatal untuk mengisolasi pemeriksaan. Playtest satu run penuh masuk tahap 8.
 
 ## 8. Uji ulang loop dan sesuaikan balancing
 
@@ -154,7 +154,7 @@ Setelah tahap 8, lanjutkan ke vertical slice atau perluasan konten. Critical unt
 
 ## Tindak lanjut Desa Rimbun dan percakapan NPC
 
-Desa menjadi lokasi awal dan checkpoint tambahan; bagian tahap 5 di atas mencatat cakupan audit pada saat tahap itu diselesaikan. Implementasi desa selanjutnya dan layanan Aria dicatat di [README](README.md) dan [catatan 17 Desember](Change%20Log/2026-12-17.md).
+Desa menjadi lokasi awal dan checkpoint tambahan; bagian tahap 5 di atas mencatat cakupan audit pada saat tahap itu diselesaikan. Implementasi desa selanjutnya dan layanan Aria dicatat di [README](../README.md) dan [catatan 17 Desember](../Change%20Log/2026-12-17.md).
 
 - [x] Pasang model dan tekstur tetua, prajurit, serta penduduk perempuan dan laki-laki; aktifkan animasi idle dan lintasan pendek untuk Sari dan Damar.
 - [x] Terapkan kamera over-the-shoulder, pencahayaan wajah, orientasi NPC dan pose pemain, panel percakapan di sisi kiri, serta animasi yang tetap berjalan saat gameplay ter-pause. Pemeriksaan headless telah menguji bagian-bagian tersebut dan pemulihannya setelah dialog.

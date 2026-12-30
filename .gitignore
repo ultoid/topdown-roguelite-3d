@@ -8,6 +8,9 @@
 /Godot_v4.8-stable_mono_win64/
 /graphify-out/
 
+# Local source reference for Cassian's robe
+/Design/References/Luneth/04-WhiteMage-Luneth/
+
 # Editor backups and temporary saves
 *.tmp
 *.TMP

@@ -1,6 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://Assets/Models/Player/Luneth/model.scn" id="1_model"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Player/Cassian/cassian.fbx" id="cassian"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Player/Cassian/cassian_staff.tscn" id="staff_model"]
 [ext_resource type="AnimationLibrary" path="res://Assets/Models/Player/Luneth/gameplay_animations.res" id="2_animations"]
 [ext_resource type="Script" path="res://Scripts/Player/sword_hitbox.gd" id="3_hitbox"]
 [ext_resource type="Script" path="res://Scripts/System/character_editor_preview.gd" id="4_preview"]
@@ -9,8 +11,6 @@
 [ext_resource type="PackedScene" path="res://Assets/Models/Weapons/GreatBow/w081.fbx" id="7_bow"]
 [ext_resource type="Texture2D" path="res://Assets/Models/Weapons/GreatBow/w081.png" id="8_bow_texture"]
 [ext_resource type="AnimationLibrary" path="res://Assets/Models/Player/Luneth/staff_animations.tres" id="9_staff_animations"]
-[ext_resource type="PackedScene" path="res://Assets/Models/Weapons/SageStaff/w274.fbx" id="10_staff"]
-[ext_resource type="Texture2D" path="res://Assets/Models/Weapons/SageStaff/w274.png" id="11_staff_texture"]
 
 [sub_resource type="StandardMaterial3D" id="SwordMaterial"]
 albedo_texture = ExtResource("6_sword_texture")
@@ -24,11 +24,6 @@ roughness = 0.9
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_hand"]
 radius = 0.017
-
-[sub_resource type="StandardMaterial3D" id="StaffMaterial"]
-albedo_texture = ExtResource("11_staff_texture")
-texture_filter = 0
-roughness = 0.9
 
 [sub_resource type="Animation" id="Animation_reset"]
 length = 0.001
@@ -55,10 +50,17 @@ scale = Vector3(13, 13, 13)
 [node name="GeneralSkeleton" parent="base_model" instance=ExtResource("1_model")]
 unique_name_in_owner = true
 
+[node name="LunethMesh" parent="base_model/GeneralSkeleton" index="0"]
+visible = false
+
+[node name="Cassian" parent="base_model/GeneralSkeleton" instance=ExtResource("cassian")]
+
 [node name="HandAttachment" type="BoneAttachment3D" parent="base_model/GeneralSkeleton"]
 bone_name = "RightHand"
 
 [node name="Slot_Weapon" type="Node3D" parent="base_model/GeneralSkeleton/HandAttachment"]
+
+[node name="Staff" parent="base_model/GeneralSkeleton/HandAttachment/Slot_Weapon" instance=ExtResource("staff_model")]
 
 [node name="Sword" parent="base_model/GeneralSkeleton/HandAttachment/Slot_Weapon" instance=ExtResource("5_sword")]
 visible = false
@@ -67,18 +69,6 @@ rotation = Vector3(0, 0, -0.855211)
 
 [node name="w021" parent="base_model/GeneralSkeleton/HandAttachment/Slot_Weapon/Sword/Skeleton3D" index="0"]
 material_override = SubResource("SwordMaterial")
-
-[node name="Staff" parent="base_model/GeneralSkeleton/HandAttachment/Slot_Weapon" instance=ExtResource("10_staff")]
-visible = false
-position = Vector3(-0.005, 0, 0.002)
-rotation = Vector3(-1.5707964, 0, 0)
-scale = Vector3(0.85, 0.85, 0.85)
-
-[node name="w274" parent="base_model/GeneralSkeleton/HandAttachment/Slot_Weapon/Staff/Skeleton3D" index="0"]
-material_override = SubResource("StaffMaterial")
-
-[node name="StaffTip" type="Marker3D" parent="base_model/GeneralSkeleton/HandAttachment/Slot_Weapon/Staff"]
-position = Vector3(-0.0025, -0.0047, 0.0566)
 
 [node name="RightHandHitBox" type="Area3D" parent="base_model/GeneralSkeleton/HandAttachment"]
 collision_layer = 0
@@ -107,4 +97,4 @@ libraries/staff = ExtResource("9_staff_animations")
 [editable path="base_model/GeneralSkeleton/HandAttachment/Slot_Weapon/Sword"]
 
 [editable path="base_model/GeneralSkeleton/LeftHandAttachment/LongBow"]
-[editable path="base_model/GeneralSkeleton/HandAttachment/Slot_Weapon/Staff"]
+[editable path="base_model/GeneralSkeleton"]

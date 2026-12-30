@@ -238,25 +238,7 @@ func _recalculate_elemental_stats():
 	player_stats._recalculate_elemental_stats()
 func update_equipped_weapon():
 	update_visual_equipment()
-	return # BYPASS: keep scene visuals
-	var attachment = find_child("BoneAttachment3D", true, false)
-	if not attachment: return
-	
-	# Bersihkan senjata lama yang di-instantiate (selain SkSenuaSword dummy kalau ada)
-	for child in attachment.get_children():
-		if child.name != "SkSenuaSword":
-			child.queue_free()
-		else:
-			child.visible = false
-			
-	var item_db = get_node_or_null("/root/ItemDB")
-	if item_db and get_node_or_null("/root/Global") and Global.equipment.get("main_weapon", "") != "":
-		var w_data = item_db.get_item(Global.equipment["main_weapon"])
-		if w_data and w_data.get("weapon_scene_path", "") != "":
-			var weapon_scene = load(w_data["weapon_scene_path"])
-			if weapon_scene:
-				var weapon_instance = weapon_scene.instantiate()
-				attachment.add_child(weapon_instance)
+
 
 func update_visual_equipment():
 	var equipped_weapon: String = Global.equipment.get("main_weapon", "")
@@ -267,127 +249,33 @@ func update_visual_equipment():
 		bow.visible = weapon_type == "long_bow"
 		if not bow.visible and bow_combat:
 			bow_combat.cancel()
+
 	var slot_weapon = find_child("Slot_Weapon", true, false)
-	print("--- UPDATE VISUAL EQUIPMENT ---")
-	print("Found Slot_Weapon: ", slot_weapon)
-	if slot_weapon:
-		print("Equipped weapon ID: ", equipped_weapon)
-		
-		var norm_equipped = equipped_weapon.replace("_", "")
-		for child in slot_weapon.get_children():
-			if child is Node3D or child is Node:
-				var norm_child = child.name.replace("_", "")
-				var is_match = (norm_child == norm_equipped)
-				if child.name in [&"Sword", &"Staff"]:
-					is_match = weapon_type == child.name.to_lower()
-				print("Checking child: ", child.name, " (norm: ", norm_child, ") -> Match? ", is_match)
-				child.visible = is_match
-				
-		# --- Logika IK untuk Senjata 2 Tangan ---
-		if left_hand_ik:
-			var item_db = get_node_or_null("/root/ItemDB")
-			var w_type = ""
-			if item_db and equipped_weapon != "":
-				var w_data = item_db.get_item(equipped_weapon)
-				if w_data:
-					w_type = w_data.get("weapon_type", "")
-					
-			var two_handed_types = ["long_sword", "staff", "lance", "long_bow", "crossbow"]
-			if w_type in two_handed_types:
-				# Cari node senjata yang aktif
-				var active_weapon_node = null
-				for child in slot_weapon.get_children():
-					if child.visible:
-						active_weapon_node = child
-						break
-				
-				# Update target IK secara dinamis jika ada Marker3D bernama LeftHand_Target di senjata tersebut
-				if active_weapon_node:
-					var target_node = active_weapon_node.find_child("LeftHand_Target", true, false)
-					if target_node:
-						# Assign path node ke property target_node milik SkeletonIK3D
-						left_hand_ik.target_node = left_hand_ik.get_path_to(target_node)
-				
-				left_hand_ik.start()
-			else:
-				left_hand_ik.stop()
-				
-	return # BYPASS: keep scene visuals
-	var item_db = get_node_or_null("/root/ItemDB")
-	if not item_db or not get_node_or_null("/root/Global"): return
-	
-	# Cari Slot Node (Target)
-	var slot_helm = find_child("Slot_Helm", true, false)
-	var slot_armor = find_child("Slot_Armor", true, false)
-	var slot_boots = find_child("Slot_Boots", true, false)
-	
-	# Cari Base Node (Yang akan disembunyikan)
-	var base_head = find_child("Base_Head_Group", true, false)
-	var cust_hair = find_child("Cust_Hair", true, false)
-	var cust_beard = find_child("Cust_Beard", true, false)
-	var base_body = find_child("Base_Body", true, false)
-	var base_feet = find_child("Base_Feet", true, false)
-	
-	# Cari Skeleton utama untuk me-reassign tulang jika perlu
-	var skeleton = find_child("Skeleton3D", true, false)
-	if not skeleton:
-		skeleton = find_child("GeneralSkeleton", true, false)
-	
-	# Fungsi helper untuk memuat scene/mesh ke slot
-	var _load_visual = func(item_id: String, target_slot: Node3D) -> bool:
-		if not is_instance_valid(target_slot): return false
-		# Bersihkan slot
-		for c in target_slot.get_children():
-			c.queue_free()
-			
-		if item_id == "": return false
-		
-		var data = item_db.get_item(item_id)
-		if not data: return false
-		
-		var vis_path = data.get("visual_path", "")
-		if vis_path == "": return false
-		
-		var res = load(vis_path)
-		if not res: return false
-		
-		var instance = null
-		if res is PackedScene:
-			instance = res.instantiate()
-		elif res is Mesh:
-			instance = MeshInstance3D.new()
-			instance.mesh = res
-			
-		if instance:
-			target_slot.add_child(instance)
-			# Otomatis sambungkan properti skeleton untuk semua MeshInstance3D di dalam baju
-			if skeleton:
-				if instance is MeshInstance3D:
-					instance.skeleton = instance.get_path_to(skeleton)
-				else:
-					for child in instance.find_children("*", "MeshInstance3D"):
-						child.skeleton = child.get_path_to(skeleton)
-			return true
-		return false
+	if not slot_weapon:
+		return
 
-	# Eksekusi Armor
-	var has_armor = _load_visual.call(Global.equipment.get("armor", ""), slot_armor)
-	if is_instance_valid(base_body):
-		base_body.visible = not has_armor
+	var active_weapon: Node3D
+	var normalized_id := equipped_weapon.replace("_", "")
+	for child in slot_weapon.get_children():
+		if not child is Node3D:
+			continue
+		if child.name in [&"Sword", &"Staff"]:
+			child.visible = weapon_type == child.name.to_lower()
+		else:
+			child.visible = child.name.replace("_", "") == normalized_id
+		if child.visible and not active_weapon:
+			active_weapon = child
 
-	# Eksekusi Helm
-	var has_helm = _load_visual.call(Global.equipment.get("helm", ""), slot_helm)
-	if is_instance_valid(base_head):
-		base_head.visible = not has_helm
-	if is_instance_valid(cust_hair):
-		cust_hair.visible = not has_helm
-	if is_instance_valid(cust_beard):
-		cust_beard.visible = not has_helm
-
-	# Eksekusi Boots
-	var has_boots = _load_visual.call(Global.equipment.get("boots", ""), slot_boots)
-	if is_instance_valid(base_feet):
-		base_feet.visible = not has_boots
+	if not left_hand_ik:
+		return
+	if weapon_type not in ["long_sword", "staff", "lance", "long_bow", "crossbow"]:
+		left_hand_ik.stop()
+		return
+	if active_weapon:
+		var target_node = active_weapon.find_child("LeftHand_Target", true, false)
+		if target_node:
+			left_hand_ik.target_node = left_hand_ik.get_path_to(target_node)
+	left_hand_ik.start()
 
 
 
@@ -404,7 +292,6 @@ func _ready():
 		_cam3d.set_as_top_level(true)
 		
 	update_equipped_weapon()
-	update_visual_equipment()
 	if general_skeleton:
 		hit_reaction = HitReaction.new()
 		hit_reaction.torso_bone = &"Chest"

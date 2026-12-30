@@ -26,6 +26,8 @@ func _ready():
 			var skeleton = player.find_child("GeneralSkeleton", true, false)
 			var missing = 0
 			for track in range(anim.get_track_count()):
+				if anim.track_get_type(track) == Animation.TYPE_BLEND_SHAPE:
+					continue
 				var path = anim.track_get_path(track)
 				if path.get_subname_count() > 0 and skeleton.find_bone(path.get_subname(0)) < 0:
 					missing += 1
