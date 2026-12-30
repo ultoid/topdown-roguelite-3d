@@ -1,0 +1,85 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/NPC/town_npc.gd" id="1_npc"]
+[ext_resource type="PackedScene" path="res://Assets/Models/NPC/Hector/hector_body.scn" id="2_body"]
+[ext_resource type="ArrayMesh" path="res://Assets/Models/Weapons/SilverSword/silver_sword.res" id="3_sword"]
+[ext_resource type="ArrayMesh" path="res://Assets/Models/Weapons/SilverShield/silver_shield.res" id="4_shield"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Player/Luneth/model.scn" id="5_rig"]
+[ext_resource type="AnimationLibrary" path="res://Assets/Models/NPC/Hector/hector_idle.res" id="6_idle"]
+
+[sub_resource type="CapsuleShape3D" id="HectorShape"]
+radius = 0.36
+height = 1.9
+
+[node name="Hector" type="Node3D" groups=["Interactable"]]
+script = ExtResource("1_npc")
+display_name = "Hector"
+dialogue = "Cassian! Kalau kau menuju gua, aku siap menjaga punggungmu."
+
+[node name="Visuals" type="Node3D" parent="."]
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Visuals"]
+libraries/ = ExtResource("6_idle")
+
+[node name="GeneralSkeleton" parent="Visuals" instance=ExtResource("5_rig")]
+scale = Vector3(13, 13, 13)
+bones/1/rotation = Quaternion(0, 0, 0, 1)
+bones/1/position = Vector3(0, 0.05537842, 0)
+bones/3/rotation = Quaternion(-0.008821755, 0.017381722, 0.00882211, 0.9997711)
+bones/4/rotation = Quaternion(-0.089750804, 0.00012913761, 0.0244101, 0.9956651)
+bones/5/rotation = Quaternion(0.13102435, -1.17395e-10, 1.0568596e-09, 0.9913792)
+bones/6/rotation = Quaternion(0.033342864, 1.0483087e-09, -1.4560041e-09, 0.99944407)
+bones/7/rotation = Quaternion(-0.066328056, -0.02239052, -0.03148357, 0.9970497)
+bones/8/rotation = Quaternion(-0.115567245, -9.0032765e-05, 0.025066933, 0.9929834)
+bones/9/rotation = Quaternion(0.17046198, 1.2995809e-09, 1.1814306e-09, 0.98536426)
+bones/10/rotation = Quaternion(0.063603155, 1.0498555e-09, -2.9162242e-09, 0.9979753)
+bones/11/rotation = Quaternion(-0.110287674, -0.024206158, -0.031083753, 0.9931186)
+bones/12/rotation = Quaternion(0.00015133464, -0.008665757, 0.017460205, 0.99981)
+bones/13/rotation = Quaternion(-0.004582175, 0.008829585, -0.03440262, 0.9993586)
+bones/14/rotation = Quaternion(4.0864304e-10, 1.8192376e-11, -0.015382909, 0.9998817)
+bones/15/rotation = Quaternion(0.201599, -0.045706, -0.523475, 0.826585)
+bones/16/rotation = Quaternion(9.430955e-10, -0.15900089, 2.0241518e-13, 0.98727846)
+bones/17/rotation = Quaternion(-3.7252903e-09, 3.7252907e-09, 2.7939677e-09, 1)
+bones/18/rotation = Quaternion(5.767194e-10, -1.4555855e-11, 0.021490484, 0.9997691)
+bones/19/rotation = Quaternion(0.118635, -0.016909, 0.531888, 0.838293)
+bones/20/rotation = Quaternion(-1.4175443e-09, 0.17057526, -3.7801753e-09, 0.98534477)
+bones/21/rotation = Quaternion(-6.0535963e-09, 4.656613e-09, -1.0244548e-08, 1)
+bones/22/rotation = Quaternion(-0.0035875295, -0.008698194, 0.008636003, 0.99991846)
+bones/23/rotation = Quaternion(0.008515477, 0.008816786, 0.017384429, 0.99977374)
+
+[node name="LunethMesh" parent="Visuals/GeneralSkeleton" index="0"]
+visible = false
+
+[node name="HectorBody" parent="Visuals/GeneralSkeleton" instance=ExtResource("2_body")]
+
+[node name="RightHand" type="BoneAttachment3D" parent="Visuals/GeneralSkeleton"]
+bone_name = "RightHand"
+
+[node name="Silver Sword" type="MeshInstance3D" parent="Visuals/GeneralSkeleton/RightHand"]
+transform = Transform3D(-0.0018756149, 0.043883618, -0.06314959, 0, 0.06316837, 0.043896668, 0.07690021, 0.0010703321, -0.0015402338, -0.011029977, 8.5256994e-05, -0.00031845702)
+mesh = ExtResource("3_sword")
+
+[node name="LeftHand" type="BoneAttachment3D" parent="Visuals/GeneralSkeleton"]
+bone_name = "LeftHand"
+
+[node name="Silver Shield" type="MeshInstance3D" parent="Visuals/GeneralSkeleton/LeftHand"]
+transform = Transform3D(-0.0025095139, -0.0725098, 0.025557643, -0.0070856856, 0.025680551, 0.072162755, -0.076554924, 0, -0.007516954, 0.011689749, -0.00011474639, -0.003918457)
+mesh = ExtResource("4_shield")
+
+[node name="Name" type="Label3D" parent="."]
+position = Vector3(0, 2.25, 0)
+billboard = 1
+modulate = Color(1, 0.92, 0.76, 1)
+text = "Hector"
+font_size = 38
+outline_size = 8
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 128
+collision_mask = 0
+
+[node name="Collision" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("HectorShape")
+
+[editable path="Visuals/GeneralSkeleton"]

@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://dg0jk7k5cgmhe"]
 
 [ext_resource type="PackedScene" path="res://Scenes/Entities/NPCs/aria_guide.tscn" id="Aria"]
+[ext_resource type="PackedScene" path="res://Scenes/Entities/NPCs/hector.tscn" id="Hector"]
 [ext_resource type="PackedScene" path="res://Scenes/Maps/SmallTown/Components/Buildings/inn.tscn" id="Building1"]
 [ext_resource type="PackedScene" path="res://Scenes/Maps/SmallTown/Components/Buildings/elder_hall.tscn" id="Building2"]
 [ext_resource type="PackedScene" path="res://Scenes/Maps/SmallTown/Components/Buildings/general_shop.tscn" id="Building3"]
@@ -585,6 +586,10 @@ shape = SubResource("VillagerManShape")
 [node name="Aria" parent="." unique_id=649908494 instance=ExtResource("Aria")]
 transform = Transform3D(-0.67149913, 0, 0.7410053, 0, 1, 0, -0.7410053, 0, -0.67149913, 3.25, 1.44522, -14.067016)
 service = 4
+
+[node name="Hector" parent="." instance=ExtResource("Hector")]
+position = Vector3(3, 0.08648, 10.5)
+rotation = Vector3(0, -0.8567, 0)
 
 [node name="Player" parent="." unique_id=1236731623 instance=ExtResource("Player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.06188, 13.1)

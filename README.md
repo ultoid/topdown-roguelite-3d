@@ -4,6 +4,16 @@ Action RPG 3D dengan kamera top-down, dibuat dengan Godot. Mainkan Cassian, siap
 
 ![Desa Rimbun dengan rumah modular, jalan tanah, dan gua di kaki bukit](media/screenshots/desa-rimbun.webp)
 
+## Checkpoint Hector · 31 Desember 2026
+
+**Hector hadir sebagai NPC di Desa Rimbun** dengan zirah Paladin dari masa Prologue. Dari titik awal Cassian, berjalan ke sisi kanan jalan menuju Sheila. Dekati Hector dan tekan **Q** untuk berbicara.
+
+[Scene Hector](Scenes/Entities/NPCs/hector.tscn) memakai rig 24 tulang dengan tiga model terpisah. [Tubuh Hector](Assets/Models/NPC/Hector/hector_body.scn) mengikuti `GeneralSkeleton`. [Silver Sword](Assets/Models/Weapons/SilverSword/silver_sword.res) terpasang di tangan kanan dan [Silver Shield](Assets/Models/Weapons/SilverShield/silver_shield.res) di tangan kiri.
+
+NPC memakai [idle `anim0`](Assets/Models/NPC/Hector/hector_idle.res) dari Luneth Knight (`j109`). Saat Hector menjadi karakter playable, gunakan animasi yang sudah tersedia di proyek. [Sumber Blender](Design/Hector/hector.blend) dan [referensi Paladin](Design/Hector/ref/Avalerion_Hector_Paladin.png) ada di folder desain.
+
+[Lihat Hector di Desa Rimbun](media/screenshots/hector-desa-rimbun.webp)
+
 ## Checkpoint Cassian · 30 Desember 2026
 
 **Model Cassian v10 dikunci** sebagai acuan visual pemain. [Scene pemain](Scenes/Entities/player.tscn) dan potret HUD memakai [model Cassian](Scenes/Entities/Player/cassian_visual.tscn) dengan rig 24 tulang dan 22 klip animasi asli Luneth. Jubah mengikuti langkah kaki, tekstur memakai Nearest, dan **Elder Tree Staff** muncul di tangan kanan saat dipasang. ID `practice_staff` tetap dipakai untuk save lama.
@@ -28,7 +38,7 @@ Action RPG 3D dengan kamera top-down, dibuat dengan Godot. Mainkan Cassian, siap
 
 ## Rencana berikutnya
 
-1. Buat model **Hector** dengan acuan penampilan Paladin pada masa Prologue.
+1. Uji **Hector** bersama Cassian dari kamera permainan sebelum menambahkan peran Hector dalam pertarungan.
 2. Tambahkan **musuh dari Bestiary Nusvanir** dengan pola serangan yang bisa dibaca dan direspons pemain.
 3. Bangun **greybox dari awal sampai akhir game**. Gunakan aset dan tekstur sementara untuk menguji alur cerita, eksplorasi, pertarungan, perkembangan karakter, dan akhir permainan.
 
