@@ -1,0 +1,11 @@
+{
+  "servers": {
+    "ai-game-developer": {
+      "headers": {
+        "Authorization": "Bearer KKl-aZyRbd7dTDXBDj1s21mQlBDCbkegwWi4rhIg_fM"
+      },
+      "type": "http",
+      "url": "http://localhost:24158/mcp/p/5e3bece5"
+    }
+  }
+}

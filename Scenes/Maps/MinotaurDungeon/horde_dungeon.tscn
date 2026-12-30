@@ -1,10 +1,9 @@
 [gd_scene format=3 uid="uid://chbptiuw7w42i"]
 
 [ext_resource type="Script" uid="uid://4ikq6e6xdkrg" path="res://Scripts/World/dungeon_run.gd" id="1"]
-[ext_resource type="PackedScene" uid="uid://bcvt2bjn0ien8" path="res://Scenes/Entities/player.tscn" id="2"]
+[ext_resource type="PackedScene" uid="uid://bcvt2bjn0ien8" path="res://Scenes/Entities/Player/player.tscn" id="2"]
 [ext_resource type="Script" uid="uid://cb0fr6doild6p" path="res://Scripts/UI/dungeon_minimap.gd" id="3"]
 [ext_resource type="Script" uid="uid://ddf1s5a6g5qob" path="res://Scripts/UI/dungeon_guide.gd" id="4"]
-[ext_resource type="PackedScene" path="res://Scenes/Entities/aria_guide.tscn" id="aria"]
 [ext_resource type="Texture2D" uid="uid://d4dal7eww7jd" path="res://Assets/Maps/Texture/Ground085_1K-PNG_Color.png" id="floor_texture"]
 [ext_resource type="Texture2D" uid="uid://c5dtd0q8gfumb" path="res://Assets/Maps/Texture/Rock030_1K-PNG_Color.png" id="wall_texture"]
 
@@ -196,9 +195,6 @@ offset_bottom = -24.0
 grow_horizontal = 0
 mouse_filter = 2
 script = ExtResource("3")
-
-[node name="Aria" parent="." unique_id=242462472 instance=ExtResource("aria")]
-transform = Transform3D(-0.31577548, 0, 0.94883394, 0, 1, 0, -0.94883394, 0, -0.31577548, 3.8280458, 0, 29)
 
 [node name="DungeonLayout" type="Node3D" parent="." unique_id=28244993]
 

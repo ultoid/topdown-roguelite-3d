@@ -1,7 +1,6 @@
 [gd_scene format=3]
-[ext_resource type="PackedScene" path="res://Scenes/Dungeons/horde_dungeon.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://Scenes/Maps/MinotaurDungeon/dungeon_rest_room.tscn" id="1"]
 [ext_resource type="Script" path="res://DevTools/aria_audit.gd" id="2"]
 [node name="AriaAudit" type="Node3D"]
 script = ExtResource("2")
-[node name="HordeDungeon" parent="." instance=ExtResource("1")]
-story_enabled = false
+[node name="RestRoom" parent="." instance=ExtResource("1")]

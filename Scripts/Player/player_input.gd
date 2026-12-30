@@ -3,31 +3,37 @@ class_name PlayerInput
 
 @onready var player: CharacterBody3D = get_parent()
 const ATTACK_BUFFER_SECONDS := 0.2
-var buffered_attack: InputEvent = null
 var attack_buffer_remaining := 0.0
+var buffered_step_forward := false
 var sword_combo_queued := false
+var sword_combo_target: Node3D
+var locked_basic_attack_queued := false
 
 func clear_attack_buffer():
 	sword_combo_queued = false
-	buffered_attack = null
+	sword_combo_target = null
+	locked_basic_attack_queued = false
 	attack_buffer_remaining = 0.0
+	buffered_step_forward = false
 
 func _process(delta):
-	if buffered_attack == null:
+	if attack_buffer_remaining <= 0.0:
 		return
 	attack_buffer_remaining -= delta
 	if attack_buffer_remaining <= 0.0 or player.is_dead or player.is_dashing or player.is_damaged:
-		buffered_attack = null
+		attack_buffer_remaining = 0.0
 		return
 	if not player.is_attacking and not player.is_casting and not player.is_jumping and not player.is_animating_skill and not player.is_spinning:
-		var event = buffered_attack
-		buffered_attack = null
-		_unhandled_input(event)
+		attack_buffer_remaining = 0.0
+		if not player.is_targeting and not player.is_farming_targeting:
+			_try_basic_attack(buffered_step_forward)
 
-func consume_sword_combo() -> bool:
+func start_queued_sword_combo() -> bool:
 	if not sword_combo_queued:
 		return false
+	var combo_target := sword_combo_target
 	sword_combo_queued = false
+	sword_combo_target = null
 	if player.is_dead or player.is_dashing or player.is_damaged or player.is_casting or player.is_jumping or player.is_animating_skill or player.is_spinning:
 		return false
 	if player.status_manager and not player.status_manager.can_attack():
@@ -35,16 +41,32 @@ func consume_sword_combo() -> bool:
 	var weapon_id: String = Global.equipment.get("main_weapon", "")
 	if weapon_id.is_empty() or ItemDB.get_item(weapon_id).get("weapon_type", "") != "sword":
 		return false
+	player.is_attacking = false
+	player.last_attack_time = Time.get_ticks_msec() / 1000.0
+	if player.target_lock_enabled and player.is_live_target(player.locked_target):
+		player.attack(false)
+	elif player.is_live_target(combo_target):
+		player.locked_target = combo_target
+		player.attack(false)
+		player.locked_target = null
+	else:
+		_start_free_basic_attack("sword", buffered_step_forward)
 	return true
 
 func _unhandled_input(event):
+	if event.is_action_pressed("toggle_target_lock"):
+		if not player.is_dead and not player.is_targeting and not player.is_farming_targeting:
+			player.target_lock_toggle_pending = not player.target_lock_toggle_pending
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("basic_attack") and player.is_attacking and not player.is_targeting and not player.is_farming_targeting:
+		buffered_step_forward = _has_direction_input()
 		var weapon_id: String = Global.equipment.get("main_weapon", "")
 		if not player.is_charge_attacking and not weapon_id.is_empty() and ItemDB.get_item(weapon_id).get("weapon_type", "") == "sword":
 			sword_combo_queued = true
+			sword_combo_target = null if player.target_lock_enabled else player.get_enemy_under_mouse()
 			get_viewport().set_input_as_handled()
 			return
-		buffered_attack = event.duplicate()
 		attack_buffer_remaining = ATTACK_BUFFER_SECONDS
 		get_viewport().set_input_as_handled()
 		return
@@ -58,42 +80,9 @@ func _unhandled_input(event):
 		return
 		
 	if event.is_action_pressed("basic_attack") and not player.is_targeting and not player.is_farming_targeting:
-		var clicked_enemy = player.get_enemy_under_mouse()
-		if is_instance_valid(clicked_enemy):
-			# Mencegah penimpaan (reset) locked_target jika sedang menyerang.
-			# Jika tidak dicegah, spam klik akan mengunci musuh terus-menerus dan 
-			# mencegah penghapusan otomatis locked_target di player_movement.gd
-			if not player.is_attacking:
-				player.locked_target = clicked_enemy
-			# Jika menembak (range) atau serangan jarak dekat, player_movement.gd akan mengurus auto-walk
-			get_viewport().set_input_as_handled()
-			return
-			
-		if not player.is_attacking and not player.is_jumping and not player.is_casting and player.magic_charge_timer == 0.0 and not player.is_animating_skill and not player.is_spinning and not player.is_dashing and not player.is_damaged:
-			if player.status_manager and not player.status_manager.can_move():
-				var effect_name = player.status_manager.get_movement_restriction_name()
-				player.spawn_floating_text("Terkena " + effect_name + "!", Color(1, 0.2, 0.2))
-			else:
-				var item_db = get_node_or_null("/root/ItemDB")
-				var w_type = "None"
-				if item_db and Global.equipment.get("main_weapon", "") != "":
-					var w_data = item_db.get_item(Global.equipment["main_weapon"])
-					w_type = w_data.get("weapon_type", "None")
-				
-				match w_type:
-					"staff":
-						player.player_combat.start_staff_basic()
-					"crossbow":
-						player._fire_projectile("arrow", false)
-					"long_bow":
-						player.bow_combat.start_basic()
-					"dagger":
-						# Dual hit logic will be inside player.attack
-						player.attack(false)
-					_:
-						player.attack(false)
-			get_viewport().set_input_as_handled()
-			return
+		_try_basic_attack(_has_direction_input())
+		get_viewport().set_input_as_handled()
+		return
 
 	if player.is_targeting:
 		if event is InputEventMouseButton:
@@ -120,6 +109,60 @@ func _unhandled_input(event):
 			elif event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
 				_end_targeting(false)
 				get_viewport().set_input_as_handled()
+
+
+func _has_direction_input() -> bool:
+	return Input.get_vector("move_left", "move_right", "move_up", "move_down") != Vector2.ZERO
+
+
+func _try_basic_attack(step_forward: bool) -> void:
+	var clicked_enemy = null if player.target_lock_enabled else player.get_enemy_under_mouse()
+	if is_instance_valid(clicked_enemy):
+		# Mencegah penimpaan (reset) locked_target jika sedang menyerang.
+		# Jika tidak dicegah, spam klik akan mengunci musuh terus-menerus dan
+		# mencegah penghapusan otomatis locked_target di player_movement.gd
+		if not player.is_attacking:
+			player.locked_target = clicked_enemy
+		# Jika menembak (range) atau serangan jarak dekat, player_movement.gd akan mengurus auto-walk
+		return
+	if player.is_dead or player.is_attacking or player.is_jumping or player.is_casting or player.magic_charge_timer != 0.0 or player.is_animating_skill or player.is_spinning or player.is_dashing or player.is_damaged:
+		return
+	if player.status_manager and not player.status_manager.can_move():
+		var effect_name = player.status_manager.get_movement_restriction_name()
+		player.spawn_floating_text("Terkena " + effect_name + "!", Color(1, 0.2, 0.2))
+		return
+
+	var weapon: String = Global.equipment.get("main_weapon", "")
+	var weapon_type: String = ItemDB.get_item(weapon).get("weapon_type", "None") if not weapon.is_empty() else "None"
+	if player.target_lock_enabled and player.is_live_target(player.locked_target):
+		if PlayerCombat.supports_basic_leap(weapon_type):
+			locked_basic_attack_queued = true
+		else:
+			_start_basic_attack(weapon_type, false)
+	else:
+		_start_free_basic_attack(weapon_type, step_forward)
+
+
+func _start_free_basic_attack(weapon_type: String, step_forward: bool) -> void:
+	player.locked_target = null
+	player.attack_lunge_timer = 0.0
+	player.player_movement.clear_basic_attack_step()
+	_start_basic_attack(weapon_type, true)
+	if step_forward and player.is_attacking:
+		player.player_movement.start_basic_attack_step()
+
+
+func _start_basic_attack(weapon_type: String, free_aim: bool) -> void:
+	match weapon_type:
+		"staff":
+			player.player_combat.start_staff_basic()
+		"crossbow":
+			player._fire_projectile("arrow", false)
+		"long_bow":
+			player.bow_combat.start_basic()
+		_:
+			# Dual hit logic will be inside player.attack
+			player.attack(false, free_aim)
 
 
 func _end_targeting(confirm: bool):

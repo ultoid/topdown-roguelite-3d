@@ -133,24 +133,16 @@ func on_interact(player: Node3D) -> void:
 			_open_shop(EQUIPMENT)
 		Role.DUNGEON_GUARD:
 			_show_dialogue("Masuk dungeon", func():
-				if Maps.go(tree, Maps.DUNGEON) != OK:
+				if Maps.enter_dungeon(tree) != OK:
 					_show_message("Jalan menuju dungeon belum bisa dibuka.")
 			)
 		_:
 			_show_message(dialogue)
 
 func _equip_owned_starter(character_class: String, player: Node3D) -> void:
-	var weapon: String = Global.STARTER_WEAPONS[character_class]
-	var owned: int = Global.inventory.get(weapon, 0)
-	if Global.equipment["main_weapon"] != "" or owned == 0:
-		return
-	if owned == 1:
-		Global.inventory.erase(weapon)
-	else:
-		Global.inventory[weapon] = owned - 1
-	Global.equipment["main_weapon"] = weapon
-	player.recalculate_stats()
-	player.update_equipped_weapon()
+	if Global.equip_class_starter(character_class):
+		player.recalculate_stats()
+		player.update_equipped_weapon()
 
 func _open_shop(items: Array[String]) -> void:
 	var tree := get_tree()
@@ -213,6 +205,9 @@ func _close_dialog(window: AcceptDialog, keep_camera := false) -> void:
 func _begin_dialogue_camera(player: Node3D) -> void:
 	if is_instance_valid(_dialogue_camera):
 		return
+	if _walking:
+		_walking = false
+		_play_town_animation(IDLE_ANIMATION)
 	_dialogue_animations = preload("res://Scripts/System/dialogue_animation_scope.gd").new()
 	add_child(_dialogue_animations)
 	_dialogue_animations.begin(get_tree().current_scene)

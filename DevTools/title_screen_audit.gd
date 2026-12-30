@@ -1,9 +1,9 @@
 extends SceneTree
 
 const TITLE := "res://Scenes/UI/title_screen.tscn"
-const DUNGEON := "res://Scenes/Dungeons/horde_dungeon.tscn"
-const REST_ROOM := "res://Scenes/Dungeons/dungeon_rest_room.tscn"
-const TOWN := "res://Scenes/World/small_town.tscn"
+const DUNGEON := "res://Scenes/Maps/MinotaurDungeon/horde_dungeon.tscn"
+const REST_ROOM := "res://Scenes/Maps/MinotaurDungeon/dungeon_rest_room.tscn"
+const TOWN := "res://Scenes/Maps/SmallTown/small_town.tscn"
 
 class SavePlayer extends Node:
  var current_health := 90

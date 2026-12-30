@@ -33,6 +33,9 @@ func _ready() -> void:
   return _fail("Lompatan basic attack tidak terjadi pada target")
  if dummy.current_health >= original_hp:
   return _fail("Lompatan tidak menghasilkan hit pada target")
+ for manual_run in [false, true]:
+  if not await _verify_locked_basic_attack(player, dummy, manual_run):
+   return
  player.player_combat.cancel_attack()
  player.locked_target = null
  player.velocity = Vector3.ZERO
@@ -60,8 +63,65 @@ func _ready() -> void:
  var expected: float = 0.16 * player.current_attack_speed * player.current_anim_speed_ratio
  if absf(elapsed_anim - expected) > 0.12:
   return _fail("Kecepatan animasi tidak sesuai timer: %.3f vs %.3f" % [elapsed_anim, expected])
- print("TARGET LEAP AUDIT PASS: run, EP, 3 m leap, wall, animation timing")
+ print("TARGET LEAP AUDIT PASS: run, EP, 3 m leap, target lock, wall, animation timing")
  get_tree().quit(0)
+
+func _verify_locked_basic_attack(player, dummy, manual_run: bool) -> bool:
+ player.velocity = Vector3.ZERO
+ player.global_position = dummy.global_position + Vector3(0, 0, 5.5)
+ await get_tree().create_timer(0.2).timeout
+ player.locked_target = dummy
+ player.target_lock_enabled = true
+ var original_hp: int = dummy.current_health
+ var sequence: int = player.player_combat._attack_seq
+ await get_tree().create_timer(0.15).timeout
+ if player.player_combat._attack_seq != sequence:
+  _fail("Target lock memulai serangan tanpa input")
+  return false
+
+ if manual_run:
+  Global.sprint_toggle_enabled = false
+  Input.action_press(&"run")
+  Input.action_press(&"move_up")
+  await get_tree().create_timer(0.12).timeout
+
+ var press := InputEventAction.new()
+ press.action = &"basic_attack"
+ press.pressed = true
+ Input.parse_input_event(press)
+ await get_tree().physics_frame
+ var release := press.duplicate() as InputEventAction
+ release.pressed = false
+ Input.parse_input_event(release)
+ if player.is_attacking:
+  Input.action_release(&"move_up")
+  Input.action_release(&"run")
+  _fail("Basic attack mengayun sebelum masuk radius saat target lock aktif")
+  return false
+
+ var started := false
+ for frame in range(120):
+  await get_tree().physics_frame
+  if not player.is_attacking:
+   continue
+  var distance: float = player.global_position.distance_to(dummy.global_position)
+  started = distance <= 3.0 and distance > 2.6 and player.velocity.y > 0.0
+  break
+ Input.action_release(&"move_up")
+ Input.action_release(&"run")
+ if not started:
+  _fail("Basic attack tidak langsung melompat saat target terkunci masuk radius")
+  return false
+
+ await get_tree().create_timer(0.9).timeout
+ if dummy.current_health >= original_hp or player.player_combat._attack_seq != sequence + 1:
+  _fail("Satu klik dengan target lock harus menghasilkan satu serangan yang mengenai musuh")
+  return false
+ if not player.target_lock_enabled or player.locked_target != dummy:
+  _fail("Target lock terlepas setelah basic attack")
+  return false
+ player.unlock_target()
+ return true
 
 func _fail(message: String) -> void:
  push_error("TARGET LEAP AUDIT FAIL: " + message)

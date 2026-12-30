@@ -1,7 +1,7 @@
 extends SceneTree
 
-const DUNGEON := "res://Scenes/Dungeons/horde_dungeon.tscn"
-const REST_ROOM := "res://Scenes/Dungeons/dungeon_rest_room.tscn"
+const DUNGEON := "res://Scenes/Maps/MinotaurDungeon/horde_dungeon.tscn"
+const REST_ROOM := "res://Scenes/Maps/MinotaurDungeon/dungeon_rest_room.tscn"
 const STARTER_WEAPONS := {
 	"Fighter": "practice_sword",
 	"Apprentice": "practice_staff",
@@ -31,12 +31,8 @@ func _run() -> void:
 	if player.position.z >= start_depth or player.process_mode != Node.PROCESS_MODE_DISABLED:
 		return _fail("Cutscene masuk tidak menggerakkan player")
 	await create_timer(3.7).timeout
-	var menu = dungeon.get_node_or_null("AriaServices")
-	if not menu or not paused or not menu.description.text.begins_with("Selamat datang"):
-		return _fail("Aria tidak menyambut otomatis setelah cutscene")
-	_option(menu, "Class").pressed.emit()
 	var picker = dungeon.get_node_or_null("ClassChangerMenu")
-	if not picker or picker.btn_close.visible:
+	if not picker or not paused or picker.btn_close.visible or dungeon.has_node("Aria"):
 		return _fail("Pilihan class awal tidak tersedia")
 	picker.get_node("Panel/VBoxContainer/Btn" + chosen_class).pressed.emit()
 	await process_frame
@@ -66,7 +62,7 @@ func _run() -> void:
 	player = current_scene.get_node("Player")
 	if player.coins != 55 or globals.class_levels[chosen_class.to_lower()] == 1 or not get_nodes_in_group("Enemy").is_empty():
 		return _fail("Hadiah kemenangan atau kondisi ruang istirahat salah")
-	menu = _talk_to_aria(player)
+	var menu = _talk_to_aria(player)
 	if not menu or not _option(menu, "Replay").visible or not _option(menu, "Class").visible or not _option(menu, "Save").visible or _option(menu, "Info").visible:
 		return _fail("Layanan Aria di ruang istirahat salah")
 	player.current_health = 1
@@ -87,17 +83,8 @@ func _run() -> void:
 		return _fail("Dungeon tidak kembali ke gerbang dengan musuh baru")
 	if globals.inventory["potion"] != 4 or player.coins != 55 or player.level != prior_level or player.current_exp != prior_exp or player.current_health != prior_health:
 		return _fail("Progres sesi berubah saat mengulang")
-	if dungeon.has_node("AriaServices") or globals.equipment["main_weapon"] != STARTER_WEAPONS[chosen_class]:
+	if dungeon.has_node("Aria") or dungeon.has_node("ClassChangerMenu") or globals.equipment["main_weapon"] != STARTER_WEAPONS[chosen_class]:
 		return _fail("Onboarding terulang atau senjata hilang")
-	menu = _talk_to_aria(player)
-	if not menu or not _option(menu, "Class").visible or not _option(menu, "Heal").visible or not _option(menu, "Save").visible or not _option(menu, "Info").visible or _option(menu, "Replay").visible:
-		return _fail("Layanan Aria di gerbang salah")
-	_option(menu, "Info").pressed.emit()
-	if not "Minotaur" in menu.description.text:
-		return _fail("Informasi dungeon tidak tersedia")
-	menu.back_button.pressed.emit()
-	_option(menu, "Close").pressed.emit()
-	await process_frame
 	player.take_damage(10000)
 	await create_timer(0.55).timeout
 	var defeat = dungeon.get_node_or_null("GameOverHUD")

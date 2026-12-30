@@ -1,8 +1,6 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://Assets/Models/Player/Luneth/model.scn" id="1_model"]
-[ext_resource type="PackedScene" path="res://Assets/Models/Player/Cassian/cassian.fbx" id="cassian"]
-[ext_resource type="PackedScene" path="res://Assets/Models/Player/Cassian/cassian_staff.tscn" id="staff_model"]
 [ext_resource type="AnimationLibrary" path="res://Assets/Models/Player/Luneth/gameplay_animations.res" id="2_animations"]
 [ext_resource type="Script" path="res://Scripts/Player/sword_hitbox.gd" id="3_hitbox"]
 [ext_resource type="Script" path="res://Scripts/System/character_editor_preview.gd" id="4_preview"]
@@ -11,6 +9,15 @@
 [ext_resource type="PackedScene" path="res://Assets/Models/Weapons/GreatBow/w081.fbx" id="7_bow"]
 [ext_resource type="Texture2D" path="res://Assets/Models/Weapons/GreatBow/w081.png" id="8_bow_texture"]
 [ext_resource type="AnimationLibrary" path="res://Assets/Models/Player/Luneth/staff_animations.tres" id="9_staff_animations"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Player/Cassian/cassian.fbx" id="cassian"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Player/Cassian/cassian_staff.tscn" id="staff_model"]
+
+[ext_resource type="AnimationLibrary" path="res://Assets/Models/Animation/Sword/cyclone_sweep.tres" id="12_cyclone"]
+
+[ext_resource type="AnimationLibrary" path="res://Assets/Models/Animation/Sword/fatal_blow.tres" id="13_fatal_blow"]
+
+[ext_resource type="AnimationLibrary" path="res://Assets/Models/Animation/Sword/impact_wave.tres" id="14_impact_wave"]
+[ext_resource type="AnimationLibrary" path="res://Assets/Models/Animation/Sword/endure.tres" id="15_endure"]
 
 [sub_resource type="StandardMaterial3D" id="SwordMaterial"]
 albedo_texture = ExtResource("6_sword_texture")
@@ -35,6 +42,14 @@ tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = PackedFloat32Array(0, 1, 0, 0, 0)
 
+tracks/1/type = "rotation_3d"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("%GeneralSkeleton:root")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1)
+
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_reset"]
 _data = {
 &"RESET": SubResource("Animation_reset")
@@ -58,17 +73,25 @@ visible = false
 [node name="HandAttachment" type="BoneAttachment3D" parent="base_model/GeneralSkeleton"]
 bone_name = "RightHand"
 
-[node name="Slot_Weapon" type="Node3D" parent="base_model/GeneralSkeleton/HandAttachment"]
+[node name="SwordPivot" type="Node3D" parent="base_model/GeneralSkeleton/HandAttachment"]
 
-[node name="Staff" parent="base_model/GeneralSkeleton/HandAttachment/Slot_Weapon" instance=ExtResource("staff_model")]
+[node name="Slot_Weapon" type="Node3D" parent="base_model/GeneralSkeleton/HandAttachment/SwordPivot"]
 
-[node name="Sword" parent="base_model/GeneralSkeleton/HandAttachment/Slot_Weapon" instance=ExtResource("5_sword")]
+[node name="Sword" parent="base_model/GeneralSkeleton/HandAttachment/SwordPivot/Slot_Weapon" instance=ExtResource("5_sword")]
 visible = false
-position = Vector3(0, 0, 0.006)
+position = Vector3(-0.0078, -0.0023, -0.0004)
 rotation = Vector3(0, 0, -0.855211)
 
-[node name="w021" parent="base_model/GeneralSkeleton/HandAttachment/Slot_Weapon/Sword/Skeleton3D" index="0"]
+[node name="w021" parent="base_model/GeneralSkeleton/HandAttachment/SwordPivot/Slot_Weapon/Sword/Skeleton3D" index="0"]
 material_override = SubResource("SwordMaterial")
+
+[node name="SwordTrailBase" type="Marker3D" parent="base_model/GeneralSkeleton/HandAttachment/SwordPivot/Slot_Weapon/Sword"]
+position = Vector3(0, 0, 0.015)
+
+[node name="SwordTrailTip" type="Marker3D" parent="base_model/GeneralSkeleton/HandAttachment/SwordPivot/Slot_Weapon/Sword"]
+position = Vector3(0, 0, 0.0952)
+
+[node name="Staff" parent="base_model/GeneralSkeleton/HandAttachment/SwordPivot/Slot_Weapon" instance=ExtResource("staff_model")]
 
 [node name="RightHandHitBox" type="Area3D" parent="base_model/GeneralSkeleton/HandAttachment"]
 collision_layer = 0
@@ -92,9 +115,13 @@ material_override = SubResource("BowMaterial")
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 libraries/ = SubResource("AnimationLibrary_reset")
 libraries/base = ExtResource("2_animations")
+libraries/cyclone = ExtResource("12_cyclone")
+libraries/endure = ExtResource("15_endure")
+libraries/fatal_blow = ExtResource("13_fatal_blow")
+libraries/impact_wave = ExtResource("14_impact_wave")
 libraries/staff = ExtResource("9_staff_animations")
 
-[editable path="base_model/GeneralSkeleton/HandAttachment/Slot_Weapon/Sword"]
+[editable path="base_model/GeneralSkeleton/HandAttachment/SwordPivot/Slot_Weapon/Sword"]
 
 [editable path="base_model/GeneralSkeleton/LeftHandAttachment/LongBow"]
 [editable path="base_model/GeneralSkeleton"]

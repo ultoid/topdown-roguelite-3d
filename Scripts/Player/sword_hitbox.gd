@@ -80,13 +80,13 @@ func can_reach_target(target: Node3D, attacker: CharacterBody3D, reach := -1.0) 
 			reach = 1.5
 	var offset := target.global_position - attacker.global_position
 	var forward := Vector3(offset.x, 0.0, offset.z).normalized()
-	return _has_clear_contact(target, attacker, forward, reach)
+	return _clear_contact(target, attacker, forward, reach) != null
 
-func _has_clear_contact(target: Node3D, attacker: CharacterBody3D, forward: Vector3, reach: float) -> bool:
+func _clear_contact(target: Node3D, attacker: CharacterBody3D, forward: Vector3, reach: float) -> Variant:
 	var origin := attacker.global_position + Vector3.UP
 	var contacts := EnemyHurtbox.melee_contacts(target, origin, forward, reach)
 	if contacts.is_empty():
-		return false
+		return null
 
 	# Bodies belonging to other enemies cannot shield the target from a melee swing.
 	var excluded: Array[RID] = [attacker.get_rid()]
@@ -96,11 +96,11 @@ func _has_clear_contact(target: Node3D, attacker: CharacterBody3D, forward: Vect
 	var ray := PhysicsRayQueryParameters3D.create(origin, origin, 1, excluded)
 	for contact in contacts:
 		if origin.is_equal_approx(contact):
-			return true
+			return contact
 		ray.to = contact
 		if get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
-			return true
-	return false
+			return contact
+	return null
 
 func _deal_damage(enemy_node: Node3D) -> void:
 	if not is_instance_valid(enemy_node) or enemy_node in hit_enemies or not enemy_node.has_method("take_damage"):
@@ -113,10 +113,12 @@ func _deal_damage(enemy_node: Node3D) -> void:
 	var aim: Vector3 = attacker.last_direction
 	var forward := Vector3(aim.x, 0.0, aim.z).normalized()
 	var weapon_id: String = Global.equipment.get("main_weapon", "")
-	if attacker.is_charge_attacking and not weapon_id.is_empty() and ItemDB.get_item(weapon_id).get("weapon_type", "") == "sword":
+	var is_sword: bool = not weapon_id.is_empty() and ItemDB.get_item(weapon_id).get("weapon_type", "") == "sword"
+	if attacker.is_charge_attacking and is_sword:
 		forward = Vector3.ZERO
 	var reach := manual_hit_radius if manual_hit_radius > 0.0 else INF
-	if not _has_clear_contact(enemy_node, attacker, forward, reach):
+	var contact: Variant = _clear_contact(enemy_node, attacker, forward, reach)
+	if contact == null:
 		return
 	hit_enemies.append(enemy_node)
 
@@ -129,18 +131,18 @@ func _deal_damage(enemy_node: Node3D) -> void:
 	if attacker.get("is_current_attack_critical"):
 		elements.append("CRITICAL")
 
-	var weapon: String = Global.equipment.get("main_weapon", "")
 	var item_db := get_node_or_null("/root/ItemDB")
 	var kb_force := 3.464
-	if weapon.is_empty() and attacker.is_charge_attacking:
+	if weapon_id.is_empty() and attacker.is_charge_attacking:
 		kb_force = 5.0
-	elif not weapon.is_empty() and item_db:
-		var data = item_db.get_item(weapon)
+	elif not weapon_id.is_empty() and item_db:
+		var data = item_db.get_item(weapon_id)
 		if data and data.get("weapon_type", "") == "long_sword":
 			# Kombo pertama long sword punya knockback lebih besar.
 			kb_force = 6.0 if attacker.get("combo_step") == 1 else 3.0
 
 	var source := attacker.global_position + Vector3.UP
+	var health_before: int = enemy_node.current_health
 	var hurtbox := enemy_node.get_node_or_null("Hurtbox") as EnemyHurtbox
 	if hurtbox:
 		if not hurtbox.receive_hit(current_damage, source, elements, kb_force):
@@ -148,9 +150,15 @@ func _deal_damage(enemy_node: Node3D) -> void:
 	else:
 		enemy_node.take_damage(current_damage, source, elements, kb_force)
 
+	if is_sword:
+		if enemy_node.current_health < health_before:
+			var impact_direction: Vector3 = source.direction_to(contact)
+			attacker.player_combat.play_sword_impact(contact, impact_direction, "CRITICAL" in elements)
+		return
+
 	if attacker.has_method("apply_camera_shake"):
 		if attacker.get("is_charge_attacking"):
-			var shake := 10.0 if weapon.is_empty() else 8.0
+			var shake := 10.0 if weapon_id.is_empty() else 8.0
 			attacker.apply_camera_shake(shake, 0.2)
 		else:
 			attacker.apply_camera_shake(3.0, 0.1)

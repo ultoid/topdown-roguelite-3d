@@ -137,7 +137,9 @@ func _update_combat_movement(delta: float) -> bool:
 	var actual_chase_radius := chase_radius
 	if status_manager and status_manager.has_effect("blind"):
 		actual_chase_radius *= 0.2
-	if not Detection.within_leash(self, player, spawn_position, leash_radius) or (player.get("status_manager") and player.status_manager.has_effect("shadow_walk")):
+	if Detection.is_taunted_by(self, player):
+		is_chasing = true
+	elif not Detection.within_leash(self, player, spawn_position, leash_radius) or (player.get("status_manager") and player.status_manager.has_effect("shadow_walk")):
 		is_chasing = false
 	elif is_chasing:
 		is_chasing = distance < maxf(lose_interest_radius, alert_distance)

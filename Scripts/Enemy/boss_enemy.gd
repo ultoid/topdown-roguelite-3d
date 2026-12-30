@@ -137,7 +137,9 @@ func _update_ground_motion(has_target: bool, can_attack: bool) -> void:
 	if has_target:
 		var offset := player.global_position - global_position
 		var aggro_range := chase_radius * (0.2 if status_manager.has_effect("blind") else 1.0)
-		if not Detection.within_leash(self, player, spawn_position, leash_radius) or (player.get("status_manager") and player.status_manager.has_effect("shadow_walk")):
+		if Detection.is_taunted_by(self, player):
+			chasing = true
+		elif not Detection.within_leash(self, player, spawn_position, leash_radius) or (player.get("status_manager") and player.status_manager.has_effect("shadow_walk")):
 			chasing = false
 		else:
 			if not chasing: alert_distance = 0.0

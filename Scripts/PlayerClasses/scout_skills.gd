@@ -1,7 +1,7 @@
 class_name ScoutSkills
 extends RefCounted
 
-static func execute(p: Node3D, skill_id: String, data: Dictionary, t_pos: Vector3, indicator: Node, cur_lvl: int, dmg: int, dur: float, aoe: float, crit: float, el_multiplier: float):
+static func execute(p: Node3D, skill_id: String, data: Dictionary, t_pos: Vector3, indicator: Node, cur_lvl: int, dmg: int, dur: float, aoe: float, roll_critical: Callable, el_multiplier: float):
 	if skill_id == "hunters_mark":
 		if is_instance_valid(indicator) and indicator.get("single_target_node") != null and is_instance_valid(indicator.single_target_node):
 			var enemy = indicator.single_target_node
@@ -16,10 +16,10 @@ static func execute(p: Node3D, skill_id: String, data: Dictionary, t_pos: Vector
 			return
 		
 		var proj_scene = load("res://Scenes/Skills/arrow_projectile.tscn")
-		if not proj_scene: proj_scene = load("res://Scenes/Skills/player_projectile.tscn")
 		if proj_scene:
 			if p.status_manager and p.status_manager.has_effect("shadow_walk"): p.status_manager.remove_effect("shadow_walk")
 			p.falcon_dive_active = true
+			var roll_finisher: Callable = p.player_combat.skill_critical_roll(80.0)
 			
 			for i in range(3):
 				if not is_instance_valid(target_enemy) or target_enemy.get("is_dead") or p.is_dead: break
@@ -39,6 +39,7 @@ static func execute(p: Node3D, skill_id: String, data: Dictionary, t_pos: Vector
 				
 				var proj = proj_scene.instantiate()
 				proj.damage = int(dmg * 0.5)
+				proj.roll_critical = roll_critical
 				if "speed" in proj: proj.speed = 22.22
 				proj.atk_elements = p.atk_elements
 				proj.position = p.global_position
@@ -69,14 +70,10 @@ static func execute(p: Node3D, skill_id: String, data: Dictionary, t_pos: Vector
 				
 				if is_instance_valid(target_enemy):
 					var proj = proj_scene.instantiate()
-					if randf() < 0.8:
-						proj.damage = int(dmg * 1.5)
-						proj.scale = Vector3(2.5, 2.5, 2.5)
-					else:
-						proj.damage = dmg
-						proj.scale = Vector3(2.0, 2.0, 2.0)
-					if "speed" in proj: proj.speed = 27.77
-					proj.atk_elements = p.atk_elements
+					proj.atk_elements = p.atk_elements.duplicate()
+					proj.damage = roll_finisher.call(dmg, proj.atk_elements)
+					proj.scale = Vector3.ONE * (2.5 if "CRITICAL" in proj.atk_elements else 2.0)
+					proj.speed = 27.77
 					proj.position = p.global_position
 					proj.direction = (target_enemy.global_position - p.global_position).normalized()
 					proj.rotation.y = atan2(-proj.direction.z, proj.direction.x)
@@ -106,6 +103,7 @@ static func execute(p: Node3D, skill_id: String, data: Dictionary, t_pos: Vector
 			var inst = scene.instantiate()
 			inst.position = t_pos
 			inst.damage = dmg
+			inst.roll_critical = roll_critical
 			inst.aoe_radius = float(aoe)
 			inst.duration = dur
 			if inst.duration <= 0: inst.duration = 5.0
@@ -154,8 +152,10 @@ static func execute(p: Node3D, skill_id: String, data: Dictionary, t_pos: Vector
 			if p.status_manager and p.status_manager.has_effect("shadow_walk"): p.status_manager.remove_effect("shadow_walk")
 			var dir = (target_enemy.global_position - p.global_position).normalized()
 			p.global_position = target_enemy.global_position + dir * 0.3
-			var reduced_damage := EnemyHurtbox.damage_after_defense(target_enemy, dmg * 2)
-			target_enemy.take_damage(reduced_damage, p.global_position, p.atk_elements)
+			var hit_elements: Array = p.atk_elements.duplicate()
+			var hit_damage: int = roll_critical.call(dmg * 2, hit_elements)
+			var reduced_damage := EnemyHurtbox.damage_after_defense(target_enemy, hit_damage)
+			target_enemy.take_damage(reduced_damage, p.global_position, hit_elements)
 			p.spawn_floating_text("Phantom Strike!", Color(0.6, 0.2, 0.8))
 			p.apply_camera_shake(8.0, 0.2)
 			
@@ -171,8 +171,10 @@ static func execute(p: Node3D, skill_id: String, data: Dictionary, t_pos: Vector
 					break
 				var offset = Vector3(randf_range(-0.4, 0.4), 0, randf_range(-0.4, 0.4))
 				p.global_position = target_enemy.global_position + offset
-				var reduced_damage := EnemyHurtbox.damage_after_defense(target_enemy, int(dmg * 0.1))
-				target_enemy.take_damage(reduced_damage, p.global_position, p.atk_elements)
+				var hit_elements: Array = p.atk_elements.duplicate()
+				var hit_damage: int = roll_critical.call(int(dmg * 0.1), hit_elements)
+				var reduced_damage := EnemyHurtbox.damage_after_defense(target_enemy, hit_damage)
+				target_enemy.take_damage(reduced_damage, p.global_position, hit_elements)
 				p.apply_camera_shake(3.0, 0.1)
 				await p.get_tree().create_timer(0.1).timeout
 			p.is_invincible = false

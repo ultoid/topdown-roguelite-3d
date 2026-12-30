@@ -1,4 +1,4 @@
-[gd_resource type="AnimationLibrary" format=3]
+[gd_resource type="AnimationLibrary" format=3 uid="uid://cm10u8vjix0g8"]
 
 [sub_resource type="Animation" id="Animation_hcei7"]
 resource_name = "Staff Idle"

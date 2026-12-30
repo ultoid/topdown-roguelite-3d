@@ -1,23 +1,23 @@
 [gd_scene format=3 uid="uid://dg0jk7k5cgmhe"]
 
-[ext_resource type="PackedScene" path="res://Scenes/Entities/aria_guide.tscn" id="Aria"]
-[ext_resource type="PackedScene" path="res://Scenes/World/TownBuildings/inn.tscn" id="Building1"]
-[ext_resource type="PackedScene" path="res://Scenes/World/TownBuildings/elder_hall.tscn" id="Building2"]
-[ext_resource type="PackedScene" path="res://Scenes/World/TownBuildings/general_shop.tscn" id="Building3"]
-[ext_resource type="PackedScene" path="res://Scenes/World/TownBuildings/smithy.tscn" id="Building4"]
-[ext_resource type="PackedScene" path="res://Scenes/World/TownBuildings/pioneer_cottage.tscn" id="Building5"]
+[ext_resource type="PackedScene" path="res://Scenes/Entities/NPCs/aria_guide.tscn" id="Aria"]
+[ext_resource type="PackedScene" path="res://Scenes/Maps/SmallTown/Components/Buildings/inn.tscn" id="Building1"]
+[ext_resource type="PackedScene" path="res://Scenes/Maps/SmallTown/Components/Buildings/elder_hall.tscn" id="Building2"]
+[ext_resource type="PackedScene" path="res://Scenes/Maps/SmallTown/Components/Buildings/general_shop.tscn" id="Building3"]
+[ext_resource type="PackedScene" path="res://Scenes/Maps/SmallTown/Components/Buildings/smithy.tscn" id="Building4"]
+[ext_resource type="PackedScene" path="res://Scenes/Maps/SmallTown/Components/Buildings/pioneer_cottage.tscn" id="Building5"]
 [ext_resource type="Shader" uid="uid://bcdabjyyjt5jv" path="res://Scripts/World/small_town_sky.gdshader" id="DaySky"]
-[ext_resource type="PackedScene" path="res://Scenes/World/town_folk_elder.tscn" id="elder"]
-[ext_resource type="PackedScene" path="res://Scenes/World/town_guard_red.tscn" id="guard_red"]
+[ext_resource type="PackedScene" path="res://Scenes/Entities/NPCs/town_folk_elder.tscn" id="elder"]
+[ext_resource type="PackedScene" path="res://Scenes/Entities/NPCs/town_guard_red.tscn" id="guard_red"]
 [ext_resource type="Script" uid="uid://bpt0eibvxpr2o" path="res://Scripts/World/small_town_horizon.gd" id="Horizon"]
-[ext_resource type="PackedScene" path="res://Scenes/World/town_folk_man.tscn" id="man"]
+[ext_resource type="PackedScene" path="res://Scenes/Entities/NPCs/town_folk_man.tscn" id="man"]
 [ext_resource type="Script" uid="uid://8fky2n0kite2" path="res://Scripts/NPC/town_npc.gd" id="Npc"]
-[ext_resource type="PackedScene" uid="uid://bcvt2bjn0ien8" path="res://Scenes/Entities/player.tscn" id="Player"]
+[ext_resource type="PackedScene" uid="uid://bcvt2bjn0ien8" path="res://Scenes/Entities/Player/player.tscn" id="Player"]
 [ext_resource type="Texture2D" uid="uid://c5dtd0q8gfumb" path="res://Assets/Maps/Texture/Rock030_1K-PNG_Color.png" id="Stone"]
 [ext_resource type="Script" uid="uid://b0bqi5ohfcwvh" path="res://Scripts/World/small_town_terrain.gd" id="Terrain"]
 [ext_resource type="Script" uid="uid://uu7ln41y67vl" path="res://Scripts/World/small_town.gd" id="Town"]
-[ext_resource type="PackedScene" path="res://Scenes/World/town_folk_woman.tscn" id="woman"]
-[ext_resource type="PackedScene" path="res://Scenes/World/town_woodland.tscn" id="Woodland"]
+[ext_resource type="PackedScene" path="res://Scenes/Entities/NPCs/town_folk_woman.tscn" id="woman"]
+[ext_resource type="PackedScene" path="res://Scenes/Maps/SmallTown/Components/Vegetation/town_woodland.tscn" id="Woodland"]
 
 [sub_resource type="ShaderMaterial" id="DaySkyMaterial"]
 shader = ExtResource("DaySky")
@@ -585,13 +585,6 @@ shape = SubResource("VillagerManShape")
 [node name="Aria" parent="." unique_id=649908494 instance=ExtResource("Aria")]
 transform = Transform3D(-0.67149913, 0, 0.7410053, 0, 1, 0, -0.7410053, 0, -0.67149913, 3.25, 1.44522, -14.067016)
 service = 4
-spirit = true
-
-[node name="SpiritLight" type="OmniLight3D" parent="." unique_id=2095881822]
-transform = Transform3D(-0.6714992, 0, 0.74100536, 0, 1, 0, -0.74100536, 0, -0.6714992, 3.25, 2.89522, -14.067016)
-light_color = Color(0.36, 0.78, 1, 1)
-light_energy = 1.75
-omni_range = 4.2
 
 [node name="Player" parent="." unique_id=1236731623 instance=ExtResource("Player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.06188, 13.1)

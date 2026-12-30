@@ -6,7 +6,7 @@ Action RPG 3D dengan kamera top-down, dibuat dengan Godot. Mainkan Cassian, siap
 
 ## Checkpoint Cassian · 30 Desember 2026
 
-**Model Cassian v10 dikunci** sebagai acuan visual pemain. [Scene pemain](Scenes/Entities/player.tscn) dan potret HUD memakai [model Cassian](Scenes/Entities/cassian_visual.tscn) dengan rig 24 tulang dan 22 klip animasi asli Luneth. Jubah mengikuti langkah kaki, tekstur memakai Nearest, dan **Elder Tree Staff** muncul di tangan kanan saat dipasang. ID `practice_staff` tetap dipakai untuk save lama.
+**Model Cassian v10 dikunci** sebagai acuan visual pemain. [Scene pemain](Scenes/Entities/player.tscn) dan potret HUD memakai [model Cassian](Scenes/Entities/Player/cassian_visual.tscn) dengan rig 24 tulang dan 22 klip animasi asli Luneth. Jubah mengikuti langkah kaki, tekstur memakai Nearest, dan **Elder Tree Staff** muncul di tangan kanan saat dipasang. ID `practice_staff` tetap dipakai untuk save lama.
 
 [Lihat Cassian dengan Elder Tree Staff](media/screenshots/cassian-elder-tree-staff.png) · [Catatan desain Cassian](Design/Cassian/implementation.md)
 

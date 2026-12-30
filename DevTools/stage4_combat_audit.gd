@@ -42,7 +42,7 @@ func _ready() -> void:
 	_equip("apprentice", "practice_staff")
 	if not await _verify_basic(0.0, 22, "magic basic with 20% defense"):
 		return
-	var second_target = load("res://Scenes/Entities/dummy_enemy.tscn").instantiate()
+	var second_target = load("res://Scenes/Entities/Enemies/dummy_enemy.tscn").instantiate()
 	add_child(second_target)
 	second_target.set_physics_process(false)
 	second_target.position = Vector3(0, 0, -0.8)
@@ -60,32 +60,65 @@ func _ready() -> void:
 			return
 	second_target.queue_free()
 
-	await _reset_positions(2.0)
-	var fire_bolt: Dictionary = SkillDB.get_skill("fire_bolt")
-	Global.unlocked_skills["fire_bolt"] = 1
-	var skill_damage: int = SkillDB.get_skill_val("fire_bolt", "damages", 1)
-	var unmitigated: int = player.magic_attack * 2 + skill_damage
-	var before: int = dummy.current_health
-	player.player_combat._execute_skill("fire_bolt", fire_bolt, dummy.global_position)
-	await get_tree().create_timer(0.7).timeout
-	if not _check(before - dummy.current_health == int(unmitigated * (1.0 - MAGIC_REDUCTION)),
-			"Fire Bolt applies magic defense once"):
-		return
+	for chance in [0.0, 100.0]:
+		if not await _verify_magic_skill("fire_bolt", chance, player.magic_attack * 2, 0.7):
+			return
+		if not await _verify_magic_skill("aqua_blast", chance, int(player.magic_attack * 1.5), 0.8):
+			return
+		if not await _verify_magic_skill("fireball", chance, int(player.magic_attack * 1.5), 0.5):
+			return
 
+	_equip("fighter", "practice_sword")
 	await _reset_positions(2.0)
-	Global.unlocked_skills["aqua_blast"] = 1
-	var aqua_blast: Dictionary = SkillDB.get_skill("aqua_blast")
-	skill_damage = SkillDB.get_skill_val("aqua_blast", "damages", 1)
-	unmitigated = int(player.magic_attack * 1.5) + skill_damage
+	Global.unlocked_skills["cyclone_sweep"] = 1
+	Global.quick_skills[0] = "cyclone_sweep"
+	player.current_energy = player.max_energy
+	player.critical_chance = 100.0
+	var before: int = dummy.current_health
+	var raw_damage := int(int(player.physical_attack * 0.5) * player.critical_damage_multiplier)
+	player._use_skill(0)
+	await get_tree().create_timer(0.12).timeout
+	if not _check(before - dummy.current_health == int(raw_damage * (1.0 - PHYSICAL_REDUCTION)),
+			"Cyclone Sweep lands one critical hit from the quick slot before the next tick"):
+		return
+	await get_tree().create_timer(2.0).timeout
+
+	_equip("scout", "practice_long_bow")
+	await _reset_positions(2.0)
+	Global.unlocked_skills["phantom_strike"] = 1
+	player.critical_chance = 0.0
+	var indicator := preload("res://Scenes/Skills/target_indicator.tscn").instantiate()
+	indicator.single_target_node = dummy
 	before = dummy.current_health
-	player.player_combat._execute_skill("aqua_blast", aqua_blast, dummy.global_position)
-	await get_tree().create_timer(0.8).timeout
-	if not _check(before - dummy.current_health == int(unmitigated * (1.0 - MAGIC_REDUCTION)),
-			"Aqua Blast applies magic defense once on the direct skill damage path"):
+	raw_damage = int(SkillDB.get_skill_val("phantom_strike", "damages", 1) * 2 * player.critical_damage_multiplier)
+	player._execute_skill("phantom_strike", SkillDB.get_skill("phantom_strike"), dummy.global_position, indicator)
+	indicator.free()
+	if not _check(before - dummy.current_health == int(raw_damage * (1.0 - PHYSICAL_REDUCTION))
+			and player.critical_chance == 0.0 and "CRITICAL" not in player.atk_elements,
+			"Phantom Strike uses its guaranteed critical without changing the player's stats or elements"):
 		return
 
 	print("STAGE 4 COMBAT AUDIT PASS")
 	get_tree().quit(0)
+
+
+func _verify_magic_skill(skill_id: String, chance: float, attack_damage: int, wait: float) -> bool:
+	await _reset_positions(2.0)
+	Global.unlocked_skills[skill_id] = 1
+	player.critical_chance = chance
+	var raw_damage: int = attack_damage + SkillDB.get_skill_val(skill_id, "damages", 1)
+	if chance == 100.0:
+		raw_damage = int(raw_damage * player.critical_damage_multiplier)
+	var before: int = dummy.current_health
+	player._execute_skill(skill_id, SkillDB.get_skill(skill_id), dummy.global_position)
+	# Effects should use the stats from when the skill was cast.
+	player.critical_chance = 100.0 - chance
+	await get_tree().create_timer(wait).timeout
+	var expected := int(raw_damage * (1.0 - MAGIC_REDUCTION))
+	var actual: int = before - dummy.current_health
+	return _check(actual == expected, "%s at %s%% critical with magic defense (%d / %d damage)" % [
+		skill_id, chance, actual, expected
+	])
 
 
 func _equip(player_class: String, weapon: String) -> void:
@@ -100,6 +133,7 @@ func _reset_positions(distance: float) -> void:
 	for child in get_children():
 		if child is ArrowProjectile or child is PlayerProjectile:
 			child.queue_free()
+	dummy.global_position = Vector3.ZERO
 	player.global_position = Vector3(0, 0, distance)
 	player.velocity = Vector3.ZERO
 	player.last_direction = Vector3.FORWARD

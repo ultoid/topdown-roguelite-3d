@@ -59,7 +59,7 @@ func _build_menu() -> void:
  notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
  notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  notice.add_theme_font_size_override("font_size", 14)
- notice.text = "Save tersedia di safe zone dekat Aria." if save_button.disabled else "Save tersedia di safe zone."
+ notice.text = "Save tersedia di safe zone."
  column.add_child(notice)
  exit_dialog = ConfirmationDialog.new()
  exit_dialog.title = "Exit"
@@ -85,7 +85,7 @@ func _can_save() -> bool:
 func _save_game() -> void:
  if not _can_save():
   save_button.disabled = true
-  notice.text = "Save hanya tersedia di safe zone dekat Aria."
+  notice.text = "Save hanya tersedia di safe zone."
   return
  var result: Error = Global.save_dungeon_checkpoint(player)
  match result:

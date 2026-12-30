@@ -1,6 +1,7 @@
 extends Area3D
 
 var damage: int = 10
+var roll_critical: Callable
 var elements: Array = ["tanah"]
 var slow_duration: float = 5.0
 
@@ -91,8 +92,10 @@ func _apply_damage(body):
 			if not body in hit_enemies:
 				hit_enemies.append(body)
 				if body.has_method("take_damage"):
-					var reduced_damage := EnemyHurtbox.damage_after_defense(body, damage, EnemyHurtbox.DamageType.MAGIC)
-					body.take_damage(reduced_damage, Vector3.ZERO, elements)
+					var hit_elements := elements.duplicate()
+					var hit_damage: int = roll_critical.call(damage, hit_elements) if roll_critical.is_valid() else damage
+					var reduced_damage := EnemyHurtbox.damage_after_defense(body, hit_damage, EnemyHurtbox.DamageType.MAGIC)
+					body.take_damage(reduced_damage, Vector3.ZERO, hit_elements)
 					preload("res://Scripts/Enemy/enemy_detection.gd").alert_from_projectile(body)
 				if body.get("status_manager") != null:
 					body.status_manager.apply_effect("slow", slow_duration, {"amount": 0.1})

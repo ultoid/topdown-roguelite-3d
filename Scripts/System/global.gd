@@ -139,6 +139,20 @@ func give_dungeon_starter_kit(character_class: String) -> void:
 		quick_items[i] = item_id
 	dungeon_intro_completed = true
 
+func equip_class_starter(character_class: String, allow_unowned := false) -> bool:
+	var weapon: String = STARTER_WEAPONS.get(character_class, "")
+	if weapon.is_empty() or not equipment["main_weapon"].is_empty():
+		return false
+	var owned: int = inventory.get(weapon, 0)
+	if owned <= 0 and not allow_unowned:
+		return false
+	if owned > 1:
+		inventory[weapon] = owned - 1
+	elif owned == 1:
+		inventory.erase(weapon)
+	equipment["main_weapon"] = weapon
+	return true
+
 func start_town_game() -> void:
 	start_new_game()
 	give_town_starter_kit()
@@ -389,6 +403,13 @@ func _setup_inputs():
 		var ev_right = InputEventMouseButton.new()
 		ev_right.button_index = MOUSE_BUTTON_RIGHT
 		InputMap.action_add_event("charge_attack", ev_right)
+
+	if not InputMap.has_action("toggle_target_lock"):
+		InputMap.add_action("toggle_target_lock")
+	if InputMap.action_get_events("toggle_target_lock").is_empty():
+		var ev_middle = InputEventMouseButton.new()
+		ev_middle.button_index = MOUSE_BUTTON_MIDDLE
+		InputMap.action_add_event("toggle_target_lock", ev_middle)
 
 func reset_dungeon_run():
 	# Dipanggil setiap kali mati

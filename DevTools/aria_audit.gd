@@ -1,10 +1,8 @@
 extends Node3D
 
 func _ready() -> void:
- var dungeon = $HordeDungeon
- var player = dungeon.player
- var aria = dungeon.get_node("Aria")
- for enemy in dungeon.enemies: enemy.set_physics_process(false)
+ var player = $RestRoom/Player
+ var aria = $RestRoom/Aria
  await get_tree().physics_frame
  player.global_position = aria.global_position + Vector3(0, 0, 5)
  if player._get_closest_interactable() == aria:
@@ -59,22 +57,17 @@ func _ready() -> void:
  var player_position: Vector3 = player.global_position
  var survival: float = player.survival_time
  var npc_height: float = visual.position.y
- var enemy_position: Vector3 = dungeon.enemies[0].global_position
  var anim: AnimationPlayer = aria.animation_player
  var npc_anim_position: float = anim.current_animation_position
  var player_anim_position: float = player.state_machine.get_current_play_position()
- var idle_anim = dungeon.enemies[0].animation_player
- var enemy_anim_position: float = idle_anim.current_animation_position
  await get_tree().create_timer(0.3, true).timeout
  if prompt.visible: return _fail("Petunjuk bicara masih terlihat saat dialog")
- if not get_tree().paused or player.global_position != player_position or dungeon.enemies[0].global_position != enemy_position or player.survival_time != survival:
+ if not get_tree().paused or player.global_position != player_position or player.survival_time != survival:
   return _fail("Dunia masih bergerak atau waktu berjalan saat dialog")
  if absf(visual.position.y - npc_height) < 0.001 or is_equal_approx(anim.current_animation_position, npc_anim_position):
   return _fail("Animasi idle atau melayang NPC berhenti saat dialog")
  if player.animation_tree.process_mode != Node.PROCESS_MODE_ALWAYS or is_equal_approx(player.state_machine.get_current_play_position(), player_anim_position):
   return _fail("Animasi idle player tidak tetap aktif saat dialog")
- if is_equal_approx(idle_anim.current_animation_position, enemy_anim_position):
-  return _fail("Animasi idle musuh tidak tetap aktif saat dialog")
  if player.state_machine.get_current_node() != "Idle":
   return _fail("Pose player saat dialog bukan idle tanpa senjata")
  menu.get_node("Panel/Margin/VBox/Options/Heal").pressed.emit()
@@ -82,11 +75,6 @@ func _ready() -> void:
   return _fail("Heal tidak memulihkan HP, MP, dan EP")
  if Global.current_health != player.current_health or Global.current_mana != player.current_mana or Global.current_energy != player.current_energy:
   return _fail("Heal tidak menyimpan state sesi")
- menu.get_node("Panel/Margin/VBox/Options/Info").pressed.emit()
- if not menu.back_button.visible or not "Minotaur" in menu.description.text:
-  return _fail("Informasi dungeon tidak ditampilkan")
- menu.back_button.pressed.emit()
- if not menu.options.visible: return _fail("Tidak kembali ke pilihan NPC")
  Global.current_class = "fighter"
  Global.equipment["main_weapon"] = "practice_sword"
  Global.quick_skills[0] = "heavy"

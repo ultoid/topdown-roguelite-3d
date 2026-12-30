@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://cv4xelqfv2bac"]
 
-[ext_resource type="PackedScene" uid="uid://bcvt2bjn0ien8" path="res://Scenes/Entities/player.tscn" id="1_player"]
-[ext_resource type="PackedScene" uid="uid://b0pc87wkevgk" path="res://Scenes/Entities/enemy.tscn" id="3_melee"]
+[ext_resource type="PackedScene" uid="uid://bcvt2bjn0ien8" path="res://Scenes/Entities/Player/player.tscn" id="1_player"]
+[ext_resource type="PackedScene" uid="uid://b0pc87wkevgk" path="res://Scenes/Entities/Enemies/enemy.tscn" id="3_melee"]
 [ext_resource type="Script" uid="uid://ctxqt43i7eawq" path="res://DevTools/core_loop_arena.gd" id="4_arena"]
 
 [sub_resource type="Environment" id="Environment"]

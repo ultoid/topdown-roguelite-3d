@@ -2,7 +2,7 @@
 
 ## Checkpoint · 30 Desember 2026
 
-[Cassian v10](../Scenes/Entities/cassian_visual.tscn) sudah menjadi pemain utama. Bentuk, pakaian, warna, dan aksesori dikunci untuk tahap berikutnya. Gunakan model ini sebagai acuan skala dan keterbacaan karakter dari kamera top-down.
+[Cassian v10](../Scenes/Entities/Player/cassian_visual.tscn) sudah menjadi pemain utama. Bentuk, pakaian, warna, dan aksesori dikunci untuk tahap berikutnya. Gunakan model ini sebagai acuan skala dan keterbacaan karakter dari kamera top-down.
 
 Alur yang tersedia sekarang dimulai dari New Game di Desa Rimbun. Pemain bisa memilih class, membeli perlengkapan, menyimpan progres, memasuki dungeon, mengalahkan Minotaur, dan kembali ke desa. Alur ini menjadi acuan untuk menguji mekanik di setiap bagian cerita.
 

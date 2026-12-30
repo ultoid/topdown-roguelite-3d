@@ -2,7 +2,7 @@
 
 Targetnya model Cassian masa Prologue dengan proporsi dan gaya low-poly Nintendo DS. Hasil akhir berupa file Blender bertahap, FBX beranimasi, tekstur PNG, dan pratinjau untuk pemeriksaan. Gunakan [panduan Cassian](<E:/Downloads/Panduan Cassian gaya Luneth FF3 DS.md>) sebagai acuan teknis.
 
-**Status 30 Desember 2026.** Model v10 sudah dikunci. [Scene Cassian](../../Scenes/Entities/cassian_visual.tscn) memakai mesh dari FBX dan animasi asli Luneth. Elder Tree Staff dipasang di tangan kanan. Rencana di bawah mendokumentasikan proses awal, termasuk uji tongkat di tangan kiri dan ekspor klip Blender. [Lihat checkpoint](../../Change%20Log/2026-12-30.md).
+**Status 30 Desember 2026.** Model v10 sudah dikunci. [Scene Cassian](../../Scenes/Entities/Player/cassian_visual.tscn) memakai mesh dari FBX dan animasi asli Luneth. Elder Tree Staff dipasang di tangan kanan. Rencana di bawah mendokumentasikan proses awal, termasuk uji tongkat di tangan kiri dan ekspor klip Blender. [Lihat checkpoint](../../Change%20Log/2026-12-30.md).
 
 ## Inventaris yang diperiksa
 

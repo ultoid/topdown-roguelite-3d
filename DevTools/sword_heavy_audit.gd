@@ -14,8 +14,8 @@ func _ready() -> void:
  front.global_position = Vector3(0, 0, -1.5)
  front.set_physics_process(false)
  front.collision_layer = 0
- var side = preload("res://Scenes/Entities/dummy_enemy.tscn").instantiate()
- var behind = preload("res://Scenes/Entities/dummy_enemy.tscn").instantiate()
+ var side = preload("res://Scenes/Entities/Enemies/dummy_enemy.tscn").instantiate()
+ var behind = preload("res://Scenes/Entities/Enemies/dummy_enemy.tscn").instantiate()
  add_child(side)
  add_child(behind)
  side.global_position = Vector3(1.4, 0, 0)

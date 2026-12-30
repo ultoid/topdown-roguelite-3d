@@ -1,6 +1,7 @@
 extends Area3D
 
 var damage: int = 10
+var roll_critical: Callable
 var aoe_radius: float = 2.0 # In meters (scaled down)
 var duration: float = 3.0
 var elements: Array = ["netral"]
@@ -101,8 +102,10 @@ func _deal_damage():
 		var flat_dist = Vector2(global_position.x, global_position.z).distance_to(Vector2(enemy.global_position.x, enemy.global_position.z))
 		if flat_dist <= aoe_radius and abs(global_position.y - enemy.global_position.y) < 5.0:
 			if enemy.has_method("take_damage"):
-				var reduced_damage := EnemyHurtbox.damage_after_defense(enemy, damage)
-				enemy.take_damage(reduced_damage, Vector3.ZERO, elements)
+				var hit_elements := elements.duplicate()
+				var hit_damage: int = roll_critical.call(damage, hit_elements) if roll_critical.is_valid() else damage
+				var reduced_damage := EnemyHurtbox.damage_after_defense(enemy, hit_damage)
+				enemy.take_damage(reduced_damage, Vector3.ZERO, hit_elements)
 				preload("res://Scripts/Enemy/enemy_detection.gd").alert_from_projectile(enemy)
 				if enemy.get("status_manager") != null:
 					enemy.status_manager.apply_effect("chill", 2.0)

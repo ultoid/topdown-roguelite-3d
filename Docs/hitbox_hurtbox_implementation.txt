@@ -255,7 +255,7 @@ func apply_shield(reduction_multiplier: float, duration: float):
 
 CARA PASANG:
   1. Buat file Scripts/Enemy/enemy_hurtbox.gd dengan kode di atas
-  2. Di Scenes/Entities/enemy.tscn, tambahkan child node: Area3D
+  2. Di Scenes/Entities/Enemies/enemy.tscn, tambahkan child node: Area3D
   3. Rename node itu menjadi "Hurtbox"
   4. Attach script enemy_hurtbox.gd ke node tersebut
   5. Set Collision Layer = 4 di inspector
@@ -287,7 +287,7 @@ TAHAP 2 -- Konsolidasi AoE (lakukan berikutnya):
 
 TAHAP 3 -- Hurtbox Component (lakukan terakhir, opsional):
   [ ] Buat Scripts/Enemy/enemy_hurtbox.gd
-  [ ] Tambahkan Hurtbox node ke Scenes/Entities/enemy.tscn
+  [ ] Tambahkan Hurtbox node ke Scenes/Entities/Enemies/enemy.tscn
   [ ] Update _aoe_instant_hit() untuk cek Hurtbox sebelum take_damage()
   [ ] Tambah i-frame setelah enemy kena hit: hurtbox.set_invincible(0.15)
 

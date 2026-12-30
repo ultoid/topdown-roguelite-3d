@@ -637,7 +637,7 @@ func _show_dialog(saving: bool) -> void:
 		return
 	_dialog.file_mode = FileDialog.FILE_MODE_SAVE_FILE if saving else FileDialog.FILE_MODE_OPEN_FILE
 	_dialog.title = "Simpan bangunan" if saving else "Buka bangunan"
-	_dialog.current_dir = "res://Scenes/World"
+	_dialog.current_dir = "res://Scenes/Maps/SmallTown/Components/Buildings"
 	_dialog.current_file = "rumah_medieval.tscn" if saving else ""
 	_dialog.popup_centered_ratio(0.66)
 

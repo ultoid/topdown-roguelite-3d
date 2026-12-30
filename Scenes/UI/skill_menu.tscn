@@ -4,6 +4,7 @@
 
 [node name="SkillMenu" type="CanvasLayer" unique_id=667765192]
 process_mode = 3
+layer = 20
 script = ExtResource("1")
 
 [node name="Panel" type="Panel" parent="." unique_id=2061703128]
