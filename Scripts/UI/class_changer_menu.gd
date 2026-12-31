@@ -59,6 +59,8 @@ func _on_class_selected(cls: String):
 				p.recalculate_stats()
 			if p.has_method("update_equipped_weapon"):
 				p.update_equipped_weapon()
+			if Global.has_method("sync_active_to_party"):
+				Global.sync_active_to_party(p)
 				
 		var hud = get_node_or_null("/root/PlayerHUD")
 		if hud:

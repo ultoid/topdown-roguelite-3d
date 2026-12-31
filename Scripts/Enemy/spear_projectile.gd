@@ -39,7 +39,7 @@ func _physics_process(delta: float) -> void:
 	var impact := get_world_3d().direct_space_state.intersect_ray(sweep)
 	if not impact.is_empty():
 		var body := impact.collider as Node
-		if body and body.is_in_group("Player") and body.has_method("take_damage"):
+		if body and (body.is_in_group("Player") or body.is_in_group("Ally")) and not body.get("is_dead") and body.has_method("take_damage"):
 			body.take_damage(damage, origin, element, 100.0)
 		queue_free()
 		return

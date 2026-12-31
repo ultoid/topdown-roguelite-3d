@@ -54,6 +54,11 @@ func start_queued_sword_combo() -> bool:
 	return true
 
 func _unhandled_input(event):
+	if event.is_action_pressed("switch_character"):
+		if player.has_method("switch_character"):
+			player.switch_character()
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("toggle_target_lock"):
 		if not player.is_dead and not player.is_targeting and not player.is_farming_targeting:
 			player.target_lock_toggle_pending = not player.target_lock_toggle_pending

@@ -1,5 +1,7 @@
 extends RefCounted
 
+const TITLE := "res://Scenes/UI/title_screen.tscn"
+const CHARACTER_SELECT := "res://Scenes/UI/character_select.tscn"
 const TOWN := "res://Scenes/Maps/SmallTown/small_town.tscn"
 const DUNGEON := "res://Scenes/Maps/MinotaurDungeon/horde_dungeon.tscn"
 const REST_ROOM := "res://Scenes/Maps/MinotaurDungeon/dungeon_rest_room.tscn"

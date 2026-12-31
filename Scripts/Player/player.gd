@@ -248,6 +248,7 @@ func update_equipped_weapon():
 
 func update_visual_equipment():
 	var equipped_weapon: String = Global.equipment.get("main_weapon", "")
+	var secondary_weapon: String = Global.equipment.get("secondary_weapon", "")
 	var weapon_data = ItemDB.get_item(equipped_weapon) if not equipped_weapon.is_empty() else {}
 	var weapon_type: String = weapon_data.get("weapon_type", "")
 	var bow = find_child("LongBow", true, false)
@@ -255,6 +256,9 @@ func update_visual_equipment():
 		bow.visible = weapon_type == "long_bow"
 		if not bow.visible and bow_combat:
 			bow_combat.cancel()
+	var shield = find_child("SilverShield", true, false)
+	if shield:
+		shield.visible = secondary_weapon == "silver_shield"
 
 	var slot_weapon = find_child("Slot_Weapon", true, false)
 	if not slot_weapon:
@@ -265,8 +269,12 @@ func update_visual_equipment():
 	for child in slot_weapon.get_children():
 		if not child is Node3D:
 			continue
-		if child.name in [&"Sword", &"Staff"]:
-			child.visible = weapon_type == child.name.to_lower()
+		if child.name == &"SilverSword":
+			child.visible = equipped_weapon == "silver_sword"
+		elif child.name == &"Sword":
+			child.visible = weapon_type == "sword" and equipped_weapon != "silver_sword"
+		elif child.name == &"Staff":
+			child.visible = weapon_type == "staff"
 		else:
 			child.visible = child.name.replace("_", "") == normalized_id
 		if child.visible and not active_weapon:
@@ -286,8 +294,197 @@ func update_visual_equipment():
 
 
 
+var _current_visual_hero: String = "cassian"
+
+func _apply_selected_hero_visual() -> void:
+	var target_hero: String = Global.selected_hero if get_node_or_null("/root/Global") else "cassian"
+	swap_hero_visual(target_hero, true)
+
+func swap_hero_visual(hero_id: String, initial_setup: bool = false) -> void:
+	var target := hero_id if hero_id in ["cassian", "hector"] else "cassian"
+	if initial_setup and target == _current_visual_hero:
+		return
+	if not initial_setup and target == _current_visual_hero:
+		return
+	var old_visual := get_node_or_null("visual_player") as Node3D
+	if not old_visual:
+		return
+	var visual_path: String = Global.get_hero_visual_path(target) if get_node_or_null("/root/Global") else "res://Scenes/Entities/Player/cassian_visual.tscn"
+	var visual_scene := load(visual_path) as PackedScene
+	if not visual_scene:
+		return
+	var new_visual := visual_scene.instantiate() as Node3D
+	if not new_visual:
+		return
+	var old_transform := old_visual.transform
+	var old_index := old_visual.get_index()
+	old_visual.name = "visual_player_old"
+	remove_child(old_visual)
+	old_visual.queue_free()
+	new_visual.name = "visual_player"
+	new_visual.transform = old_transform
+	add_child(new_visual)
+	move_child(new_visual, old_index)
+	_current_visual_hero = target
+	sprite = new_visual
+	animation_player = new_visual.get_node_or_null("AnimationPlayer")
+	if animation_player:
+		if not animation_player.has_animation_library(&"provoke"):
+			animation_player.add_animation_library(&"provoke", preload("res://Assets/Models/Animation/Sword/provoke.tres"))
+		if not animation_player.has_animation_library(&"staff_cast"):
+			animation_player.add_animation_library(&"staff_cast", preload("res://Assets/Models/Player/Luneth/staff_cast_animations.tres"))
+	left_hand_ik = find_child("IK_TanganKiri", true, false)
+	general_skeleton = find_child("GeneralSkeleton", true, false)
+	if general_skeleton:
+		hit_reaction = HitReaction.new()
+		hit_reaction.torso_bone = &"Chest"
+		hit_reaction.head_bone = &"Head"
+		general_skeleton.add_child(hit_reaction)
+	if animation_tree:
+		animation_tree.active = false
+		animation_tree.root_node = NodePath("../visual_player")
+		animation_tree.anim_player = NodePath("../visual_player/AnimationPlayer")
+		state_machine = animation_tree.get("parameters/BaseStateMachine/playback")
+		upper_state_machine = animation_tree.get("parameters/UpperStateMachine/playback")
+	_strip_root_motion_from_animations()
+	if not initial_setup:
+		update_equipped_weapon()
+		if animation_tree:
+			animation_tree.active = true
+			if state_machine:
+				state_machine.start("Idle")
+				animation_tree.advance(0.0)
+
+func _strip_root_motion_from_animations() -> void:
+	var ap: AnimationPlayer = null
+	if animation_tree and animation_tree.anim_player != NodePath(""):
+		ap = animation_tree.get_node_or_null(animation_tree.anim_player)
+	if not ap:
+		ap = find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if not ap:
+		ap = get_node_or_null("visual_player/AnimationPlayer") as AnimationPlayer
+	if not ap:
+		return
+	for lib_name in ap.get_animation_library_list():
+		var lib = ap.get_animation_library(lib_name)
+		for anim_name in lib.get_animation_list():
+			var anim = lib.get_animation(anim_name)
+			var lower_name = anim_name.to_lower()
+			if "dash" in lower_name:
+				dash_anim_length = anim.length
+			for j in range(anim.get_track_count()):
+				if anim.track_get_type(j) == Animation.TYPE_POSITION_3D:
+					var path_str = str(anim.track_get_path(j))
+					var is_root_bone = (
+						path_str.ends_with(":Hips") or
+						path_str.ends_with(":Root") or
+						path_str.ends_with(":root") or
+						path_str.ends_with(":mixamorig_Hips") or
+						path_str.ends_with(":pelvis") or
+						path_str.ends_with(":Pelvis") or
+						path_str.ends_with(":hip") or
+						path_str.ends_with(":Hip")
+					)
+					if is_root_bone:
+						for i in range(anim.track_get_key_count(j)):
+							var val = anim.track_get_key_value(j, i)
+							anim.track_set_key_value(j, i, Vector3(0, val.y, 0))
+						break
+
+func sync_from_global_state(restore_saved_resources: bool = true) -> void:
+	if not get_node_or_null("/root/Global"):
+		return
+	coins = Global.coins
+	level = Global.level
+	current_exp = Global.current_exp
+	max_exp = Global.max_exp
+	stat_points = Global.stat_points
+	stat_str = Global.perm_stat_str
+	stat_vit = Global.perm_stat_vit
+	stat_int = Global.perm_stat_int
+	stat_luk = Global.perm_stat_luk
+	stat_agi = Global.perm_stat_agi
+	stat_dex = Global.perm_stat_dex
+	recalculate_stats()
+	update_equipped_weapon()
+	if restore_saved_resources:
+		if Global.current_health > 0:
+			current_health = clampi(int(Global.current_health), 1, max_health)
+		else:
+			current_health = max_health
+		if Global.current_mana >= 0:
+			current_mana = clampi(int(Global.current_mana), 0, max_mana)
+		else:
+			current_mana = max_mana
+		if Global.current_energy >= 0:
+			current_energy = clampf(float(Global.current_energy), 0.0, max_energy)
+		else:
+			current_energy = max_energy
+	emit_signal("health_changed", current_health, max_health)
+	emit_signal("mana_changed", current_mana, max_mana)
+	emit_signal("energy_changed", current_energy, max_energy)
+	emit_signal("coin_changed", coins)
+	emit_signal("exp_changed", current_exp, max_exp, level)
+	var hud := get_node_or_null("/root/PlayerHUD")
+	if hud:
+		if hud.has_method("update_class_ui"): hud.update_class_ui()
+		if hud.has_method("_update_quick_skills"): hud._update_quick_skills()
+		if hud.has_method("_update_quick_items"): hud._update_quick_items()
+		if hud.has_method("_refresh_portrait"): hud._refresh_portrait()
+		if hud.has_method("_refresh_follower_portrait"): hud._refresh_follower_portrait()
+
+func switch_character() -> bool:
+	if is_dead or get_tree().paused or not get_node_or_null("/root/Global"):
+		return false
+	if is_casting or is_dashing or is_jumping or is_spinning or is_animating_skill or is_targeting or is_farming_targeting or is_doing_life_skill:
+		return false
+	var ally := get_tree().get_first_node_in_group("Ally") as Node3D
+	if not is_instance_valid(ally):
+		return false
+	if ally.get("is_downed") == true:
+		var partner_name: String = str(ally.get("display_name")) if ally.get("display_name") != null else "Partner"
+		spawn_floating_text("%s sedang pingsan!" % partner_name, Color(1.0, 0.55, 0.25))
+		return false
+
+	if player_combat:
+		player_combat.cancel_attack()
+	unlock_target()
+
+	var old_hero: String = Global.selected_hero
+	var new_hero: String = str(ally.get("hero_id"))
+	if new_hero.is_empty() or new_hero == old_hero:
+		new_hero = Global.get_follower_hero(old_hero)
+
+	var old_player_pos := global_position
+	var old_player_dir := last_direction
+	var old_ally_pos := ally.global_position
+	var old_ally_dir: Vector3 = ally.get("_facing") if ally.get("_facing") is Vector3 else last_direction
+
+	Global.sync_active_to_party(self)
+	Global.sync_follower_resources_to_party(ally)
+	Global.load_hero_from_party(new_hero)
+
+	global_position = old_ally_pos
+	velocity = Vector3.ZERO
+	last_direction = old_ally_dir
+	swap_hero_visual(new_hero, false)
+	if sprite:
+		sprite.rotation.y = atan2(last_direction.x, last_direction.z)
+	sync_from_global_state(true)
+	play_anim("Idle")
+
+	ally.global_position = old_player_pos
+	if ally.has_method("reconfigure_hero"):
+		ally.reconfigure_hero(old_hero)
+	if ally.has_method("face_direction"):
+		ally.face_direction(old_player_dir)
+
+	spawn_floating_text("Kontrol: %s" % Global.get_hero_name(new_hero), Color(0.55, 0.92, 1.0))
+	return true
+
 func _ready():
 	add_to_group("Player")
+	_apply_selected_hero_visual()
 	status_manager = StatusEffectManager.new()
 	add_child(status_manager)
 	status_manager.setup(self)
@@ -298,60 +495,13 @@ func _ready():
 		_cam3d.set_as_top_level(true)
 		
 	update_equipped_weapon()
-	if general_skeleton:
+	if general_skeleton and not is_instance_valid(hit_reaction):
 		hit_reaction = HitReaction.new()
 		hit_reaction.torso_bone = &"Chest"
 		hit_reaction.head_bone = &"Head"
 		general_skeleton.add_child(hit_reaction)
 
-	# Strip SEMUA translasi dari tulang Hips/Root di semua animasi.
-	# - X/Z: agar mesh tidak drift dari CollisionShape (in-place animation)
-	# - Y: agar kaki tidak melayang (Hips Y berbeda antar animasi → body terangkat)
-	# Jump dan gerakan vertikal dihandle sepenuhnya oleh kode, bukan animasi.
-	
-	# Cari AnimationPlayer dengan beberapa metode fallback
-	var ap: AnimationPlayer = null
-	# Metode 1: Lewat AnimationTree (paling akurat, pakai path yang sama dengan tree)
-	if animation_tree and animation_tree.anim_player != NodePath(""):
-		ap = animation_tree.get_node_or_null(animation_tree.anim_player)
-	# Metode 2: find_child rekursif
-	if not ap:
-		ap = find_child("AnimationPlayer", true, false) as AnimationPlayer
-	# Metode 3: path manual fallback
-	if not ap:
-		ap = get_node_or_null("visual_player/AnimationPlayer") as AnimationPlayer
-	
-	if ap:
-		for lib_name in ap.get_animation_library_list():
-			var lib = ap.get_animation_library(lib_name)
-			for anim_name in lib.get_animation_list():
-				var anim = lib.get_animation(anim_name)
-				var lower_name = anim_name.to_lower()
-				if "dash" in lower_name:
-					dash_anim_length = anim.length
-				
-				# Cari track posisi di tulang Root/Hips dan nolkan semua axis
-				for j in range(anim.get_track_count()):
-					if anim.track_get_type(j) == Animation.TYPE_POSITION_3D:
-						var path_str = str(anim.track_get_path(j))
-						# Cocokkan berbagai konvensi nama tulang root dari Mixamo/retarget
-						var is_root_bone = (
-							path_str.ends_with(":Hips") or
-							path_str.ends_with(":Root") or
-							path_str.ends_with(":root") or
-							path_str.ends_with(":mixamorig_Hips") or
-							path_str.ends_with(":pelvis") or
-							path_str.ends_with(":Pelvis") or
-							path_str.ends_with(":hip") or
-							path_str.ends_with(":Hip")
-						)
-						if is_root_bone:
-							for i in range(anim.track_get_key_count(j)):
-								var val = anim.track_get_key_value(j, i)
-								# Paksa X dan Z ke 0 mutlak agar semua animasi berpusat di titik yg sama.
-								# Biarkan Y tetap val.y agar pinggang tidak turun (menyungsep).
-								anim.track_set_key_value(j, i, Vector3(0, val.y, 0))
-							break
+	_strip_root_motion_from_animations()
 
 
 	if get_node_or_null("/root/Global"):
@@ -395,6 +545,8 @@ func _exit_tree():
 		Global.current_health = current_health
 		Global.current_mana = current_mana
 		Global.current_energy = current_energy
+		if Global.has_method("sync_active_to_party") and Global.menu_inspect_hero.is_empty():
+			Global.sync_active_to_party(self)
 
 func _open_inventory():
 	player_ui_manager._open_inventory()
@@ -801,8 +953,9 @@ func _physics_process(delta: float):
 		var target_cam_pos = global_position + _cam_offset
 		var camera_focus = global_position + Vector3.UP * 1.2
 		var excluded: Array[RID] = [get_rid()]
-		for enemy in get_tree().get_nodes_in_group("Enemy"):
-			if enemy is CollisionObject3D: excluded.append(enemy.get_rid())
+		for char_node in get_tree().get_nodes_in_group("Enemy") + get_tree().get_nodes_in_group("Ally") + get_tree().get_nodes_in_group("Player"):
+			if char_node is CollisionObject3D:
+				excluded.append(char_node.get_rid())
 		var query = PhysicsRayQueryParameters3D.create(camera_focus, target_cam_pos, 1, excluded)
 		var obstruction = get_world_3d().direct_space_state.intersect_ray(query)
 		if not obstruction.is_empty():
@@ -885,8 +1038,8 @@ func get_enemy_under_mouse() -> Node3D:
 				var enemy := collider.get_parent() as Node3D
 				return enemy if is_live_target(enemy) else null
 				
-			# Abaikan player dan semua hitbox/area milik player
-			if collider == self or is_ancestor_of(collider) or collider.is_in_group("Player"):
+			# Abaikan player, follower, dan semua hitbox/area milik player
+			if collider == self or is_ancestor_of(collider) or collider.is_in_group("Player") or collider.is_in_group("Ally"):
 				excluded.append(collider.get_rid())
 				query.exclude = excluded
 				max_iter -= 1
@@ -949,7 +1102,11 @@ func find_best_lock_target() -> Node3D:
 func _target_has_line_of_sight(target: CollisionObject3D) -> bool:
 	var origin := global_position + Vector3.UP
 	var destination := target.global_position + Vector3.UP
-	var query := PhysicsRayQueryParameters3D.create(origin, destination, 1, [get_rid(), target.get_rid()])
+	var excluded: Array[RID] = [get_rid(), target.get_rid()]
+	for ally in get_tree().get_nodes_in_group("Ally"):
+		if ally is CollisionObject3D:
+			excluded.append(ally.get_rid())
+	var query := PhysicsRayQueryParameters3D.create(origin, destination, 1, excluded)
 	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
 func _update_target_lock(delta: float) -> void:

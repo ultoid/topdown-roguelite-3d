@@ -284,7 +284,11 @@ func _physics_process(delta):
 				can_reach = hitbox.can_reach_target(player.locked_target, player)
 
 			if w_type == "long_bow" or w_type == "staff":
-				var ray := PhysicsRayQueryParameters3D.create(player.global_position + Vector3.UP, t_pos + Vector3.UP, 1, [player.get_rid(), player.locked_target.get_rid()])
+				var los_excluded: Array[RID] = [player.get_rid(), player.locked_target.get_rid()]
+				for ally in get_tree().get_nodes_in_group("Ally"):
+					if ally is CollisionObject3D:
+						los_excluded.append(ally.get_rid())
+				var ray := PhysicsRayQueryParameters3D.create(player.global_position + Vector3.UP, t_pos + Vector3.UP, 1, los_excluded)
 				var ranged_reach := PlayerCombat.STAFF_BASIC_RANGE if w_type == "staff" else BowCombat.BOW_RANGE
 				can_reach = dist <= ranged_reach and player.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 			elif supports_basic_leap:

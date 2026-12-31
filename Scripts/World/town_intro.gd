@@ -1,13 +1,13 @@
 extends Node
 
 const Terrain := preload("res://Scripts/World/small_town_terrain.gd")
-const ClassMenu := preload("res://Scenes/UI/class_changer_menu.tscn")
 
 @onready var town := get_parent() as Node3D
 @onready var player = town.get_node("Player")
 @onready var elder: Node3D = town.get_node("Elder")
 @onready var town_hud: CanvasLayer = town.get_node("TownHUD")
 
+var follower: Node3D
 var camera: Camera3D
 var overlay: CanvasLayer
 var dialogue: PanelContainer
@@ -17,11 +17,20 @@ var continue_button: Button
 func play() -> void:
 	var player_mode: ProcessMode = player.process_mode
 	var animation_mode: ProcessMode = player.animation_tree.process_mode
+	follower = town.get_node_or_null("CompanionFollower")
+	var follower_mode: ProcessMode = follower.process_mode if is_instance_valid(follower) else Node.PROCESS_MODE_INHERIT
+	var follower_anim_player: AnimationPlayer = follower.get("animation_player") if is_instance_valid(follower) else null
+	var follower_anim_mode: ProcessMode = follower_anim_player.process_mode if is_instance_valid(follower_anim_player) else Node.PROCESS_MODE_INHERIT
+	if is_instance_valid(follower):
+		follower.process_mode = Node.PROCESS_MODE_DISABLED
+	if is_instance_valid(follower_anim_player):
+		follower_anim_player.process_mode = Node.PROCESS_MODE_ALWAYS
 	player.process_mode = Node.PROCESS_MODE_DISABLED
 	player.animation_tree.process_mode = Node.PROCESS_MODE_ALWAYS
 	_face_player(Vector3.FORWARD)
 	player.state_machine.start("Idle")
 	player.animation_tree.advance(0.0)
+	_sync_follower_pose(Vector3.FORWARD, false)
 	PlayerHUD.hide()
 	town_hud.hide()
 	var world_labels := _hide_floating_labels()
@@ -58,24 +67,14 @@ func play() -> void:
 	await _walk_to(Vector2(elder.position.x, elder.position.z + 1.8), 1.6)
 	_face_player((elder.global_position - player.global_position).normalized())
 	player.play_anim("Idle")
+	_sync_follower_pose((elder.global_position - player.global_position).normalized(), false)
 
 	var conversation_target: Vector3 = (player.global_position + elder.global_position) * 0.5 + Vector3.UP * 1.15
 	await _move_camera(conversation_target + Vector3(-4.3, 1.2, 2.8), conversation_target, 1.1)
 	_build_dialogue()
-	await _say("Selamat datang, Cassian. Aku %s. Kau bisa beristirahat di penginapan dan membeli bekal sebelum berangkat." % elder.get("display_name"), "Lanjut")
-	await _say("Sebelum berangkat, pilih jalanmu. Fighter bertarung dengan pedang, Apprentice memakai sihir, dan Scout mengandalkan busur.", "Pilih kelas")
-
-	var menu := ClassMenu.instantiate()
-	menu.selection_required = true
-	add_child(menu)
-	var class_panel: PanelContainer = menu.get_node("Panel")
-	class_panel.offset_top = -200
-	class_panel.add_theme_stylebox_override("panel", _panel_style())
-	dialogue.hide()
-	await menu.class_selected
-	Global.give_town_starter_kit()
-	player.recalculate_stats()
-	player.update_equipped_weapon()
+	var hero_name := Global.get_hero_name()
+	var partner_name := Global.get_hero_name(Global.get_follower_hero())
+	await _say("Selamat datang, %s dan %s. Aku %s. Kalian bisa beristirahat di penginapan dan membeli bekal sebelum berangkat." % [hero_name, partner_name, elder.get("display_name")], "Lanjut")
 	Global.restore_resources(player)
 	player.play_anim("Idle")
 	PlayerHUD.update_class_ui()
@@ -96,6 +95,11 @@ func play() -> void:
 	player.velocity = Vector3.ZERO
 	player.animation_tree.process_mode = animation_mode
 	player.process_mode = player_mode
+	if is_instance_valid(follower_anim_player):
+		follower_anim_player.process_mode = follower_anim_mode
+	if is_instance_valid(follower):
+		follower.process_mode = follower_mode
+	Global.town_intro_pending = false
 	for label in world_labels:
 		label.visible = world_labels[label]
 	town_hud.show()
@@ -184,8 +188,26 @@ func _walk_to(destination: Vector2, duration: float) -> void:
 
 func _track_player(point: Vector2) -> void:
 	player.global_position = town.to_global(Vector3(point.x, Terrain.height_at(point.x, point.y), point.y))
+	_sync_follower_pose(player.last_direction, true)
 	var position: Vector3 = player.global_position
 	_set_camera(position + Vector3(-4, 3.2, 6), position + Vector3.UP)
+
+func _sync_follower_pose(facing: Vector3, walking: bool) -> void:
+	if not is_instance_valid(follower):
+		return
+	var dir := Vector3(facing.x, 0.0, facing.z)
+	if dir.is_zero_approx():
+		dir = Vector3.FORWARD
+	else:
+		dir = dir.normalized()
+	var side := Vector3(-dir.z, 0.0, dir.x)
+	var local_p := town.to_local(player.global_position)
+	var target_xz := Vector2(local_p.x - dir.x * 1.65 + side.x * 1.1, local_p.z - dir.z * 1.65 + side.z * 1.1)
+	follower.global_position = town.to_global(Vector3(target_xz.x, Terrain.height_at(target_xz.x, target_xz.y), target_xz.y))
+	if follower.has_method("face_direction"):
+		follower.face_direction(dir)
+	if follower.has_method("play_cutscene_locomotion"):
+		follower.play_cutscene_locomotion(walking)
 
 func _face_player(direction: Vector3) -> void:
 	player.last_direction = direction

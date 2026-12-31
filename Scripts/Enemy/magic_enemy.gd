@@ -21,6 +21,7 @@ const Defeat := preload("res://Scripts/Enemy/enemy_defeat.gd")
 var current_health: int
 var is_dead := false
 var player: Node3D
+var combat_target: Node3D
 var status_manager: StatusEffectManager
 var knockback_velocity := Vector3.ZERO
 var shoot_timer := 0.7
@@ -69,17 +70,19 @@ func _physics_process(delta: float) -> void:
  visuals.position.y = 0.25 + sin(hover_time * 2.5) * 0.1
  shoot_timer = maxf(0.0, shoot_timer - delta)
  var direction := Vector3.ZERO
- var target_valid: bool = is_instance_valid(player) and not player.is_dead
+ combat_target = Detection.choose_target(self, player)
+ var target_valid: bool = is_instance_valid(combat_target)
  if target_valid:
-  var offset: Vector3 = player.global_position - global_position
+  var target := combat_target
+  var offset: Vector3 = target.global_position - global_position
   offset.y = 0.0
   var distance := offset.length()
   var radius := chase_radius * (0.2 if status_manager.has_effect("blind") else 1.0)
   if not is_chasing: alert_distance = 0.0
-  if Detection.is_taunted_by(self, player):
+  if Detection.is_taunted_by(self, target):
    is_chasing = true
-  elif Detection.within_leash(self, player, spawn_position, leash_radius) and not (player.status_manager and player.status_manager.has_effect("shadow_walk")):
-   is_chasing = distance <= maxf(lose_interest_radius, alert_distance) if is_chasing else distance <= radius and Detection.can_see(self, player)
+  elif Detection.within_leash(self, target, spawn_position, leash_radius) and not (target.get("status_manager") and target.status_manager.has_effect("shadow_walk")):
+   is_chasing = distance <= maxf(lose_interest_radius, alert_distance) if is_chasing else distance <= radius and Detection.can_see(self, target)
   else:
    is_chasing = false
   if is_chasing:
@@ -124,7 +127,8 @@ func _physics_process(delta: float) -> void:
  move_and_slide()
 
 func _fire() -> void:
- if not is_instance_valid(player): return
+ var target := combat_target if is_instance_valid(combat_target) else player
+ if not is_instance_valid(target): return
  var projectile := preload("res://Scenes/Skills/magic_enemy_projectile.tscn").instantiate()
  var level := get_tree().current_scene
  if not level: level = get_parent()
@@ -136,7 +140,7 @@ func _fire() -> void:
   if hand >= 0:
    skeleton.force_update_all_bone_transforms()
    launch_position = skeleton.to_global(skeleton.get_bone_global_pose(hand).origin)
- projectile.launch(launch_position, player.global_position + Vector3.UP * 0.9, self, damage, element)
+ projectile.launch(launch_position, target.global_position + Vector3.UP * 0.9, self, damage, element)
 
 func take_damage(amount: int, source: Vector3 = Vector3.ZERO, elements: Array = ["netral"], _force: float = 3.0) -> void:
  if is_dead: return

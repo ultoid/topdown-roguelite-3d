@@ -1,6 +1,18 @@
 extends CanvasLayer
 
+const PartyTabs := preload("res://Scripts/UI/party_tab_bar.gd")
+const HECTOR_VISUAL := preload("res://Scenes/Entities/Player/hector_visual.tscn")
+const CASSIAN_VISUAL := preload("res://Scenes/Entities/Player/cassian_visual.tscn")
+
 var player: Node3D
+var party_tabs: PartyTabs
+var preview_vp: SubViewport
+var preview_cam: Camera3D
+var preview_model: Node3D
+var _preview_dragging: bool = false
+var _preview_yaw: float = 0.28
+var _preview_cam_dist: float = 4.1
+var _switching_section: bool = false
 
 var temp_points: int = 0
 var temp_stats = {
@@ -49,7 +61,7 @@ func _ready():
 			
 		var elem_vbox = VBoxContainer.new()
 		elem_vbox.name = "ElementVBox"
-		elem_vbox.custom_minimum_size = Vector2(180, 0)
+		elem_vbox.custom_minimum_size = Vector2(140, 0)
 		
 		var title = Label.new()
 		title.text = "--- Elemen & Resist ---"
@@ -91,17 +103,262 @@ func _ready():
 
 func setup(player_node: Node3D):
 	player = player_node
-	
-	temp_points = player.stat_points
-	temp_stats["STR"] = player.stat_str
-	temp_stats["VIT"] = player.stat_vit
-	temp_stats["INT"] = player.stat_int
-	temp_stats["LUK"] = player.stat_luk
-	temp_stats["AGI"] = player.stat_agi
-	temp_stats["DEX"] = player.stat_dex
-	
+	layer = 20
+	var initial_hero := "hector"
+	if get_node_or_null("/root/Global"):
+		initial_hero = Global.menu_preferred_hero if not Global.menu_preferred_hero.is_empty() else Global.selected_hero
+		Global.begin_menu_inspect(initial_hero, player)
+	party_tabs = PartyTabs.attach(self, initial_hero, "status", player, true)
+	party_tabs.hero_selected.connect(_on_party_hero_selected)
+	party_tabs.section_requested.connect(_on_section_requested)
+	party_tabs.close_requested.connect(_close_menu)
+	var panel := get_node_or_null("Panel") as Control
+	if panel:
+		panel.custom_minimum_size = Vector2.ZERO
+		party_tabs.frame_content_panel(panel)
+	for s_btn in equip_btns.values():
+		s_btn.custom_minimum_size = Vector2(132, 38)
+	var equip_scroll := find_child("EquipScroll", true, false) as Control
+	if equip_scroll:
+		equip_scroll.custom_minimum_size = Vector2(175, 0)
+	if equip_inv_grid:
+		equip_inv_grid.columns = 2
+	var stats_grid_node := find_child("StatsGrid", true, false) as Control
+	if stats_grid_node:
+		stats_grid_node.size_flags_stretch_ratio = 0.75
+	if btn_close:
+		btn_close.hide()
+	_setup_hero_preview()
+	_load_inspected_stats()
+
+func _setup_hero_preview() -> void:
+	var preview_rect := find_child("Preview", true, false) as Control
+	if not preview_rect:
+		return
+	preview_rect.custom_minimum_size = Vector2(225, 220)
+	preview_rect.mouse_filter = Control.MOUSE_FILTER_STOP
+	preview_rect.mouse_default_cursor_shape = Control.CURSOR_DRAG
+	if not preview_rect.gui_input.is_connected(_on_preview_gui_input):
+		preview_rect.gui_input.connect(_on_preview_gui_input)
+	for c in preview_rect.get_children():
+		c.queue_free()
+
+	var border := Panel.new()
+	border.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	border.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color(0.08, 0.09, 0.12, 0.85)
+	st.border_color = Color(0.62, 0.52, 0.34, 0.85)
+	st.set_border_width_all(1)
+	st.set_corner_radius_all(6)
+	border.add_theme_stylebox_override("panel", st)
+	preview_rect.add_child(border)
+
+	var svc := SubViewportContainer.new()
+	svc.name = "HeroPreviewContainer"
+	svc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	svc.stretch = true
+	svc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	preview_rect.add_child(svc)
+
+	preview_vp = SubViewport.new()
+	preview_vp.size = Vector2i(360, 340)
+	preview_vp.own_world_3d = true
+	preview_vp.transparent_bg = true
+	preview_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	svc.add_child(preview_vp)
+
+	var key_light := DirectionalLight3D.new()
+	key_light.rotation_degrees = Vector3(-24, -30, 0)
+	key_light.light_energy = 1.25
+	preview_vp.add_child(key_light)
+
+	var back_light := DirectionalLight3D.new()
+	back_light.rotation_degrees = Vector3(-18, 145, 0)
+	back_light.light_color = Color(0.84, 0.90, 1.0)
+	back_light.light_energy = 0.65
+	preview_vp.add_child(back_light)
+
+	preview_cam = Camera3D.new()
+	preview_cam.fov = 34.0
+	preview_vp.add_child(preview_cam)
+	_update_preview_camera()
+	preview_cam.current = true
+
+	var hint := Label.new()
+	hint.text = "Seret untuk putar · Scroll zoom"
+	hint.anchor_left = 0.0
+	hint.anchor_right = 1.0
+	hint.anchor_top = 1.0
+	hint.anchor_bottom = 1.0
+	hint.offset_top = -18
+	hint.offset_bottom = -2
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.add_theme_font_size_override("font_size", 10)
+	hint.add_theme_color_override("font_color", Color(0.76, 0.74, 0.68, 0.85))
+	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	preview_rect.add_child(hint)
+
+func _update_preview_camera() -> void:
+	if is_instance_valid(preview_cam):
+		preview_cam.look_at_from_position(Vector3(0.0, 1.04, _preview_cam_dist), Vector3(0.0, 0.94, 0.0), Vector3.UP)
+
+func _on_preview_gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			_preview_dragging = event.pressed
+		elif event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			_preview_cam_dist = clampf(_preview_cam_dist - 0.25, 2.7, 5.2)
+			_update_preview_camera()
+		elif event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			_preview_cam_dist = clampf(_preview_cam_dist + 0.25, 2.7, 5.2)
+			_update_preview_camera()
+	elif event is InputEventMouseMotion and _preview_dragging:
+		_preview_yaw += event.relative.x * 0.015
+		if is_instance_valid(preview_model):
+			preview_model.rotation.y = _preview_yaw
+
+func _refresh_hero_preview() -> void:
+	if not is_instance_valid(preview_vp):
+		return
+	if is_instance_valid(preview_model):
+		preview_model.queue_free()
+	var hero_id: String = Global.get_inspected_hero() if get_node_or_null("/root/Global") else "cassian"
+	var packed: PackedScene = HECTOR_VISUAL if hero_id == "hector" else CASSIAN_VISUAL
+	preview_model = packed.instantiate() as Node3D
+	_strip_preview_scripts(preview_model)
+	var weapon_id: String = Global.equipment.get("main_weapon", "") if get_node_or_null("/root/Global") else ""
+	var secondary_id: String = Global.equipment.get("secondary_weapon", "") if get_node_or_null("/root/Global") else ""
+	var weapon_type := ""
+	if not weapon_id.is_empty() and get_node_or_null("/root/ItemDB"):
+		weapon_type = str(ItemDB.get_item(weapon_id).get("weapon_type", ""))
+	var sword := preview_model.find_child("Sword", true, false) as Node3D
+	var silver_sword := preview_model.find_child("SilverSword", true, false) as Node3D
+	var staff := preview_model.find_child("Staff", true, false) as Node3D
+	var shield := preview_model.find_child("SilverShield", true, false) as Node3D
+	var bow := preview_model.find_child("LongBow", true, false) as Node3D
+	if silver_sword: silver_sword.visible = weapon_id == "silver_sword"
+	if sword: sword.visible = weapon_type == "sword" and weapon_id != "silver_sword"
+	if staff: staff.visible = weapon_type == "staff"
+	if bow: bow.visible = weapon_type == "long_bow"
+	if shield: shield.visible = secondary_id == "silver_shield"
+	preview_model.rotation.y = _preview_yaw
+	preview_vp.add_child(preview_model)
+	var ap := preview_model.get_node_or_null("AnimationPlayer") as AnimationPlayer
+	if ap:
+		var clip := "base/sword_idle" if weapon_type == "sword" and ap.has_animation("base/sword_idle") else ("staff/idle" if weapon_type == "staff" and ap.has_animation("staff/idle") else "base/idle")
+		if ap.has_animation(clip):
+			var anim := ap.get_animation(clip).duplicate() as Animation
+			anim.loop_mode = Animation.LOOP_LINEAR
+			var lib := AnimationLibrary.new()
+			lib.add_animation(&"idle", anim)
+			ap.add_animation_library(&"prev", lib)
+			ap.play(&"prev/idle")
+
+func _strip_preview_scripts(node: Node) -> void:
+	if node.name == "StaffMagicAura":
+		return
+	if node.get_script():
+		node.set_script(null)
+	if node is CollisionObject3D:
+		node.collision_layer = 0
+		node.collision_mask = 0
+	for child in node.get_children():
+		_strip_preview_scripts(child)
+
+func _on_section_requested(section: String) -> void:
+	if not is_instance_valid(player):
+		return
+	var keep_hero: String = Global.get_inspected_hero() if get_node_or_null("/root/Global") else ""
+	_switching_section = true
+	if get_node_or_null("/root/Global"):
+		Global.end_menu_inspect(player)
+		Global.menu_preferred_hero = keep_hero
+	queue_free()
+	match section:
+		"inventory":
+			get_tree().paused = false
+			player.player_ui_manager._open_inventory()
+		"skill":
+			get_tree().paused = false
+			player.player_ui_manager._open_skill_menu()
+		"main":
+			get_tree().paused = false
+			player.player_ui_manager.open_main_menu()
+
+func _on_party_hero_selected(hero_id: String) -> void:
+	_preview_yaw = 0.28
+	_preview_dragging = false
+	if get_node_or_null("/root/Global"):
+		Global.begin_menu_inspect(hero_id, player)
+	current_selected_equip_slot = ""
+	if equip_inv_grid:
+		for c in equip_inv_grid.get_children():
+			c.queue_free()
+	if equip_inv_title:
+		equip_inv_title.text = "Pilih slot equipment"
+	_load_inspected_stats()
+
+func _load_inspected_stats() -> void:
+	if get_node_or_null("/root/Global") and Global.is_inspecting_partner():
+		temp_points = Global.stat_points
+		temp_stats["STR"] = Global.perm_stat_str
+		temp_stats["VIT"] = Global.perm_stat_vit
+		temp_stats["INT"] = Global.perm_stat_int
+		temp_stats["LUK"] = Global.perm_stat_luk
+		temp_stats["AGI"] = Global.perm_stat_agi
+		temp_stats["DEX"] = Global.perm_stat_dex
+	else:
+		temp_points = player.stat_points
+		temp_stats["STR"] = player.stat_str
+		temp_stats["VIT"] = player.stat_vit
+		temp_stats["INT"] = player.stat_int
+		temp_stats["LUK"] = player.stat_luk
+		temp_stats["AGI"] = player.stat_agi
+		temp_stats["DEX"] = player.stat_dex
+	var title_equip := find_child("TitleEquip", true, false) as Label
+	if title_equip and get_node_or_null("/root/Global"):
+		var h_id := Global.get_inspected_hero()
+		var tag := "Aktif" if h_id == Global.selected_hero else "Partner"
+		title_equip.text = "Equipment & Status — %s (%s · %s)" % [Global.get_hero_name(h_id), Global.current_class.capitalize(), tag]
 	_update_ui()
 	_update_equipment_ui()
+	_refresh_hero_preview()
+	if is_instance_valid(party_tabs):
+		party_tabs.refresh()
+
+func _base_allocated_stat(stat_name: String) -> int:
+	if get_node_or_null("/root/Global") and Global.is_inspecting_partner():
+		return int(Global.get("perm_stat_" + stat_name.to_lower()))
+	return int(player.get("stat_" + stat_name.to_lower()))
+
+func _base_stat_points() -> int:
+	if get_node_or_null("/root/Global") and Global.is_inspecting_partner():
+		return Global.stat_points
+	return player.stat_points
+
+func _apply_live_equipment_change() -> void:
+	if get_node_or_null("/root/Global") and Global.is_inspecting_partner():
+		Global.sync_active_to_party(null)
+		for ally in get_tree().get_nodes_in_group("Ally"):
+			if ally.has_method("sync_stats_from_party"):
+				ally.sync_stats_from_party()
+		_refresh_hero_preview()
+		if is_instance_valid(party_tabs):
+			party_tabs.refresh()
+		return
+	if player.has_method("recalculate_stats"):
+		player.recalculate_stats()
+		var hud = get_node_or_null("/root/PlayerHUD")
+		if hud:
+			hud._update_hp_mp_ep()
+	if player.has_method("update_equipped_weapon"):
+		player.update_equipped_weapon()
+	elif player.has_method("update_visual_equipment"):
+		player.update_visual_equipment()
+	_refresh_hero_preview()
+	if is_instance_valid(party_tabs):
+		party_tabs.refresh()
 
 
 
@@ -295,15 +552,7 @@ func _equip_item(slot: String, item_id: String):
 	if Global.inventory[item_id] <= 0:
 		Global.inventory.erase(item_id)
 		
-	if player.has_method("recalculate_stats"):
-		player.recalculate_stats()
-		var hud = get_node_or_null("/root/PlayerHUD")
-		if hud:
-			hud._update_hp_mp_ep()
-	if player.has_method("update_equipped_weapon"):
-		player.update_equipped_weapon()
-	elif player.has_method("update_visual_equipment"):
-		player.update_visual_equipment()
+	_apply_live_equipment_change()
 			
 	_update_equipment_ui()
 	_update_ui()
@@ -328,15 +577,7 @@ func _unequip_item(slot: String):
 		Global.inventory[item_id] = 0
 	Global.inventory[item_id] += 1
 	
-	if player.has_method("recalculate_stats"):
-		player.recalculate_stats()
-		var hud = get_node_or_null("/root/PlayerHUD")
-		if hud:
-			hud._update_hp_mp_ep()
-	if player.has_method("update_equipped_weapon"):
-		player.update_equipped_weapon()
-	elif player.has_method("update_visual_equipment"):
-		player.update_visual_equipment()
+	_apply_live_equipment_change()
 			
 	_update_equipment_ui()
 	_update_ui()
@@ -359,7 +600,7 @@ func _update_ui():
 		ui_stats[stat]["lbl_val"].mouse_filter = Control.MOUSE_FILTER_STOP # Ensure tooltip works
 		
 		ui_stats[stat]["btn_up"].disabled = temp_points <= 0
-		ui_stats[stat]["btn_dn"].disabled = temp_stats[stat] <= player.get("stat_" + stat.to_lower())
+		ui_stats[stat]["btn_dn"].disabled = temp_stats[stat] <= _base_allocated_stat(stat)
 		
 	var stats: Dictionary = player.player_stats.calculate_derived_stats(temp_stats, bonuses)
 	var dash_cooldown: float = player.player_stats.get_dash_cooldown(temp_stats["AGI"])
@@ -431,13 +672,13 @@ func _update_ui():
 				hbox.add_child(lbl)
 				elem_def_container.add_child(hbox)
 				
-	if btn_confirm: btn_confirm.disabled = temp_points == player.stat_points
+	if btn_confirm: btn_confirm.disabled = temp_points == _base_stat_points()
 	
 
 func _change_stat(stat_name: String, amount: int):
 	if amount > 0 and temp_points <= 0: return
 	
-	var current_base = player.get("stat_" + stat_name.to_lower())
+	var current_base = _base_allocated_stat(stat_name)
 	if amount < 0 and temp_stats[stat_name] <= current_base: return
 	
 	temp_stats[stat_name] += amount
@@ -445,19 +686,44 @@ func _change_stat(stat_name: String, amount: int):
 	_update_ui()
 
 func _confirm_stats():
-	player.stat_str = temp_stats["STR"]
-	player.stat_vit = temp_stats["VIT"]
-	player.stat_int = temp_stats["INT"]
-	player.stat_luk = temp_stats["LUK"]
-	player.stat_agi = temp_stats["AGI"]
-	player.stat_dex = temp_stats["DEX"]
-	player.stat_points = temp_points
-	Global.stat_points = temp_points
-	
-	player.recalculate_stats()
+	if get_node_or_null("/root/Global") and Global.is_inspecting_partner():
+		Global.perm_stat_str = temp_stats["STR"]
+		Global.perm_stat_vit = temp_stats["VIT"]
+		Global.perm_stat_int = temp_stats["INT"]
+		Global.perm_stat_luk = temp_stats["LUK"]
+		Global.perm_stat_agi = temp_stats["AGI"]
+		Global.perm_stat_dex = temp_stats["DEX"]
+		Global.stat_points = temp_points
+		Global.sync_active_to_party(null)
+		for ally in get_tree().get_nodes_in_group("Ally"):
+			if ally.has_method("sync_stats_from_party"):
+				ally.sync_stats_from_party()
+	else:
+		player.stat_str = temp_stats["STR"]
+		player.stat_vit = temp_stats["VIT"]
+		player.stat_int = temp_stats["INT"]
+		player.stat_luk = temp_stats["LUK"]
+		player.stat_agi = temp_stats["AGI"]
+		player.stat_dex = temp_stats["DEX"]
+		player.stat_points = temp_points
+		Global.stat_points = temp_points
+		player.recalculate_stats()
+		if Global.has_method("sync_active_to_party"):
+			Global.sync_active_to_party(player)
 	_update_ui()
+	if is_instance_valid(party_tabs):
+		party_tabs.refresh()
+
+func _exit_tree():
+	if get_node_or_null("/root/Global") and not _switching_section:
+		if not Global.menu_inspect_hero.is_empty():
+			Global.end_menu_inspect(player)
+		Global.menu_preferred_hero = ""
 
 func _close_menu():
+	if get_node_or_null("/root/Global"):
+		Global.end_menu_inspect(player)
+		Global.menu_preferred_hero = ""
 	get_tree().paused = false
 	queue_free()
 

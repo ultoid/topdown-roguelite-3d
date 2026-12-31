@@ -1,6 +1,10 @@
 extends CanvasLayer
 
+const PartyTabs := preload("res://Scripts/UI/party_tab_bar.gd")
+
 var player_ref: Node3D = null
+var party_tabs: PartyTabs
+var _switching_section: bool = false
 
 @onready var grid = get_node_or_null("Panel/Grid")
 @onready var btn_close = get_node_or_null("Panel/BtnClose")
@@ -98,10 +102,101 @@ func _on_tab_pressed(tab_name: String):
 
 func setup(p: Node3D):
 	player_ref = p
+	layer = 20
+	var initial_hero := "hector"
+	if get_node_or_null("/root/Global"):
+		initial_hero = Global.menu_preferred_hero if not Global.menu_preferred_hero.is_empty() else Global.selected_hero
+		Global.begin_menu_inspect(initial_hero, player_ref)
+	party_tabs = PartyTabs.attach(self, initial_hero, "inventory", player_ref, true)
+	party_tabs.hero_selected.connect(_on_party_hero_selected)
+	party_tabs.section_requested.connect(_on_section_requested)
+	party_tabs.close_requested.connect(_close_menu)
+	var panel := get_node_or_null("Panel") as Control
+	if panel:
+		party_tabs.frame_content_panel(panel)
+	if btn_close:
+		btn_close.hide()
 	_refresh_inventory()
+	_update_quick_slots_ui()
+
+func _on_section_requested(section: String) -> void:
+	if not is_instance_valid(player_ref):
+		return
+	var keep_hero: String = Global.get_inspected_hero() if get_node_or_null("/root/Global") else ""
+	_switching_section = true
+	if get_node_or_null("/root/Global"):
+		Global.end_menu_inspect(player_ref)
+		Global.menu_preferred_hero = keep_hero
+	queue_free()
+	match section:
+		"status":
+			get_tree().paused = false
+			player_ref.player_ui_manager.toggle_menu()
+		"skill":
+			get_tree().paused = false
+			player_ref.player_ui_manager._open_skill_menu()
+		"main":
+			get_tree().paused = false
+			player_ref.player_ui_manager.open_main_menu()
+
+func _on_party_hero_selected(hero_id: String) -> void:
+	if get_node_or_null("/root/Global"):
+		Global.begin_menu_inspect(hero_id, player_ref)
+	_refresh_inventory()
+	_update_quick_slots_ui()
+	if is_instance_valid(party_tabs):
+		party_tabs.refresh()
+
+func _apply_inventory_equipment_change() -> void:
+	if get_node_or_null("/root/Global") and Global.is_inspecting_partner():
+		Global.sync_active_to_party(null)
+		for ally in get_tree().get_nodes_in_group("Ally"):
+			if ally.has_method("sync_stats_from_party"):
+				ally.sync_stats_from_party()
+		return
+	if player_ref and player_ref.has_method("recalculate_stats"):
+		player_ref.recalculate_stats()
+		if player_ref.has_method("update_equipped_weapon"):
+			player_ref.update_equipped_weapon()
+		var hud = get_node_or_null("/root/PlayerHUD")
+		if hud:
+			hud._update_hp_mp_ep()
+
+func _use_consumable_on_partner(item_id: String, data: Dictionary) -> void:
+	if Global.inventory.get(item_id, 0) <= 0:
+		return
+	var ally := get_tree().get_first_node_in_group("Ally")
+	if not is_instance_valid(ally):
+		return
+	var consumed := false
+	var hp_val: int = int(data.get("heal_hp", data.get("hp_restore", 0)))
+	var mp_val: int = int(data.get("heal_mp", data.get("mp_restore", 0)))
+	if hp_val == 0 and item_id == "potion":
+		hp_val = 50
+	if mp_val == 0 and item_id == "ether":
+		mp_val = 30
+	if hp_val > 0 and ally.has_method("restore_hp"):
+		ally.restore_hp(hp_val)
+		consumed = true
+	if mp_val > 0 and ally.has_method("restore_mp"):
+		ally.restore_mp(mp_val)
+		consumed = true
+	if consumed:
+		Global.inventory[item_id] -= 1
+		if Global.inventory[item_id] <= 0:
+			Global.inventory.erase(item_id)
+		Global.sync_follower_resources_to_party(ally)
+		Global.sync_active_to_party(null)
 
 func _refresh_inventory():
 	_update_coins()
+	var title_lbl := get_node_or_null("Panel/Title") as Label
+	if title_lbl and get_node_or_null("/root/Global"):
+		var h_id := Global.get_inspected_hero()
+		var tag := "Aktif" if h_id == Global.selected_hero else "Partner"
+		title_lbl.text = "TAS PARTY — Target: %s (%s)" % [Global.get_hero_name(h_id), tag]
+	if is_instance_valid(party_tabs):
+		party_tabs.refresh()
 	if not grid: return
 	
 	for child in grid.get_children():
@@ -378,16 +473,14 @@ func _on_popup_pressed(id: int):
 				
 			Global.equipment[eq_slot] = current_selected_item
 			Global.inventory[current_selected_item] -= 1
+			if Global.inventory[current_selected_item] <= 0:
+				Global.inventory.erase(current_selected_item)
 			
-			if player_ref and player_ref.has_method("recalculate_stats"):
-				player_ref.recalculate_stats()
-				if player_ref.has_method("update_equipped_weapon"):
-					player_ref.update_equipped_weapon()
-				var hud = get_node_or_null("/root/PlayerHUD")
-				if hud:
-					hud._update_hp_mp_ep()
+			_apply_inventory_equipment_change()
 		else:
-			if player_ref and player_ref.player_input:
+			if Global.is_inspecting_partner():
+				_use_consumable_on_partner(current_selected_item, data)
+			elif player_ref and player_ref.player_input:
 				var old = Global.quick_items[0]
 				Global.quick_items[0] = current_selected_item
 				player_ref.player_input._use_quick_item(0)
@@ -406,13 +499,7 @@ func _on_popup_pressed(id: int):
 					Global.inventory[current_selected_item] += 1
 					break
 				
-			if player_ref and player_ref.has_method("recalculate_stats"):
-				player_ref.recalculate_stats()
-				if player_ref.has_method("update_equipped_weapon"):
-					player_ref.update_equipped_weapon()
-				var hud = get_node_or_null("/root/PlayerHUD")
-				if hud:
-					hud._update_hp_mp_ep()
+			_apply_inventory_equipment_change()
 
 		
 	_refresh_inventory()
@@ -422,7 +509,16 @@ func _update_hud():
 	if hud and hud.has_method("_update_quick_items"):
 		hud._update_quick_items()
 
+func _exit_tree():
+	if get_node_or_null("/root/Global") and not _switching_section:
+		if not Global.menu_inspect_hero.is_empty():
+			Global.end_menu_inspect(player_ref)
+		Global.menu_preferred_hero = ""
+
 func _close_menu():
+	if get_node_or_null("/root/Global"):
+		Global.end_menu_inspect(player_ref)
+		Global.menu_preferred_hero = ""
 	get_tree().paused = false
 	queue_free()
 

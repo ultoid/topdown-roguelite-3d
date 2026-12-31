@@ -45,6 +45,7 @@ var defeat_weapon_grip := Transform3D.IDENTITY
 var hit_reaction: HitReaction
 var state := State.GROUND
 var player: CharacterBody3D
+var combat_target: Node3D
 var status_manager: StatusEffectManager
 
 var spawn_position: Vector3
@@ -105,7 +106,8 @@ func _physics_process(delta: float) -> void:
 		player = get_tree().get_first_node_in_group("Player") as CharacterBody3D
 	attack_cooldown = maxf(0.0, attack_cooldown - delta)
 	jump_cooldown = maxf(0.0, jump_cooldown - delta)
-	var has_target: bool = is_instance_valid(player) and not player.is_dead
+	combat_target = Detection.choose_target(self, player)
+	var has_target: bool = is_instance_valid(combat_target)
 	var can_move := status_manager.can_move()
 	var can_attack := has_target and status_manager.can_attack()
 	if (state == State.SWING or state == State.JUMP_WINDUP) and (not can_attack or not can_move):
@@ -135,15 +137,16 @@ func _physics_process(delta: float) -> void:
 
 func _update_ground_motion(has_target: bool, can_attack: bool) -> void:
 	if has_target:
-		var offset := player.global_position - global_position
+		var target := combat_target
+		var offset := target.global_position - global_position
 		var aggro_range := chase_radius * (0.2 if status_manager.has_effect("blind") else 1.0)
-		if Detection.is_taunted_by(self, player):
+		if Detection.is_taunted_by(self, target):
 			chasing = true
-		elif not Detection.within_leash(self, player, spawn_position, leash_radius) or (player.get("status_manager") and player.status_manager.has_effect("shadow_walk")):
+		elif not Detection.within_leash(self, target, spawn_position, leash_radius) or (target.get("status_manager") and target.status_manager.has_effect("shadow_walk")):
 			chasing = false
 		else:
 			if not chasing: alert_distance = 0.0
-			chasing = offset.length() <= maxf(lose_interest_radius, alert_distance) if chasing else offset.length() <= aggro_range and Detection.can_see(self, player)
+			chasing = offset.length() <= maxf(lose_interest_radius, alert_distance) if chasing else offset.length() <= aggro_range and Detection.can_see(self, target)
 		if chasing:
 			var forward := Vector3(offset.x, 0.0, offset.z).normalized()
 			var distance := Vector2(offset.x, offset.z).length()
@@ -181,7 +184,8 @@ func _set_horizontal_motion(motion: Vector3) -> void:
 	velocity.z = motion.z
 
 func _mark_jump_target() -> bool:
-	var target := player.global_position
+	var focus := combat_target if is_instance_valid(combat_target) else player
+	var target := focus.global_position
 	var floor_hit := _find_jump_floor(target, 3.0, _jump_characters())
 	if floor_hit.is_empty():
 		return false
@@ -210,7 +214,7 @@ func _launch_jump() -> void:
 
 func _jump_characters() -> Array[CharacterBody3D]:
 	var characters: Array[CharacterBody3D] = []
-	for node in get_tree().get_nodes_in_group("Player") + get_tree().get_nodes_in_group("Enemy"):
+	for node in get_tree().get_nodes_in_group("Player") + get_tree().get_nodes_in_group("Ally") + get_tree().get_nodes_in_group("Enemy"):
 		if node is CharacterBody3D and node != self:
 			characters.append(node)
 	return characters
@@ -293,10 +297,7 @@ func _land() -> void:
 		impact.global_position = global_position
 	if is_instance_valid(player) and player.has_method("apply_camera_shake"):
 		player.apply_camera_shake(14.0, 0.35)
-	if is_instance_valid(player):
-		var warned_offset := player.global_position - jump_target
-		if Vector2(warned_offset.x, warned_offset.z).length_squared() <= slam_radius * slam_radius:
-			_hit_player(global_position, slam_radius, 0.9, roundi(damage * 1.5))
+	_hit_party(global_position, slam_radius, 0.9, roundi(damage * 1.5), Vector3.ZERO, true)
 
 func _return_to_ground() -> void:
 	state = State.GROUND
@@ -345,19 +346,34 @@ func _advance_animation(delta: float, can_walk: bool) -> void:
 				landing_zone.hide()
 
 func _hit_player(center: Vector3, reach: float, height: float, amount: int, forward := Vector3.ZERO) -> void:
-	if not is_instance_valid(player) or player.is_dead:
-		return
-	var offset := player.global_position - center
-	var horizontal := Vector3(offset.x, 0.0, offset.z)
-	if absf(offset.y) > height or horizontal.length_squared() > reach * reach:
-		return
-	if not forward.is_zero_approx() and not horizontal.is_zero_approx() and forward.dot(horizontal.normalized()) < 0.7:
-		return
-	var ray := PhysicsRayQueryParameters3D.create(
-		center + Vector3.UP * 0.8, player.global_position + Vector3.UP * 0.8, collision_mask, [get_rid(), player.get_rid()]
-	)
-	if get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
-		player.take_damage(amount, center, element)
+	_hit_party(center, reach, height, amount, forward, false)
+
+func _hit_party(center: Vector3, reach: float, height: float, amount: int, forward := Vector3.ZERO, check_jump_zone := false) -> void:
+	var targets: Array[Node3D] = []
+	if Detection.is_valid_combatant(player):
+		targets.append(player)
+	for ally in get_tree().get_nodes_in_group("Ally"):
+		if Detection.is_valid_combatant(ally) and ally not in targets:
+			targets.append(ally as Node3D)
+	for target in targets:
+		if check_jump_zone:
+			var warned_offset := target.global_position - jump_target
+			if Vector2(warned_offset.x, warned_offset.z).length_squared() > slam_radius * slam_radius:
+				continue
+		var offset := target.global_position - center
+		var horizontal := Vector3(offset.x, 0.0, offset.z)
+		if absf(offset.y) > height or horizontal.length_squared() > reach * reach:
+			continue
+		if not forward.is_zero_approx() and not horizontal.is_zero_approx() and forward.dot(horizontal.normalized()) < 0.7:
+			continue
+		var exclude: Array[RID] = [get_rid()]
+		if target is CollisionObject3D:
+			exclude.append(target.get_rid())
+		var ray := PhysicsRayQueryParameters3D.create(
+			center + Vector3.UP * 0.8, target.global_position + Vector3.UP * 0.8, collision_mask, exclude
+		)
+		if get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+			target.take_damage(amount, center, element)
 
 func take_damage(amount: int, knockback_source: Vector3 = Vector3.ZERO, atk_elements: Array = ["netral"], _kb_force: float = 3.464) -> void:
 	if is_dead or intro_invulnerable:

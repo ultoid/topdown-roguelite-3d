@@ -88,11 +88,11 @@ func _clear_contact(target: Node3D, attacker: CharacterBody3D, forward: Vector3,
 	if contacts.is_empty():
 		return null
 
-	# Bodies belonging to other enemies cannot shield the target from a melee swing.
+	# Bodies belonging to other enemies or party allies cannot shield the target from a melee swing.
 	var excluded: Array[RID] = [attacker.get_rid()]
-	for enemy_node in get_tree().get_nodes_in_group("Enemy"):
-		if enemy_node is CollisionObject3D:
-			excluded.append(enemy_node.get_rid())
+	for unit_node in get_tree().get_nodes_in_group("Enemy") + get_tree().get_nodes_in_group("Ally"):
+		if unit_node is CollisionObject3D:
+			excluded.append(unit_node.get_rid())
 	var ray := PhysicsRayQueryParameters3D.create(origin, origin, 1, excluded)
 	for contact in contacts:
 		if origin.is_equal_approx(contact):

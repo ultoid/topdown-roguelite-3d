@@ -15,10 +15,17 @@ func _run() -> void:
 	await scene_changed
 	current_scene.get_node("Menu/NewGame").pressed.emit()
 	await scene_changed
+	if current_scene.scene_file_path != Maps.CHARACTER_SELECT:
+		return _fail("New Game did not open character select")
+	current_scene.select_hero("hector", true)
+	current_scene.start_button.pressed.emit()
+	await scene_changed
 	var town := current_scene
 	var player = town.get_node("Player")
 	if town.scene_file_path != Maps.TOWN:
-		return _fail("New Game did not load the town")
+		return _fail("Character select did not load the town")
+	if town.has_node("Hector"):
+		return _fail("Village still contains static Hector NPC")
 	var building_names := ["inn", "elder_hall", "general_shop", "smithy", "pioneer_cottage"]
 	for index in building_names.size():
 		var house := town.get_node_or_null("Houses/House%d" % (index + 1))
@@ -32,12 +39,7 @@ func _run() -> void:
 	if not is_instance_valid(intro.continue_button):
 		return _fail("Elder dialogue did not open")
 	intro.continue_button.pressed.emit()
-	intro.continue_button.pressed.emit()
-	var menu := intro.get_node_or_null("ClassChangerMenu")
-	if not menu or not menu.selection_required:
-		return _fail("Elder did not require a class choice")
-	menu.btn_fighter.pressed.emit()
-	while not intro.dialogue.visible and intro_timeout.time_left > 0:
+	while (not intro.dialogue.visible or not intro.dialogue_text.text.contains("Gua Minotaur")) and intro_timeout.time_left > 0:
 		await process_frame
 	if not intro.dialogue.visible or not intro.dialogue_text.text.contains("Gua Minotaur"):
 		return _fail("Elder did not explain the dungeon")
@@ -47,8 +49,8 @@ func _run() -> void:
 	Engine.time_scale = 1.0
 	if town.has_node("TownIntro") or not player.can_process():
 		return _fail("Town intro did not return control to the player")
-	if state.equipment["main_weapon"] != "practice_sword" or state.inventory.get("potion") != 5:
-		return _fail("Town did not prepare initial equipment and supplies")
+	if state.equipment["main_weapon"] != "silver_sword" or state.equipment["secondary_weapon"] != "silver_shield" or state.inventory.get("potion") != 5:
+		return _fail("Town did not prepare Hector's Silver Sword, Silver Shield, and supplies")
 	var town_aria := town.get_node_or_null("Aria")
 	if town.can_save_game(player) or town_aria == null or town_aria.spirit:
 		return _fail("Town checkpoint or Aria form is incorrect")
@@ -91,8 +93,8 @@ func _run() -> void:
 	_talk(player, "Elder")
 	town.get_node("ClassChangerMenu/Panel/VBoxContainer/BtnScout").pressed.emit()
 	await process_frame
-	if state.current_class != "scout" or state.equipment["main_weapon"] != "practice_long_bow" or state.inventory.get("practice_sword") != 1:
-		return _fail("Class change did not equip the owned starter or keep the old weapon")
+	if state.current_class != "scout" or state.equipment["main_weapon"] != "practice_long_bow" or state.inventory.get("silver_sword") != 1 or state.inventory.get("silver_shield") != 1:
+		return _fail("Class change did not equip the owned starter or return Silver Sword & Silver Shield to inventory")
 
 	player.add_coin(200)
 	_talk(player, "GeneralShop")

@@ -1,0 +1,148 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Assets/Models/Player/Luneth/model.scn" id="1_model"]
+[ext_resource type="AnimationLibrary" path="res://Assets/Models/Player/Luneth/gameplay_animations.res" id="2_animations"]
+[ext_resource type="Script" path="res://Scripts/Player/sword_hitbox.gd" id="3_hitbox"]
+[ext_resource type="Script" path="res://Scripts/System/character_editor_preview.gd" id="4_preview"]
+[ext_resource type="PackedScene" path="res://Assets/Models/NPC/Hector/hector_body.scn" id="5_hector_body"]
+[ext_resource type="ArrayMesh" path="res://Assets/Models/Weapons/SilverSword/silver_sword.res" id="6_silver_sword"]
+[ext_resource type="ArrayMesh" path="res://Assets/Models/Weapons/SilverShield/silver_shield.res" id="7_silver_shield"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Weapons/GreatBow/w081.fbx" id="8_bow"]
+[ext_resource type="Texture2D" path="res://Assets/Models/Weapons/GreatBow/w081.png" id="9_bow_texture"]
+[ext_resource type="AnimationLibrary" path="res://Assets/Models/Player/Luneth/staff_animations.tres" id="10_staff_animations"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Player/Cassian/cassian_staff.tscn" id="11_staff_model"]
+[ext_resource type="AnimationLibrary" path="res://Assets/Models/Animation/Sword/cyclone_sweep.tres" id="12_cyclone"]
+[ext_resource type="AnimationLibrary" path="res://Assets/Models/Animation/Sword/fatal_blow.tres" id="13_fatal_blow"]
+[ext_resource type="AnimationLibrary" path="res://Assets/Models/Animation/Sword/impact_wave.tres" id="14_impact_wave"]
+[ext_resource type="AnimationLibrary" path="res://Assets/Models/Animation/Sword/endure.tres" id="15_endure"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Weapons/Longsword/w021.fbx" id="16_practice_sword"]
+[ext_resource type="Texture2D" path="res://Assets/Models/Weapons/Longsword/w021.png" id="17_practice_sword_tex"]
+[ext_resource type="Script" path="res://Scripts/Skills/staff_magic_aura.gd" id="18_magic_aura"]
+
+[sub_resource type="StandardMaterial3D" id="SwordMaterial"]
+albedo_texture = ExtResource("17_practice_sword_tex")
+texture_filter = 0
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="BowMaterial"]
+albedo_texture = ExtResource("9_bow_texture")
+texture_filter = 0
+roughness = 0.9
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_hand"]
+radius = 0.017
+
+[sub_resource type="Animation" id="Animation_reset"]
+length = 0.001
+tracks/0/type = "position_3d"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1, 0, 0, 0)
+tracks/1/type = "rotation_3d"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("%GeneralSkeleton:root")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1)
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_reset"]
+_data = {
+&"RESET": SubResource("Animation_reset")
+}
+
+[node name="visual_player" type="Node3D"]
+script = ExtResource("4_preview")
+animation_player_path = NodePath("AnimationPlayer")
+
+[node name="base_model" type="Node3D" parent="."]
+scale = Vector3(13, 13, 13)
+
+[node name="GeneralSkeleton" parent="base_model" instance=ExtResource("1_model")]
+unique_name_in_owner = true
+
+[node name="LunethMesh" parent="base_model/GeneralSkeleton" index="0"]
+visible = false
+
+[node name="HectorBody" parent="base_model/GeneralSkeleton" instance=ExtResource("5_hector_body")]
+
+[node name="HandAttachment" type="BoneAttachment3D" parent="base_model/GeneralSkeleton"]
+bone_name = "RightHand"
+
+[node name="SwordPivot" type="Node3D" parent="base_model/GeneralSkeleton/HandAttachment"]
+
+[node name="Slot_Weapon" type="Node3D" parent="base_model/GeneralSkeleton/HandAttachment/SwordPivot"]
+
+[node name="Sword" parent="base_model/GeneralSkeleton/HandAttachment/SwordPivot/Slot_Weapon" instance=ExtResource("16_practice_sword")]
+visible = false
+position = Vector3(-0.0078, -0.0023, -0.0004)
+rotation = Vector3(0, 0, -0.855211)
+
+[node name="w021" parent="base_model/GeneralSkeleton/HandAttachment/SwordPivot/Slot_Weapon/Sword/Skeleton3D" index="0"]
+material_override = SubResource("SwordMaterial")
+
+[node name="SwordTrailBase" type="Marker3D" parent="base_model/GeneralSkeleton/HandAttachment/SwordPivot/Slot_Weapon/Sword"]
+position = Vector3(0, 0, 0.015)
+
+[node name="SwordTrailTip" type="Marker3D" parent="base_model/GeneralSkeleton/HandAttachment/SwordPivot/Slot_Weapon/Sword"]
+position = Vector3(0, 0, 0.0952)
+
+[node name="SilverSword" type="Node3D" parent="base_model/GeneralSkeleton/HandAttachment/SwordPivot/Slot_Weapon"]
+position = Vector3(-0.0078, -0.0023, -0.0004)
+rotation = Vector3(0, 0, -0.855211)
+
+[node name="SilverSwordMesh" type="MeshInstance3D" parent="base_model/GeneralSkeleton/HandAttachment/SwordPivot/Slot_Weapon/SilverSword"]
+scale = Vector3(0.098, 0.098, 0.098)
+mesh = ExtResource("6_silver_sword")
+
+[node name="SwordTrailBase" type="Marker3D" parent="base_model/GeneralSkeleton/HandAttachment/SwordPivot/Slot_Weapon/SilverSword"]
+position = Vector3(0, 0, 0.015)
+
+[node name="SwordTrailTip" type="Marker3D" parent="base_model/GeneralSkeleton/HandAttachment/SwordPivot/Slot_Weapon/SilverSword"]
+position = Vector3(0, 0, 0.092)
+
+[node name="Staff" parent="base_model/GeneralSkeleton/HandAttachment/SwordPivot/Slot_Weapon" instance=ExtResource("11_staff_model")]
+visible = false
+
+[node name="RightHandHitBox" type="Area3D" parent="base_model/GeneralSkeleton/HandAttachment"]
+collision_layer = 0
+collision_mask = 5
+script = ExtResource("3_hitbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="base_model/GeneralSkeleton/HandAttachment/RightHandHitBox"]
+shape = SubResource("SphereShape3D_hand")
+
+[node name="LeftHandAttachment" type="BoneAttachment3D" parent="base_model/GeneralSkeleton"]
+bone_name = "LeftHand"
+
+[node name="StaffMagicAura" type="Node3D" parent="base_model/GeneralSkeleton/LeftHandAttachment"]
+position = Vector3(0.015, 0.012, 0.006)
+script = ExtResource("18_magic_aura")
+
+[node name="SilverShield" type="MeshInstance3D" parent="base_model/GeneralSkeleton/LeftHandAttachment"]
+transform = Transform3D(-0.0025095139, -0.0725098, 0.025557643, -0.0070856856, 0.025680551, 0.072162755, -0.076554924, 0, -0.007516954, 0.011689749, -0.00011474639, -0.003918457)
+mesh = ExtResource("7_silver_shield")
+
+[node name="LongBow" parent="base_model/GeneralSkeleton/LeftHandAttachment" instance=ExtResource("8_bow")]
+visible = false
+rotation = Vector3(0, 0, -1.5707964)
+scale = Vector3(0.75, 0.75, 0.75)
+
+[node name="w0812" parent="base_model/GeneralSkeleton/LeftHandAttachment/LongBow/Skeleton3D" index="0"]
+material_override = SubResource("BowMaterial")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries/ = SubResource("AnimationLibrary_reset")
+libraries/base = ExtResource("2_animations")
+libraries/cyclone = ExtResource("12_cyclone")
+libraries/endure = ExtResource("15_endure")
+libraries/fatal_blow = ExtResource("13_fatal_blow")
+libraries/impact_wave = ExtResource("14_impact_wave")
+libraries/staff = ExtResource("10_staff_animations")
+
+[editable path="base_model/GeneralSkeleton/HandAttachment/SwordPivot/Slot_Weapon/Sword"]
+[editable path="base_model/GeneralSkeleton/LeftHandAttachment/LongBow"]
+[editable path="base_model/GeneralSkeleton"]

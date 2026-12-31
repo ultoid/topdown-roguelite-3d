@@ -45,7 +45,7 @@ shadow_mesh = SubResource("ArrayMesh_ielt8")
 visible = false
 
 [node name="Cassian_Staff" type="MeshInstance3D" parent="." unique_id=1207615729]
-transform = Transform3D(73.46003, 2.857728, 56.96016, -55.61122, 24.19098, 70.50666, -12.64982, -89.75317, 20.81711, 0.00142, -0.002585, 0.000473)
+transform = Transform3D(73.46003, 2.857728, 56.96016, -55.61122, 24.19098, 70.50666, -12.64982, -89.75317, 20.81711, -0.0048, -0.0176, -0.0005)
 mesh = SubResource("ArrayMesh_qbvgx")
 
 [node name="StaffTip" type="Marker3D" parent="Cassian_Staff" unique_id=1742684607]

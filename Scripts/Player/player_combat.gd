@@ -80,9 +80,13 @@ func _find_leap_target(max_range: float, aim := Vector3.ZERO) -> Node3D:
 		offset.y = 0.0
 		if candidate != player.locked_target and (distance > best_distance or (not aim.is_zero_approx() and aim.dot(offset.normalized()) < 0.5)):
 			continue
+		var excluded: Array[RID] = [player.get_rid(), candidate.get_rid()]
+		for ally in get_tree().get_nodes_in_group("Ally"):
+			if ally is CollisionObject3D:
+				excluded.append(ally.get_rid())
 		var ray := PhysicsRayQueryParameters3D.create(
 			player.global_position + Vector3.UP, candidate.global_position + Vector3.UP, 1,
-			[player.get_rid(), candidate.get_rid()]
+			excluded
 		)
 		if not player.get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
 			continue
@@ -665,7 +669,15 @@ func attack_finished():
 func _start_sword_trail(attack_state: StringName) -> void:
 	_stop_sword_trail()
 	var scene := get_tree().current_scene
-	var blade := player.find_child("Sword", true, false) as Node3D
+	var blade: Node3D = null
+	var slot_weapon := player.find_child("Slot_Weapon", true, false)
+	if slot_weapon:
+		for child in slot_weapon.get_children():
+			if child is Node3D and child.visible and child.has_node("SwordTrailBase") and child.has_node("SwordTrailTip"):
+				blade = child
+				break
+	if not blade:
+		blade = player.find_child("Sword", true, false) as Node3D
 	if not scene or not blade or not player.general_skeleton or not SwordTrail.SWING_WINDOWS.has(attack_state):
 		return
 	var hand := player.general_skeleton.get_node("HandAttachment") as BoneAttachment3D
@@ -1066,8 +1078,12 @@ func _fatal_blow_impact(target_ref: WeakRef, direction: Vector3, damage: int, ro
 		return
 	var origin := player.global_position + Vector3.UP
 	var contacts := EnemyHurtbox.melee_contacts(target, origin, direction, FATAL_BLOW_REACH)
+	var excluded: Array[RID] = [player.get_rid(), target.get_rid()]
+	for ally in get_tree().get_nodes_in_group("Ally"):
+		if ally is CollisionObject3D:
+			excluded.append(ally.get_rid())
 	for contact in contacts:
-		var ray := PhysicsRayQueryParameters3D.create(origin, contact, 129, [player.get_rid(), target.get_rid()])
+		var ray := PhysicsRayQueryParameters3D.create(origin, contact, 129, excluded)
 		if not player.get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
 			continue
 
@@ -1505,6 +1521,8 @@ func add_exp(amount: int):
 	
 	while player.current_exp >= player.max_exp:
 		player.level_up()
+	if get_node_or_null("/root/Global") and Global.has_method("grant_partner_exp"):
+		Global.grant_partner_exp(amount)
 
 
 func restore_hp(amount: int):

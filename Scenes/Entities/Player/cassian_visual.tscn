@@ -18,6 +18,9 @@
 
 [ext_resource type="AnimationLibrary" path="res://Assets/Models/Animation/Sword/impact_wave.tres" id="14_impact_wave"]
 [ext_resource type="AnimationLibrary" path="res://Assets/Models/Animation/Sword/endure.tres" id="15_endure"]
+[ext_resource type="ArrayMesh" path="res://Assets/Models/Weapons/SilverSword/silver_sword.res" id="16_silver_sword"]
+[ext_resource type="ArrayMesh" path="res://Assets/Models/Weapons/SilverShield/silver_shield.res" id="17_silver_shield"]
+[ext_resource type="Script" path="res://Scripts/Skills/staff_magic_aura.gd" id="18_magic_aura"]
 
 [sub_resource type="StandardMaterial3D" id="SwordMaterial"]
 albedo_texture = ExtResource("6_sword_texture")
@@ -91,6 +94,21 @@ position = Vector3(0, 0, 0.015)
 [node name="SwordTrailTip" type="Marker3D" parent="base_model/GeneralSkeleton/HandAttachment/SwordPivot/Slot_Weapon/Sword"]
 position = Vector3(0, 0, 0.0952)
 
+[node name="SilverSword" type="Node3D" parent="base_model/GeneralSkeleton/HandAttachment/SwordPivot/Slot_Weapon"]
+visible = false
+position = Vector3(-0.0078, -0.0023, -0.0004)
+rotation = Vector3(0, 0, -0.855211)
+
+[node name="SilverSwordMesh" type="MeshInstance3D" parent="base_model/GeneralSkeleton/HandAttachment/SwordPivot/Slot_Weapon/SilverSword"]
+scale = Vector3(0.098, 0.098, 0.098)
+mesh = ExtResource("16_silver_sword")
+
+[node name="SwordTrailBase" type="Marker3D" parent="base_model/GeneralSkeleton/HandAttachment/SwordPivot/Slot_Weapon/SilverSword"]
+position = Vector3(0, 0, 0.015)
+
+[node name="SwordTrailTip" type="Marker3D" parent="base_model/GeneralSkeleton/HandAttachment/SwordPivot/Slot_Weapon/SilverSword"]
+position = Vector3(0, 0, 0.092)
+
 [node name="Staff" parent="base_model/GeneralSkeleton/HandAttachment/SwordPivot/Slot_Weapon" instance=ExtResource("staff_model")]
 
 [node name="RightHandHitBox" type="Area3D" parent="base_model/GeneralSkeleton/HandAttachment"]
@@ -103,6 +121,15 @@ shape = SubResource("SphereShape3D_hand")
 
 [node name="LeftHandAttachment" type="BoneAttachment3D" parent="base_model/GeneralSkeleton"]
 bone_name = "LeftHand"
+
+[node name="StaffMagicAura" type="Node3D" parent="base_model/GeneralSkeleton/LeftHandAttachment"]
+position = Vector3(0.015, 0.012, 0.006)
+script = ExtResource("18_magic_aura")
+
+[node name="SilverShield" type="MeshInstance3D" parent="base_model/GeneralSkeleton/LeftHandAttachment"]
+visible = false
+transform = Transform3D(-0.0025095139, -0.0725098, 0.025557643, -0.0070856856, 0.025680551, 0.072162755, -0.076554924, 0, -0.007516954, 0.011689749, -0.00011474639, -0.003918457)
+mesh = ExtResource("17_silver_shield")
 
 [node name="LongBow" parent="base_model/GeneralSkeleton/LeftHandAttachment" instance=ExtResource("7_bow")]
 visible = false

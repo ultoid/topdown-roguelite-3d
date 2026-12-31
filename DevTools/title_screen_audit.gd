@@ -1,6 +1,7 @@
 extends SceneTree
 
 const TITLE := "res://Scenes/UI/title_screen.tscn"
+const CHAR_SELECT := "res://Scenes/UI/character_select.tscn"
 const DUNGEON := "res://Scenes/Maps/MinotaurDungeon/horde_dungeon.tscn"
 const REST_ROOM := "res://Scenes/Maps/MinotaurDungeon/dungeon_rest_room.tscn"
 const TOWN := "res://Scenes/Maps/SmallTown/small_town.tscn"
@@ -73,10 +74,19 @@ func _run() -> void:
  await process_frame
  current_scene.get_node("Menu/NewGame").pressed.emit()
  await scene_changed
- if current_scene.scene_file_path != TOWN or globals.coins != 0 or globals.level != 1 or not globals.current_class.is_empty() or globals.equipment["main_weapon"] != "":
-  return _fail("New Game did not start in town with a fresh character awaiting class choice")
+ if current_scene.scene_file_path != CHAR_SELECT:
+  return _fail("New Game did not open the character select screen")
+ current_scene.select_hero("hector", true)
+ current_scene.start_button.pressed.emit()
+ await scene_changed
+ if current_scene.scene_file_path != TOWN or globals.coins != 0 or globals.level != 1 or globals.selected_hero != "hector" or globals.current_class != "fighter" or globals.equipment["main_weapon"] != "silver_sword" or globals.equipment["secondary_weapon"] != "silver_shield":
+  return _fail("Character select did not start in town with Hector's Silver Sword, Silver Shield, and fighter class")
  if not current_scene.has_node("TownIntro") or current_scene.get_node("Player").can_process() or root.get_node("PlayerHUD").visible:
   return _fail("New Game did not start the town intro before enabling gameplay")
+ if current_scene.has_node("Hector"):
+  return _fail("Static Hector NPC should be removed from village")
+ if not current_scene.has_node("CompanionFollower") or current_scene.get_node("CompanionFollower").hero_id != "cassian":
+  return _fail("Opposite hero did not spawn as companion follower")
  if not FileAccess.file_exists(save_path):
   return _fail("New Game removed the previous save")
  var saved = globals.CharacterSave.read_checkpoint(save_path, globals)

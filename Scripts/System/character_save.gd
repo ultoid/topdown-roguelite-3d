@@ -7,6 +7,7 @@ const CHECKPOINT_REST := "rest_room"
 const CHECKPOINT_TOWN := "town"
 const Maps := preload("res://Scripts/World/map_transfer.gd")
 const CLASSES := ["fighter", "apprentice", "scout"]
+const HEROES := ["cassian", "hector"]
 const COUNTER_MINIMUMS := {
 	"coins": 0, "level": 1, "current_exp": 0, "max_exp": 1, "stat_points": 0,
 	"perm_stat_str": 0, "perm_stat_vit": 0, "perm_stat_int": 0,
@@ -42,10 +43,18 @@ static func save_checkpoint(path: String, globals: Node, player: Node) -> Error:
 	var state := {}
 	for field in COUNTER_MINIMUMS.keys() + CLASS_COUNTER_MINIMUMS.keys() + STRING_LISTS.keys() + OTHER_FIELDS:
 		state[field] = globals.get(field)
+	state["selected_hero"] = globals.selected_hero if globals.get("selected_hero") in HEROES else "cassian"
 	for field in RESOURCES:
 		state[field] = player.get(field)
 	if not _validate(state, globals):
 		return ERR_INVALID_DATA
+
+	if globals.has_method("sync_active_to_party"):
+		globals.sync_active_to_party(player)
+	if player.is_inside_tree() and globals.has_method("sync_follower_resources_to_party"):
+		for ally in player.get_tree().get_nodes_in_group("Ally"):
+			globals.sync_follower_resources_to_party(ally)
+	var party_payload: Dictionary = globals.party_data.duplicate(true) if globals.get("party_data") is Dictionary else {}
 
 	var primary := _read(path, globals)
 	var backup_path := path + ".bak"
@@ -66,7 +75,7 @@ static func save_checkpoint(path: String, globals: Node, player: Node) -> Error:
 		match player.get_tree().current_scene.scene_file_path:
 			Maps.REST_ROOM: checkpoint = CHECKPOINT_REST
 			Maps.TOWN: checkpoint = CHECKPOINT_TOWN
-	return _replace_file(path, JSON.stringify({"version": VERSION, "character": state, "checkpoint": checkpoint}, "", true, true))
+	return _replace_file(path, JSON.stringify({"version": VERSION, "character": state, "party": party_payload, "checkpoint": checkpoint}, "", true, true))
 
 
 static func _read(path: String, globals: Node) -> Dictionary:
@@ -90,11 +99,20 @@ static func _read(path: String, globals: Node) -> Dictionary:
 	var state: Variant = document.get("character")
 	if not state is Dictionary or not _validate(state, globals):
 		return {"error": ERR_FILE_CORRUPT}
+	var party: Variant = document.get("party")
+	if party != null:
+		if not party is Dictionary:
+			return {"error": ERR_FILE_CORRUPT}
+		for hero_key in party.keys():
+			if not hero_key in HEROES or not party[hero_key] is Dictionary:
+				return {"error": ERR_FILE_CORRUPT}
 	return {"error": OK, "document": document}
 
 
 static func _validate(state: Dictionary, globals: Node) -> bool:
 	if not state.get("current_class") in CLASSES:
+		return false
+	if state.has("selected_hero") and not state.get("selected_hero") in HEROES:
 		return false
 	for field in COUNTER_MINIMUMS:
 		if not _is_counter(state.get(field), COUNTER_MINIMUMS[field]):
@@ -130,7 +148,7 @@ static func _validate(state: Dictionary, globals: Node) -> bool:
 		and (energy is float or energy is int) and is_finite(energy) and energy >= 0.0
 
 
-static func apply_checkpoint(state: Dictionary, globals: Node) -> void:
+static func apply_checkpoint(state: Dictionary, globals: Node, party: Dictionary = {}) -> void:
 	for field in COUNTER_MINIMUMS:
 		globals.set(field, int(state[field]))
 	for field in CLASS_COUNTER_MINIMUMS.keys() + ["inventory", "unlocked_skills", "customization"]:
@@ -140,7 +158,36 @@ static func apply_checkpoint(state: Dictionary, globals: Node) -> void:
 		globals.set(field, counters)
 	for field in STRING_LISTS.keys() + RESOURCES + ["current_class", "equipment"]:
 		globals.set(field, state[field])
+	globals.selected_hero = state.get("selected_hero", "cassian")
 	globals.dungeon_intro_completed = true
+	if globals.get("party_data") is Dictionary:
+		globals.party_data.clear()
+		for hero_key in HEROES:
+			if party.has(hero_key) and party[hero_key] is Dictionary:
+				globals.party_data[hero_key] = _normalize_party_hero(party[hero_key], hero_key, globals)
+		if globals.has_method("ensure_party_initialized"):
+			globals.ensure_party_initialized()
+		globals.party_data[globals.selected_hero] = globals._capture_global_hero_state(null)
+
+
+static func _normalize_party_hero(raw: Dictionary, hero_key: String, globals: Node) -> Dictionary:
+	var base: Dictionary = globals.create_default_hero_state(hero_key, true) if globals.has_method("create_default_hero_state") else {}
+	for key in raw.keys():
+		if key in ["inventory", "quick_items"]:
+			continue
+		var val = raw[key]
+		if key in ["level", "current_exp", "max_exp", "stat_points", "perm_stat_str", "perm_stat_vit", "perm_stat_int", "perm_stat_luk", "perm_stat_agi", "perm_stat_dex"]:
+			base[key] = int(val)
+		elif key in ["class_levels", "class_exp", "class_max_exp", "class_skill_points", "unlocked_skills", "customization"] and val is Dictionary:
+			var fixed := {}
+			for k in val:
+				fixed[k] = int(val[k])
+			base[key] = fixed
+		elif val is Dictionary or val is Array:
+			base[key] = val.duplicate(true)
+		else:
+			base[key] = val
+	return base
 
 
 static func _has_counters(value: Variant, minimum: int, required: Array) -> bool:

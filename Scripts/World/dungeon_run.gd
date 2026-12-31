@@ -17,12 +17,14 @@ const REWARD_COINS := 50
 const START_ROOM := Vector2i(0, 1)
 const BOSS_ROOM := Vector2i(0, -1)
 const Maps := preload("res://Scripts/World/map_transfer.gd")
+const Follower := preload("res://Scripts/Player/companion_follower.gd")
 const ENTRANCE_SPAWN := Vector3(0, 0, 34)
 
 @export var story_enabled := true
 
 var enemies: Array[Node] = []
 var boss: Node
+var follower: CompanionFollower
 var boss_gate: StaticBody3D
 var boss_room_open := false
 var boss_intro_started := false
@@ -55,6 +57,7 @@ func _ready() -> void:
 	player.position = ENTRANCE_SPAWN if story_enabled else _world_tile(START_ROOM * ROOM_SPACING)
 	if story_enabled:
 		player._cam3d.global_position = player.global_position + player._cam_offset
+		follower = Follower.attach_to_scene(self, player)
 	$DungeonUI/Minimap.setup(self, player)
 	player.player_died.connect(_on_player_died)
 	var needs_starter_kit := story_enabled and not Global.dungeon_intro_completed
@@ -62,6 +65,8 @@ func _ready() -> void:
 		await _play_entrance()
 	if needs_starter_kit:
 		await _choose_starter_class()
+	if is_instance_valid(follower):
+		follower.snap_beside_leader()
 	_start_run()
 
 func _start_run() -> void:
@@ -72,6 +77,9 @@ func _start_run() -> void:
 func _play_entrance() -> void:
 	var original_player_mode: ProcessMode = player.process_mode
 	var original_animation_mode: ProcessMode = player.animation_tree.process_mode
+	if is_instance_valid(follower):
+		follower.process_mode = Node.PROCESS_MODE_DISABLED
+		follower.hide()
 	var hud := get_node("/root/PlayerHUD") as CanvasLayer
 	var hud_was_visible := hud.visible
 	var dungeon_ui_was_visible: bool = $DungeonUI.visible
@@ -97,6 +105,10 @@ func _play_entrance() -> void:
 	hud.visible = hud_was_visible
 	player.animation_tree.process_mode = original_animation_mode
 	player.process_mode = original_player_mode
+	if is_instance_valid(follower):
+		follower.snap_beside_leader()
+		follower.show()
+		follower.process_mode = Node.PROCESS_MODE_INHERIT
 
 func _move_entrance_shot(depth: float, camera: Camera3D) -> void:
 	player.position = Vector3(0, 0, depth)
@@ -252,6 +264,8 @@ func debug_start_boss() -> bool:
 		_open_boss_room()
 	player.position = _world_tile(BOSS_ROOM * ROOM_SPACING) + Vector3(0, 0, 6)
 	player.velocity = Vector3.ZERO
+	if is_instance_valid(follower):
+		follower.snap_beside_leader()
 	if is_instance_valid(player._cam3d):
 		player._cam3d.global_position = player.global_position + player._cam_offset
 	_start_boss_intro()

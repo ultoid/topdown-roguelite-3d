@@ -271,7 +271,50 @@ weapon_type = "long_sword"
 bonus_p_atk = 1000
 bonus_str = 99
 
+[node name="silver_sword" type="Sprite2D" parent="Equipment/MainWeapon" unique_id=500000010]
+visible = false
+position = Vector2(-500, -196)
+texture = ExtResource("2_icon")
+hframes = 16
+vframes = 137
+frame = 1739
+script = ExtResource("3_itemdata")
+item_name = "Silver Sword"
+description = "Pedang perak milik Paladin Avalerion (1-Handed).
+
+Physical Attack +14
+STR +1"
+type = "equipment"
+rarity = "rare"
+price = 180
+equipment_slot = "main_weapon"
+weapon_type = "sword"
+bonus_p_atk = 14
+bonus_str = 1
+
 [node name="SecondaryWeapon" type="Node" parent="Equipment" unique_id=834625428]
+
+[node name="silver_shield" type="Sprite2D" parent="Equipment/SecondaryWeapon" unique_id=500000011]
+visible = false
+position = Vector2(-460, -281)
+texture = ExtResource("2_icon")
+hframes = 16
+vframes = 137
+frame = 1810
+script = ExtResource("3_itemdata")
+item_name = "Silver Shield"
+description = "Perisai perak berlambang Avalerion.
+
+Physical Defense +8
+Magic Defense +4
+VIT +2"
+type = "equipment"
+rarity = "rare"
+price = 160
+equipment_slot = "secondary_weapon"
+bonus_p_def = 8
+bonus_m_def = 4
+bonus_vit = 2
 
 [node name="Helm" type="Node" parent="Equipment" unique_id=276705036]
 

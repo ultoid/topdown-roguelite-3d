@@ -1,6 +1,10 @@
 extends CanvasLayer
 
+const PartyTabs := preload("res://Scripts/UI/party_tab_bar.gd")
+
 var player_ref: Node3D = null
+var party_tabs: PartyTabs
+var _switching_section: bool = false
 
 @onready var panel = get_node_or_null("Panel")
 @onready var btn_close = get_node_or_null("Panel/BtnClose")
@@ -233,7 +237,53 @@ func _process(delta):
 func setup(p: Node3D):
 	player_ref = p
 	is_edit_phase = false
+	var initial_hero := "hector"
+	if get_node_or_null("/root/Global"):
+		initial_hero = Global.menu_preferred_hero if not Global.menu_preferred_hero.is_empty() else Global.selected_hero
+		Global.begin_menu_inspect(initial_hero, player_ref)
+	party_tabs = PartyTabs.attach(self, initial_hero, "skill", player_ref, true)
+	party_tabs.hero_selected.connect(_on_party_hero_selected)
+	party_tabs.section_requested.connect(_on_section_requested)
+	party_tabs.close_requested.connect(_close_menu)
+	if panel:
+		party_tabs.frame_content_panel(panel)
+		var scroll := panel.get_node_or_null("SkillScroll") as Control
+		if scroll:
+			scroll.anchor_right = 1.0
+			scroll.offset_right = -20
+	if btn_close:
+		btn_close.hide()
 	_refresh_skills()
+	_update_quick_slots_ui()
+
+func _on_section_requested(section: String) -> void:
+	if not is_instance_valid(player_ref):
+		return
+	var keep_hero: String = Global.get_inspected_hero() if get_node_or_null("/root/Global") else ""
+	_switching_section = true
+	if get_node_or_null("/root/Global"):
+		Global.end_menu_inspect(player_ref)
+		Global.menu_preferred_hero = keep_hero
+	queue_free()
+	match section:
+		"status":
+			get_tree().paused = false
+			player_ref.player_ui_manager.toggle_menu()
+		"inventory":
+			get_tree().paused = false
+			player_ref.player_ui_manager._open_inventory()
+		"main":
+			get_tree().paused = false
+			player_ref.player_ui_manager.open_main_menu()
+
+func _on_party_hero_selected(hero_id: String) -> void:
+	is_edit_phase = false
+	if get_node_or_null("/root/Global"):
+		Global.begin_menu_inspect(hero_id, player_ref)
+	_refresh_skills()
+	_update_quick_slots_ui()
+	if is_instance_valid(party_tabs):
+		party_tabs.refresh()
 
 func _refresh_skills():
 	if not tree_container: return
@@ -251,10 +301,11 @@ func _refresh_skills():
 		
 	var splbl = panel.get_node_or_null("SPLabel")
 	if splbl:
+		var hero_title := Global.get_hero_name(Global.get_inspected_hero()) if get_node_or_null("/root/Global") else "Hero"
 		if is_edit_phase:
-			splbl.text = "Class: %s | Skill Points: %d (Edit Mode)" % [cls.capitalize(), temp_sp]
+			splbl.text = "%s (%s) | Skill Points: %d (Edit Mode)" % [hero_title, cls.capitalize(), temp_sp]
 		else:
-			splbl.text = "Class: %s | Skill Points: %d" % [cls.capitalize(), temp_sp]
+			splbl.text = "%s (%s) | Skill Points: %d" % [hero_title, cls.capitalize(), temp_sp]
 		
 	for c in tree_container.get_children():
 		c.queue_free()
@@ -365,11 +416,19 @@ func _on_confirm():
 	Global.unlocked_skills = temp_unlocked_skills.duplicate()
 	is_edit_phase = false
 	
-	if player_ref and player_ref.has_method("recalculate_stats"):
-		player_ref.recalculate_stats()
-	var hud = get_node_or_null("/root/PlayerHUD")
-	if hud and hud.has_method("update_class_ui"):
-		hud.update_class_ui()
+	if Global.is_inspecting_partner():
+		Global.sync_active_to_party(null)
+		for ally in get_tree().get_nodes_in_group("Ally"):
+			if ally.has_method("sync_stats_from_party"):
+				ally.sync_stats_from_party()
+	else:
+		if player_ref and player_ref.has_method("recalculate_stats"):
+			player_ref.recalculate_stats()
+		var hud = get_node_or_null("/root/PlayerHUD")
+		if hud and hud.has_method("update_class_ui"):
+			hud.update_class_ui()
+	if is_instance_valid(party_tabs):
+		party_tabs.refresh()
 		
 	_refresh_skills()
 
@@ -462,7 +521,16 @@ func _update_hud():
 	if hud and hud.has_method("_update_quick_skills"):
 		hud._update_quick_skills()
 
+func _exit_tree():
+	if get_node_or_null("/root/Global") and not _switching_section:
+		if not Global.menu_inspect_hero.is_empty():
+			Global.end_menu_inspect(player_ref)
+		Global.menu_preferred_hero = ""
+
 func _close_menu():
+	if get_node_or_null("/root/Global"):
+		Global.end_menu_inspect(player_ref)
+		Global.menu_preferred_hero = ""
 	get_tree().paused = false
 	queue_free()
 

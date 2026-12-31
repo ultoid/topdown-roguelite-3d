@@ -23,7 +23,7 @@ func _physics_process(delta):
 
 func _on_body_entered(body):
 	# Jika menabrak Player, berikan damage dan hancurkan peluru
-	if body.is_in_group("Player") and body.has_method("take_damage"):
+	if (body.is_in_group("Player") or body.is_in_group("Ally")) and not body.get("is_dead") and body.has_method("take_damage"):
 		body.take_damage(damage, global_position, element, 100.0)
 		queue_free()
 	# Jika menabrak dinding (GridMap / StaticBody3D), peluru hancur

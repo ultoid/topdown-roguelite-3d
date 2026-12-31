@@ -1,11 +1,26 @@
 extends CanvasLayer
 
 var player_ref: Node = null
+var follower_ref: Node = null
 var reward_notifications: VBoxContainer
 var portrait_view: SubViewport
 var portrait_model: Node3D
 var portrait_equipment := {}
+var portrait_hero := ""
 var stat_labels := {}
+var follower_panel: Panel
+var follower_portrait_view: SubViewport
+var follower_portrait_model: Node3D
+var follower_portrait_hero := ""
+var follower_portrait_weapon := ""
+var follower_portrait_secondary := ""
+var follower_name_label: Label
+var follower_level_label: Label
+var follower_hp_bar: ProgressBar
+var follower_hp_label: Label
+var follower_mp_bar: ProgressBar
+var follower_mp_label: Label
+var follower_switch_badge: Label
 
 @onready var health_bar = get_node_or_null("HealthBar")
 @onready var energy_bar = get_node_or_null("EnergyBar")
@@ -145,8 +160,9 @@ func _process(delta):
 			_refresh_portrait()
 			
 	if is_instance_valid(player_ref):
-		if portrait_equipment != Global.equipment:
+		if Global.menu_inspect_hero.is_empty() and (portrait_equipment != Global.equipment or portrait_hero != Global.selected_hero):
 			_refresh_portrait()
+		_update_follower_hud()
 		if dash_cooldown_rect:
 			var dash_lbl = dash_cooldown_rect.get_parent().get_node_or_null("CdText")
 			if not dash_lbl:
@@ -405,7 +421,9 @@ func update_class_ui():
 				class_level_label.text = "No Class"
 			return
 			
-		if class_label: class_label.text = cls.capitalize()
+		if class_label:
+			var hero_name := Global.get_hero_name() if Global.has_method("get_hero_name") else ""
+			class_label.text = ("%s · %s" % [hero_name, cls.capitalize()]) if not hero_name.is_empty() else cls.capitalize()
 		if class_exp_bar:
 			class_exp_bar.max_value = Global.class_max_exp[cls]
 			class_exp_bar.value = Global.class_exp[cls]
@@ -482,8 +500,109 @@ func _build_hud_layout() -> void:
 		label.add_theme_constant_override("outline_size", 2)
 		bar.add_child(label)
 		stat_labels[entry[1]] = label
-	$StatusIconManager.offset_top = 120
-	$StatusIconManager.offset_bottom = 170
+	$StatusIconManager.offset_top = 204
+	$StatusIconManager.offset_bottom = 254
+	follower_panel = Panel.new()
+	follower_panel.name = "FollowerFrame"
+	follower_panel.offset_left = 12
+	follower_panel.offset_top = 117
+	follower_panel.offset_right = 322
+	follower_panel.offset_bottom = 197
+	follower_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	follower_panel.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	follower_panel.add_theme_stylebox_override("panel", _panel_style(dark, Color(0.42, 0.56, 0.62, 0.85), 8))
+	follower_panel.gui_input.connect(_on_follower_frame_gui_input)
+	follower_panel.visible = false
+	add_child(follower_panel)
+
+	var f_portrait := SubViewportContainer.new()
+	f_portrait.name = "FollowerPortrait"
+	f_portrait.position = Vector2(6, 7)
+	f_portrait.size = Vector2(58, 66)
+	f_portrait.stretch = true
+	f_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	follower_panel.add_child(f_portrait)
+
+	follower_portrait_view = SubViewport.new()
+	follower_portrait_view.size = Vector2i(144, 160)
+	follower_portrait_view.own_world_3d = true
+	follower_portrait_view.transparent_bg = true
+	follower_portrait_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	f_portrait.add_child(follower_portrait_view)
+
+	var f_light := DirectionalLight3D.new()
+	f_light.rotation_degrees = Vector3(-25, -25, 0)
+	f_light.light_energy = 1.5
+	follower_portrait_view.add_child(f_light)
+
+	var f_cam := Camera3D.new()
+	f_cam.fov = 28.0
+	follower_portrait_view.add_child(f_cam)
+	f_cam.look_at_from_position(Vector3(0, 1.52, 2.4), Vector3(0, 1.42, 0), Vector3.UP)
+	f_cam.current = true
+
+	follower_name_label = Label.new()
+	follower_name_label.position = Vector2(72, 6)
+	follower_name_label.size = Vector2(142, 18)
+	follower_name_label.add_theme_font_size_override("font_size", 12)
+	follower_name_label.add_theme_color_override("font_color", Color(0.95, 0.90, 0.78))
+	follower_name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	follower_panel.add_child(follower_name_label)
+
+	follower_level_label = Label.new()
+	follower_level_label.position = Vector2(214, 6)
+	follower_level_label.size = Vector2(44, 18)
+	follower_level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	follower_level_label.add_theme_font_size_override("font_size", 12)
+	follower_level_label.add_theme_color_override("font_color", Color(0.86, 0.88, 0.92))
+	follower_level_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	follower_panel.add_child(follower_level_label)
+
+	follower_switch_badge = Label.new()
+	follower_switch_badge.text = "[Tab]"
+	follower_switch_badge.position = Vector2(262, 6)
+	follower_switch_badge.size = Vector2(42, 18)
+	follower_switch_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	follower_switch_badge.add_theme_font_size_override("font_size", 11)
+	follower_switch_badge.add_theme_color_override("font_color", Color(0.55, 0.90, 0.98))
+	follower_switch_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	follower_panel.add_child(follower_switch_badge)
+
+	follower_hp_bar = ProgressBar.new()
+	follower_hp_bar.position = Vector2(72, 29)
+	follower_hp_bar.size = Vector2(228, 17)
+	follower_hp_bar.show_percentage = false
+	follower_hp_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	follower_hp_bar.add_theme_stylebox_override("background", _panel_style(Color(0.04, 0.04, 0.05, 0.95), gold, 3))
+	follower_hp_bar.add_theme_stylebox_override("fill", _panel_style(Color(0.18, 0.62, 0.36), Color(0.32, 0.78, 0.48), 3))
+	follower_panel.add_child(follower_hp_bar)
+
+	follower_hp_label = Label.new()
+	follower_hp_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	follower_hp_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	follower_hp_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	follower_hp_label.add_theme_font_size_override("font_size", 10)
+	follower_hp_label.add_theme_constant_override("outline_size", 2)
+	follower_hp_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	follower_hp_bar.add_child(follower_hp_label)
+
+	follower_mp_bar = ProgressBar.new()
+	follower_mp_bar.position = Vector2(72, 51)
+	follower_mp_bar.size = Vector2(228, 15)
+	follower_mp_bar.show_percentage = false
+	follower_mp_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	follower_mp_bar.add_theme_stylebox_override("background", _panel_style(Color(0.04, 0.04, 0.05, 0.95), gold, 3))
+	follower_mp_bar.add_theme_stylebox_override("fill", _panel_style(Color(0.16, 0.37, 0.72), Color(0.28, 0.52, 0.88), 3))
+	follower_panel.add_child(follower_mp_bar)
+
+	follower_mp_label = Label.new()
+	follower_mp_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	follower_mp_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	follower_mp_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	follower_mp_label.add_theme_font_size_override("font_size", 10)
+	follower_mp_label.add_theme_constant_override("outline_size", 2)
+	follower_mp_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	follower_mp_bar.add_child(follower_mp_label)
 	for i in range(8):
 		var slot: Panel = get_node("SkillSlot%d" % i)
 		var x := -287.0 + i * 45.0 if i < 4 else 112.0 + (i - 4) * 45.0
@@ -508,6 +627,81 @@ func _build_hud_layout() -> void:
 			label.add_theme_font_size_override("font_size", 11)
 			label.add_theme_constant_override("outline_size", 2)
 
+func _on_follower_frame_gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		if is_instance_valid(player_ref) and player_ref.has_method("switch_character"):
+			player_ref.switch_character()
+
+func _update_follower_hud() -> void:
+	if not is_instance_valid(follower_panel):
+		return
+	if not is_instance_valid(follower_ref):
+		var allies := get_tree().get_nodes_in_group("Ally")
+		follower_ref = allies[0] if not allies.is_empty() else null
+	if not is_instance_valid(follower_ref):
+		follower_panel.visible = false
+		return
+	follower_panel.visible = true
+	var f_hero: String = str(follower_ref.get("hero_id")) if follower_ref.get("hero_id") != null else ""
+	var f_weapon: String = str(follower_ref.get("equipped_weapon_id")) if follower_ref.get("equipped_weapon_id") != null else ""
+	var f_secondary: String = str(follower_ref.get("equipped_secondary_id")) if follower_ref.get("equipped_secondary_id") != null else ""
+	if f_hero != follower_portrait_hero or f_weapon != follower_portrait_weapon or f_secondary != follower_portrait_secondary:
+		_refresh_follower_portrait()
+	var ally_name: String = str(follower_ref.get("display_name")) if follower_ref.get("display_name") != null else "Partner"
+	var ally_cls: String = str(follower_ref.get("current_class")).capitalize() if follower_ref.get("current_class") != null else ""
+	var ally_lvl: int = int(follower_ref.get("level")) if follower_ref.get("level") != null else 1
+	follower_name_label.text = "%s · %s" % [ally_name, ally_cls] if not ally_cls.is_empty() else ally_name
+	follower_level_label.text = "Lv.%d" % ally_lvl
+	var downed: bool = follower_ref.get("is_downed") == true
+	var f_port_node := follower_panel.get_node_or_null("FollowerPortrait") as Control
+	if f_port_node:
+		f_port_node.modulate = Color(0.55, 0.55, 0.55, 0.85) if downed else Color.WHITE
+	if downed:
+		var revive_left: float = float(follower_ref.get("revive_timer"))
+		follower_hp_bar.max_value = maxf(1.0, float(follower_ref.get("max_health")))
+		follower_hp_bar.value = 0.0
+		follower_hp_label.text = "PINGSAN (%.0fd)" % ceilf(revive_left)
+	else:
+		var cur_hp: int = int(follower_ref.get("current_health"))
+		var max_hp: int = maxi(1, int(follower_ref.get("max_health")))
+		follower_hp_bar.max_value = max_hp
+		follower_hp_bar.value = cur_hp
+		follower_hp_label.text = "HP %d / %d" % [cur_hp, max_hp]
+	var cur_mp: int = int(follower_ref.get("current_mana")) if follower_ref.get("current_mana") != null else 0
+	var max_mp: int = maxi(1, int(follower_ref.get("max_mana")) if follower_ref.get("max_mana") != null else 1)
+	follower_mp_bar.max_value = max_mp
+	follower_mp_bar.value = cur_mp
+	follower_mp_label.text = "MP %d / %d" % [cur_mp, max_mp]
+
+func _refresh_follower_portrait() -> void:
+	if not is_instance_valid(follower_ref) or not is_instance_valid(follower_portrait_view):
+		return
+	var f_hero: String = str(follower_ref.get("hero_id")) if follower_ref.get("hero_id") != null else "cassian"
+	var f_weapon: String = str(follower_ref.get("equipped_weapon_id")) if follower_ref.get("equipped_weapon_id") != null else ""
+	var f_secondary: String = str(follower_ref.get("equipped_secondary_id")) if follower_ref.get("equipped_secondary_id") != null else ""
+	follower_portrait_hero = f_hero
+	follower_portrait_weapon = f_weapon
+	follower_portrait_secondary = f_secondary
+	if is_instance_valid(follower_portrait_model):
+		follower_portrait_model.queue_free()
+	var visual_path := Global.get_hero_visual_path(f_hero) if Global.has_method("get_hero_visual_path") else "res://Scenes/Entities/Player/cassian_visual.tscn"
+	follower_portrait_model = load(visual_path).instantiate() as Node3D
+	var source := follower_ref.get_node_or_null("Visual") as Node3D
+	if source:
+		_sync_portrait_visibility(source, follower_portrait_model)
+	follower_portrait_model.rotation = Vector3.ZERO
+	follower_portrait_model.position = Vector3.ZERO
+	_disable_portrait_scripts(follower_portrait_model)
+	follower_portrait_view.add_child(follower_portrait_model)
+	var animation := follower_portrait_model.get_node_or_null("AnimationPlayer") as AnimationPlayer
+	if animation and animation.has_animation("base/idle"):
+		var library := AnimationLibrary.new()
+		var idle := animation.get_animation("base/idle").duplicate() as Animation
+		idle.loop_mode = Animation.LOOP_LINEAR
+		library.add_animation("idle", idle)
+		animation.add_animation_library("portrait", library)
+		animation.play("portrait/idle")
+
 func _refresh_portrait() -> void:
 	if not is_instance_valid(player_ref) or not is_instance_valid(portrait_view):
 		return
@@ -517,7 +711,9 @@ func _refresh_portrait() -> void:
 	if is_instance_valid(portrait_model):
 		portrait_model.queue_free()
 	portrait_equipment = Global.equipment.duplicate(true)
-	portrait_model = preload("res://Scenes/Entities/Player/cassian_visual.tscn").instantiate() as Node3D
+	portrait_hero = Global.selected_hero
+	var visual_path := Global.get_hero_visual_path(portrait_hero) if Global.has_method("get_hero_visual_path") else "res://Scenes/Entities/Player/cassian_visual.tscn"
+	portrait_model = load(visual_path).instantiate() as Node3D
 	_sync_portrait_visibility(source, portrait_model)
 	portrait_model.rotation = Vector3.ZERO
 	portrait_model.position = Vector3.ZERO

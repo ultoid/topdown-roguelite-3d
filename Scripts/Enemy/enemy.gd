@@ -19,6 +19,7 @@ var is_chasing: bool = false
 var current_health: int
 var is_dead := false
 var player: Node3D = null
+var combat_target: Node3D = null
 var knockback_velocity: Vector3 = Vector3.ZERO
 var attack_cooldown: float = 1.5
 var spawn_position: Vector3 = Vector3.ZERO
@@ -100,7 +101,8 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.x = 0.0
 		velocity.z = 0.0
-		if can_move and is_instance_valid(player) and not player.is_dead:
+		combat_target = Detection.choose_target(self, player)
+		if can_move and is_instance_valid(combat_target):
 			hit_this_frame = _update_combat_movement(delta)
 		elif attack_state == "lunging":
 			_start_retreat()
@@ -111,41 +113,47 @@ func _physics_process(delta: float) -> void:
 		velocity.y = 0.0
 	move_and_slide()
 
-	if hit_this_frame:
-		var to_player := player.global_position - global_position
-		var direction := Vector3(to_player.x, 0.0, to_player.z)
-		if to_player.length() <= ATTACK_REACH + player_radius and (
+	if hit_this_frame and Detection.is_valid_combatant(combat_target):
+		var to_target := combat_target.global_position - global_position
+		var direction := Vector3(to_target.x, 0.0, to_target.z)
+		if to_target.length() <= ATTACK_REACH + player_radius and (
 			direction.is_zero_approx() or lunge_direction.dot(direction.normalized()) >= 0.5
-		) and _has_clear_swing():
-			player.take_damage(damage, global_position, element)
+		) and _has_clear_swing(combat_target):
+			combat_target.take_damage(damage, global_position, element)
 
 	_update_animation(can_move and not pushed)
 
-func _has_clear_swing() -> bool:
+func _has_clear_swing(target: Node3D = combat_target) -> bool:
+	if not is_instance_valid(target):
+		return false
 	# Check the swing at torso height and ignore the two combatants' own bodies.
 	var height := Vector3.UP * 0.8
+	var exclude: Array[RID] = [get_rid()]
+	if target is CollisionObject3D:
+		exclude.append(target.get_rid())
 	var ray := PhysicsRayQueryParameters3D.create(
-		global_position + height, player.global_position + height, 1,
-		[get_rid(), player.get_rid()]
+		global_position + height, target.global_position + height, 1,
+		exclude
 	)
 	return get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
 func _update_combat_movement(delta: float) -> bool:
-	var to_player := player.global_position - global_position
+	var target := combat_target
+	var to_player := target.global_position - global_position
 	var distance := to_player.length()
 	var player_direction := Vector3(to_player.x, 0.0, to_player.z).normalized()
 	var actual_chase_radius := chase_radius
 	if status_manager and status_manager.has_effect("blind"):
 		actual_chase_radius *= 0.2
-	if Detection.is_taunted_by(self, player):
+	if Detection.is_taunted_by(self, target):
 		is_chasing = true
-	elif not Detection.within_leash(self, player, spawn_position, leash_radius) or (player.get("status_manager") and player.status_manager.has_effect("shadow_walk")):
+	elif not Detection.within_leash(self, target, spawn_position, leash_radius) or (target.get("status_manager") and target.status_manager.has_effect("shadow_walk")):
 		is_chasing = false
 	elif is_chasing:
 		is_chasing = distance < maxf(lose_interest_radius, alert_distance)
 	else:
 		alert_distance = 0.0
-		is_chasing = distance <= actual_chase_radius and Detection.can_see(self, player)
+		is_chasing = distance <= actual_chase_radius and Detection.can_see(self, target)
 
 	var move_speed := speed
 	var can_attack := not status_manager or status_manager.can_attack()

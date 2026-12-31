@@ -1,56 +1,62 @@
 # Nusvanir: Tales of The Dark Time
 
-Action RPG 3D dengan kamera top-down, dibuat dengan Godot. Mainkan Cassian, siapkan perlengkapan di Desa Rimbun, jelajahi dungeon, lalu hadapi Minotaur.
+Action RPG 3D dengan kamera top-down, dibuat dengan Godot. Pilih **Hector** atau **Cassian** di hadapan Kastil Avalerion, bertualang berdua sebagai party aktif di Desa Rimbun, jelajahi dungeon, lalu hadapi Minotaur.
 
-![Desa Rimbun dengan rumah modular, jalan tanah, dan gua di kaki bukit](media/screenshots/desa-rimbun.webp)
+![Layar Character Select dengan Cassian, Hector, dan Kastil Avalerion 3D](media/screenshots/character-select.png)
 
-## Checkpoint Hector · 31 Desember 2026
+## Checkpoint Party 2 Karakter & Character Select · 31 Desember 2026
 
-**Hector hadir sebagai NPC di Desa Rimbun** dengan zirah Paladin dari masa Prologue. Dari titik awal Cassian, berjalan ke sisi kanan jalan menuju Sheila. Dekati Hector dan tekan **Q** untuk berbicara.
+**Hector dan Cassian kini dapat dimainkan berdua dalam satu party.** Saat memilih **New Game**, pemain masuk ke layar [Character Select](Scenes/UI/character_select.tscn) berlatar [Kastil Avalerion 3D low-poly](Scripts/UI/avalerion_castle_3d.gd) untuk memilih hero utama. Partner otomatis mengikuti sebagai [AI Follower](Scripts/Player/companion_follower.gd) yang ikut bertarung, dan kontrol dapat ditukar kapan saja dengan tombol **Tab** atau klik kartu partner di Dual 3D HUD.
 
-[Scene Hector](Scenes/Entities/NPCs/hector.tscn) memakai rig 24 tulang dengan tiga model terpisah. [Tubuh Hector](Assets/Models/NPC/Hector/hector_body.scn) mengikuti `GeneralSkeleton`. [Silver Sword](Assets/Models/Weapons/SilverSword/silver_sword.res) terpasang di tangan kanan dan [Silver Shield](Assets/Models/Weapons/SilverShield/silver_shield.res) di tangan kiri.
+- **Party RPG Menu terpadu** ([`party_tab_bar.gd`](Scripts/UI/party_tab_bar.gd), [`character_menu.gd`](Scripts/UI/character_menu.gd), [`shop_menu.gd`](Scripts/UI/shop_menu.gd)) mendukung pengaturan equipment, stat, dan skill untuk kedua karakter secara langsung dengan **shared inventory** bersama serta preview 3D interaktif (putar 360° & zoom).
+- **Silver Sword** dan **Silver Shield** dipisahkan menjadi item equipment mandiri, sedangkan **Practice Sword** kembali memakai model awalnya (`w021.fbx`).
+- **Pose idle staff** ([`staff_animations.tres`](Assets/Models/Player/Luneth/staff_animations.tres)) dan genggaman [Elder Tree Staff](Assets/Models/Player/Cassian/cassian_staff.tscn) diperbarui lengkap dengan [aura energi cahaya bergerak](Scripts/Skills/staff_magic_aura.gd) di tangan kiri yang aktif khusus saat idle.
 
-NPC memakai [idle `anim0`](Assets/Models/NPC/Hector/hector_idle.res) dari Luneth Knight (`j109`). Saat Hector menjadi karakter playable, gunakan animasi yang sudah tersedia di proyek. [Sumber Blender](Design/Hector/hector.blend) dan [referensi Paladin](Design/Hector/ref/Avalerion_Hector_Paladin.png) ada di folder desain.
-
-[Lihat Hector di Desa Rimbun](media/screenshots/hector-desa-rimbun.webp)
+[Lihat Cassian dengan pose idle staff & aura cahaya](media/screenshots/cassian-elder-tree-staff.png) · [Catatan lengkap 31 Desember 2026](Change%20Log/2026-12-31.md)
 
 ## Checkpoint Cassian · 30 Desember 2026
 
-**Model Cassian v10 dikunci** sebagai acuan visual pemain. [Scene pemain](Scenes/Entities/player.tscn) dan potret HUD memakai [model Cassian](Scenes/Entities/Player/cassian_visual.tscn) dengan rig 24 tulang dan 22 klip animasi asli Luneth. Jubah mengikuti langkah kaki, tekstur memakai Nearest, dan **Elder Tree Staff** muncul di tangan kanan saat dipasang. ID `practice_staff` tetap dipakai untuk save lama.
+**Model Cassian v10 dikunci** sebagai acuan visual pemain bersama [model Hector playable](Scenes/Entities/Player/hector_visual.tscn). Keduanya memakai rig 24 tulang berbasis `GeneralSkeleton`, tekstur Nearest, dan 22+ klip animasi gerak serta tempur.
 
-[Lihat Cassian dengan Elder Tree Staff](media/screenshots/cassian-elder-tree-staff.png) · [Catatan desain Cassian](Design/Cassian/implementation.md)
+[Catatan desain Cassian](Design/Cassian/implementation.md) · [Sumber model Hector](Design/Hector/hector.blend)
 
 ## Fitur
 
-- **Combat real-time** dengan pedang, longbow, staff, dan roll untuk menghindari serangan.
-- **Pergantian class** antara Fighter, Apprentice, dan Scout lewat Tetua Jati.
-- **Desa Rimbun** dengan dialog NPC, penginapan, toko, dan checkpoint bersama Aria.
+- **Character Select 3D** bergaya RPG aksi dengan pilihan Hector (Paladin · Fighter) dan Cassian (Priest · Apprentice) berlatar Kastil Avalerion.
+- **Party 2 Karakter Real-Time**: tukar kontrol karakter secara instan (`Tab`), AI partner melee/ranged dengan HP/MP sendiri dan status pingsan/revive, serta Dual 3D HUD.
+- **Party RPG Menu & Shared Inventory**: edit status, equipment, dan skill kedua hero dari satu menu terpadu dengan tas bersama dan preview karakter 3D yang dapat diputar.
+- **Combat real-time** dengan pedang & perisai, longbow, staff, skill class, dan roll/dash.
+- **Desa Rimbun** dengan dialog NPC, penginapan, toko party, pergantian class lewat Tetua Jati, dan checkpoint bersama Aria.
 - **Dungeon yang bisa diulang** dengan Goblin, Spear Goblin, Witch, dan boss Minotaur.
 - **Home Editor** untuk merakit bangunan modular dan menyimpannya sebagai scene Godot.
 
 ## Cara menjalankan
 
 1. Buka [`project.godot`](project.godot) dengan **Godot 4.8 .NET** dan **.NET 10 SDK**. Proyek memakai renderer Forward+.
-2. Tekan **F5**, lalu pilih **New Game**.
+2. Tekan **F5**, pilih **New Game**, lalu pilih **Hector** atau **Cassian**.
 3. Untuk menjalankan Home Editor, buka [`home_editor.tscn`](Scenes/DevTools/home_editor.tscn) dan tekan **F6**.
 
-**Kontrol bawaan** · **WASD** bergerak, **Shift** berlari, **Space** lompat atau roll, **klik kiri** serangan dasar, **klik kanan** serangan berat, **Q** interaksi, **F10** pengaturan kontrol.
+**Kontrol bawaan** · **WASD** bergerak, **Shift** berlari, **Space** lompat atau roll, **Tab** tukar karakter aktif/partner, **klik kiri** serangan dasar, **klik kanan** serangan berat, **Q** interaksi, **C / B / K** buka Party Menu (Status, Inventory, Skill), **F10** pengaturan kontrol.
 
 ## Rencana berikutnya
 
-1. Uji **Hector** bersama Cassian dari kamera permainan sebelum menambahkan peran Hector dalam pertarungan.
-2. Tambahkan **musuh dari Bestiary Nusvanir** dengan pola serangan yang bisa dibaca dan direspons pemain.
-3. Bangun **greybox dari awal sampai akhir game**. Gunakan aset dan tekstur sementara untuk menguji alur cerita, eksplorasi, pertarungan, perkembangan karakter, dan akhir permainan.
+1. Sempurnakan **battle system** termasuk skill AI untuk follower serta feedback hit/telegraph musuh.
+2. Tambahkan **musuh dari Bestiary Nusvanir** dengan pola serangan yang terbaca dan menantang untuk party 2 karakter.
+3. Lanjutkan **greybox peta dan alur cerita** dari awal hingga akhir permainan untuk playtest menyeluruh.
 
 [Cakupan dan kriteria playtest](Docs/ROADMAP.md)
 
 ## Screenshot
 
-| Pertarungan Minotaur | Dialog NPC |
+| Gameplay Party & Dual 3D HUD | Party RPG Menu & Preview 3D |
 | --- | --- |
-| ![Pertarungan Minotaur di ruang boss](media/screenshots/minotaur.webp) | ![Kamera dialog dari belakang bahu pemain saat berbicara dengan Damar](media/screenshots/dialog-npc.webp) |
-| **Pergantian class** | **Home Editor** |
-| ![Tetua Jati menawarkan pilihan Fighter, Apprentice, dan Scout](media/screenshots/pilihan-class.webp) | ![Home Editor dengan rumah 4×4, katalog modul, dan pengaturan posisi](media/screenshots/home-editor.webp) |
+| ![Cassian dan Hector bertualang bersama di Desa Rimbun dengan Dual 3D HUD](media/screenshots/party-gameplay.png) | ![Menu Party dengan daftar anggota di kiri dan preview 3D Cassian](media/screenshots/party-menu.png) |
+| **Desa Rimbun** | **Pertarungan Minotaur** |
+| ![Desa Rimbun dengan rumah modular, jalan tanah, dan gua di kaki bukit](media/screenshots/desa-rimbun.webp) | ![Pertarungan Minotaur di ruang boss](media/screenshots/minotaur.webp) |
+| **Dialog NPC** | **Pergantian class** |
+| ![Kamera dialog dari belakang bahu pemain saat berbicara dengan Damar](media/screenshots/dialog-npc.webp) | ![Tetua Jati menawarkan pilihan Fighter, Apprentice, dan Scout](media/screenshots/pilihan-class.webp) |
+| **Home Editor** | **Cassian · Elder Tree Staff** |
+| ![Home Editor dengan rumah 4×4, katalog modul, dan pengaturan posisi](media/screenshots/home-editor.webp) | ![Cassian memegang Elder Tree Staff dengan aura energi cahaya](media/screenshots/cassian-elder-tree-staff.png) |
 
 ## Dokumentasi
 

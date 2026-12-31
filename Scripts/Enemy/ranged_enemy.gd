@@ -37,6 +37,7 @@ var throw_target := Vector3.ZERO
 var release_time := 0.0
 
 var player: Node3D
+var combat_target: Node3D
 
 @onready var sprite: Node3D = $Visuals
 @onready var animation_player: AnimationPlayer = $Visuals/Leprechaun/AnimationPlayer
@@ -90,7 +91,8 @@ func _physics_process(delta: float) -> void:
 		velocity.x = 0.0
 		velocity.z = 0.0
 
-	var has_target: bool = is_instance_valid(player) and not player.is_dead
+	combat_target = Detection.choose_target(self, player)
+	var has_target: bool = is_instance_valid(combat_target)
 	if throwing and (pushed or not can_attack or not has_target):
 		_finish_throw()
 	if not pushed and not throwing and current_health > 0:
@@ -109,21 +111,22 @@ func _physics_process(delta: float) -> void:
 
 func _update_position(can_move: bool, can_attack: bool, has_target: bool) -> void:
 	if has_target:
-		var offset := player.global_position - global_position
+		var target := combat_target
+		var offset := target.global_position - global_position
 		var target_distance := offset.length()
 		var forward := Vector3(offset.x, 0.0, offset.z).normalized()
 		var aggro_range := chase_radius
 		if status_manager and status_manager.has_effect("blind"):
 			aggro_range *= 0.2
-		if Detection.is_taunted_by(self, player):
+		if Detection.is_taunted_by(self, target):
 			is_chasing = true
-		elif not Detection.within_leash(self, player, spawn_position, leash_radius) or (player.get("status_manager") and player.status_manager.has_effect("shadow_walk")):
+		elif not Detection.within_leash(self, target, spawn_position, leash_radius) or (target.get("status_manager") and target.status_manager.has_effect("shadow_walk")):
 			is_chasing = false
 		elif is_chasing:
 			is_chasing = target_distance <= maxf(lose_interest_radius, alert_distance)
 		else:
 			alert_distance = 0.0
-			is_chasing = target_distance <= aggro_range and Detection.can_see(self, player)
+			is_chasing = target_distance <= aggro_range and Detection.can_see(self, target)
 
 		if is_chasing:
 			_face_direction(forward)
@@ -155,8 +158,9 @@ func _face_direction(direction: Vector3) -> void:
 		sprite.look_at(sprite.global_position + direction, Vector3.UP)
 
 func _start_throw() -> void:
-	var collider := player.get_node_or_null("CollisionShape3D") as CollisionShape3D
-	throw_target = player.global_position.lerp(collider.global_position, 0.6) if collider else player.global_position + Vector3.UP * 0.85
+	var target := combat_target if is_instance_valid(combat_target) else player
+	var collider := target.get_node_or_null("CollisionShape3D") as CollisionShape3D
+	throw_target = target.global_position.lerp(collider.global_position, 0.6) if collider else target.global_position + Vector3.UP * 0.85
 	var attack_speed := status_manager.get_attack_speed_multiplier() if status_manager else 1.0
 	shoot_timer = 2.0 / attack_speed
 	throwing = true

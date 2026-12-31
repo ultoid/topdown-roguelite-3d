@@ -4,7 +4,7 @@ const CONFIG_PATH := "user://control_settings.cfg"
 const LABELS := {
 	"move_up": "Maju", "move_down": "Mundur", "move_left": "Kiri", "move_right": "Kanan",
 	"run": "Lari", "jump": "Lompat / roll", "basic_attack": "Serangan dasar", "charge_attack": "Serangan berat",
-	"toggle_target_lock": "Target lock"
+	"toggle_target_lock": "Target lock", "switch_character": "Ganti karakter"
 }
 
 var panel: Control

@@ -1,5 +1,9 @@
 # Rencana pengembangan Nusvanir
 
+## Checkpoint · 31 Desember 2026
+
+Horizontal slice awal untuk **Character Select 3D** (berlatar Kastil Avalerion low-poly) dan **sistem party 2 karakter** ([Hector](../Scenes/Entities/Player/hector_visual.tscn) & [Cassian](../Scenes/Entities/Player/cassian_visual.tscn)) sudah berjalan end-to-end. Pemain dapat memilih hero pembuka, bertukar kontrol secara langsung (`Tab`), dibantu AI follower saat bertarung, mengatur kedua hero lewat Party Menu dengan shared inventory, serta menyimpan dan memuat progres party.
+
 ## Checkpoint · 30 Desember 2026
 
 [Cassian v10](../Scenes/Entities/Player/cassian_visual.tscn) sudah menjadi pemain utama. Bentuk, pakaian, warna, dan aksesori dikunci untuk tahap berikutnya. Gunakan model ini sebagai acuan skala dan keterbacaan karakter dari kamera top-down.
