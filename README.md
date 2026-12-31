@@ -26,7 +26,7 @@ Action RPG 3D dengan kamera top-down, dibuat dengan Godot. Pilih **Hector** atau
 - **Party 2 Karakter Real-Time**: tukar kontrol karakter secara instan (`Tab`), AI partner melee/ranged dengan HP/MP sendiri dan status pingsan/revive, serta Dual 3D HUD.
 - **Party RPG Menu & Shared Inventory**: edit status, equipment, dan skill kedua hero dari satu menu terpadu dengan tas bersama dan preview karakter 3D yang dapat diputar.
 - **Combat real-time** dengan pedang & perisai, longbow, staff, skill class, dan roll/dash.
-- **Desa Rimbun** dengan dialog NPC, penginapan, toko party, pergantian class lewat Tetua Jati, dan checkpoint bersama Aria.
+- **Desa Rimbun** dengan dialog NPC, penginapan, toko party, pergantian class lewat Elder Marcus, dan checkpoint bersama Aria.
 - **Dungeon yang bisa diulang** dengan Goblin, Spear Goblin, Witch, dan boss Minotaur.
 - **Home Editor** untuk merakit bangunan modular dan menyimpannya sebagai scene Godot.
 
@@ -52,9 +52,9 @@ Action RPG 3D dengan kamera top-down, dibuat dengan Godot. Pilih **Hector** atau
 | --- | --- |
 | ![Cassian dan Hector bertualang bersama di Desa Rimbun dengan Dual 3D HUD](media/screenshots/party-gameplay.png) | ![Menu Party dengan daftar anggota di kiri dan preview 3D Cassian](media/screenshots/party-menu.png) |
 | **Desa Rimbun** | **Pertarungan Minotaur** |
-| ![Desa Rimbun dengan rumah modular, jalan tanah, dan gua di kaki bukit](media/screenshots/desa-rimbun.webp) | ![Pertarungan Minotaur di ruang boss](media/screenshots/minotaur.webp) |
+| ![Desa Rimbun dengan rumah modular, jalan tanah, Hector & Cassian, dan gua di kaki bukit](media/screenshots/desa-rimbun.png) | ![Pertarungan Minotaur bersama Hector dan Cassian dengan Dual 3D HUD](media/screenshots/minotaur.png) |
 | **Dialog NPC** | **Pergantian class** |
-| ![Kamera dialog dari belakang bahu pemain saat berbicara dengan Damar](media/screenshots/dialog-npc.webp) | ![Tetua Jati menawarkan pilihan Fighter, Apprentice, dan Scout](media/screenshots/pilihan-class.webp) |
+| ![Kamera dialog dari belakang bahu Cassian saat berbicara dengan Dickson](media/screenshots/dialog-npc.png) | ![Elder Marcus menawarkan pilihan Fighter, Apprentice, dan Scout](media/screenshots/pilihan-class.png) |
 | **Home Editor** | **Cassian · Elder Tree Staff** |
 | ![Home Editor dengan rumah 4×4, katalog modul, dan pengaturan posisi](media/screenshots/home-editor.webp) | ![Cassian memegang Elder Tree Staff dengan aura energi cahaya](media/screenshots/cassian-elder-tree-staff.png) |
 
