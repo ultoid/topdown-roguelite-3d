@@ -4,6 +4,16 @@ Action RPG 3D dengan kamera top-down, dibuat dengan Godot. Pilih **Hector** atau
 
 ![Layar Character Select dengan Cassian, Hector, dan Kastil Avalerion 3D](media/screenshots/character-select.png)
 
+## Checkpoint Revamp Skill Fighter · 1 Januari 2027
+
+Seluruh tujuh skill aktif Fighter (`cyclone_sweep`, `fatal_blow`, `impact_wave`, `endure`, `provoke`, `fatal_smash`, dan `implosion`) kini selesai direvamp dengan animasi penuh untuk Hector dan Cassian, VFX 3D, serta audit otomatis.
+
+- **Fatal Smash** ([`fatal_smash.tres`](Assets/Models/Animation/Sword/fatal_smash.tres), [`fatal_smash_target_indicator.gd`](Scripts/Skills/fatal_smash_target_indicator.gd), [`fatal_smash_vfx.gd`](Scripts/Skills/fatal_smash_vfx.gd)) memakai targeting lokasi berbasis kursor dalam `5 m` dengan slow-motion `0,25x`, indikator dua zona (`4 m` luar dan `1,4 m` inti) plus busur lompatan, damage yang membesar mendekati pusat hentakan, lontaran parabola musuh, serta retakan dan serpihan area.
+- **Implosion** ([`implosion.tres`](Assets/Models/Animation/Sword/implosion.tres), [`implosion_vfx.gd`](Scripts/Skills/implosion_vfx.gd)) menyedot musuh dalam `5 m` ke cincin rapat `1,35 m` di sekeliling karakter dengan benang energi dan pusaran biru-emas, lalu melompat dan menghentak tanah untuk damage ringan serta `stun 2,5` detik.
+- Memperbaiki pembacaan nilai float `aoe_radiuses`/`ranges` di [`skill_data.gd`](Scripts/Skills/skill_data.gd) dan durasi `stun` di [`status_effect_manager.gd`](Scripts/System/status_effect_manager.gd).
+
+[Catatan lengkap 1 Januari 2027](Change%20Log/2027-01-01.md)
+
 ## Checkpoint Party 2 Karakter & Character Select · 31 Desember 2026
 
 **Hector dan Cassian kini dapat dimainkan berdua dalam satu party.** Saat memilih **New Game**, pemain masuk ke layar [Character Select](Scenes/UI/character_select.tscn) berlatar [Kastil Avalerion 3D low-poly](Scripts/UI/avalerion_castle_3d.gd) untuk memilih hero utama. Partner otomatis mengikuti sebagai [AI Follower](Scripts/Player/companion_follower.gd) yang ikut bertarung, dan kontrol dapat ditukar kapan saja dengan tombol **Tab** atau klik kartu partner di Dual 3D HUD.

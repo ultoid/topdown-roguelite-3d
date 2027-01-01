@@ -112,7 +112,7 @@ vframes = 137
 frame = 1151
 script = ExtResource("3_skilldata")
 skill_name = "Fatal Smash"
-description = "Melompat dan menghantam target dengan gaya ledakan memutar."
+description = "Pilih titik hentakan dalam jarak 5 m (waktu melambat saat membidik), lalu melompat menghantam tanah dan melontarkan musuh. Semakin dekat ke pusat, semakin besar damage."
 type = "target_aoe"
 prerequisite_skill = "fatal_blow"
 prerequisite_level = 5
@@ -120,8 +120,8 @@ ep_costs = Array[int]([100])
 cooldowns = Array[float]([30.0])
 damages = Array[int]([400])
 crit_chances = Array[float]([0.8])
-aoe_radiuses = Array[float]([3.0])
-ranges = Array[float]([10.0])
+aoe_radiuses = Array[float]([4.0])
+ranges = Array[float]([5.0])
 
 [node name="endure" type="Sprite2D" parent="Fighter" unique_id=1273097430]
 position = Vector2(-393, 376)
@@ -164,12 +164,14 @@ vframes = 137
 frame = 1150
 script = ExtResource("3_skilldata")
 skill_name = "Implosion"
-description = "Menarik paksa musuh dalam radius ke arah pemain."
+description = "Menyedot musuh dalam radius 5 m ke sekitarmu, lalu melompat dan menghentak tanah untuk memberi damage ringan serta Stun selama 2.5 detik."
 prerequisite_skill = "provoke"
 prerequisite_level = 3
 ep_costs = Array[int]([80])
 cooldowns = Array[float]([40.0])
-aoe_radiuses = Array[float]([1.0])
+damages = Array[int]([60])
+effect_durations = Array[float]([2.5])
+aoe_radiuses = Array[float]([5.0])
 
 [node name="Apprentice" type="Node" parent="." unique_id=2026691991]
 

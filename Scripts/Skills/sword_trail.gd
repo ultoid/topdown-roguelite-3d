@@ -7,6 +7,8 @@ const SWING_WINDOWS := {
 	&"sword_Attack2": [Vector2(0.63, 0.90)],
 	&"sword_Attack3": [Vector2(0.53, 0.86)],
 	&"sword_HeavyAttack": [Vector2(0.07, 0.24), Vector2(0.37, 0.60)],
+	&"FatalSmash": [Vector2(0.28, 0.54)],
+	&"Implosion": [Vector2(0.46, 0.64)],
 }
 
 var playback: AnimationNodeStateMachinePlayback
@@ -39,8 +41,8 @@ func track_blade(hand: BoneAttachment3D, blade_base: Marker3D, blade_tip: Marker
 func _ready() -> void:
 	# Read the current bone pose without waiting for BoneAttachment3D's deferred transform.
 	process_priority = 10
-	if attack_state == &"sword_HeavyAttack":
-		_lifetime = 0.15
+	if attack_state == &"sword_HeavyAttack" or attack_state == &"FatalSmash" or attack_state == &"Implosion":
+		_lifetime = 0.16
 	mesh = _ribbon
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var glow := StandardMaterial3D.new()

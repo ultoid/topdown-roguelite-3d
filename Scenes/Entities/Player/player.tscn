@@ -11,6 +11,8 @@
 [ext_resource type="Script" uid="uid://bgcsa623hp0xw" path="res://Scripts/Player/player_ui_manager.gd" id="99_uimanager"]
 [ext_resource type="AnimationLibrary" path="res://Assets/Models/Player/Luneth/staff_cast_animations.tres" id="staff_cast"]
 [ext_resource type="AnimationLibrary" path="res://Assets/Models/Animation/Sword/provoke.tres" id="provoke"]
+[ext_resource type="AnimationLibrary" path="res://Assets/Models/Animation/Sword/fatal_smash.tres" id="fatal_smash"]
+[ext_resource type="AnimationLibrary" path="res://Assets/Models/Animation/Sword/implosion.tres" id="implosion"]
 
 [sub_resource type="AnimationNodeAnimation" id="CleanIdle"]
 animation = &"base/idle"
@@ -59,6 +61,12 @@ animation = &"cyclone/recovery"
 
 [sub_resource type="AnimationNodeAnimation" id="FatalBlow"]
 animation = &"fatal_blow/strike"
+
+[sub_resource type="AnimationNodeAnimation" id="FatalSmash"]
+animation = &"fatal_smash/slam"
+
+[sub_resource type="AnimationNodeAnimation" id="Implosion"]
+animation = &"implosion/implode"
 
 [sub_resource type="AnimationNodeAnimation" id="ImpactWave"]
 animation = &"impact_wave/slash"
@@ -165,6 +173,10 @@ states/Endure/node = SubResource("Endure")
 states/Endure/position = Vector2(1580, 480)
 states/Provoke/node = SubResource("Provoke")
 states/Provoke/position = Vector2(1780, 480)
+states/FatalSmash/node = SubResource("FatalSmash")
+states/FatalSmash/position = Vector2(1980, 480)
+states/Implosion/node = SubResource("Implosion")
+states/Implosion/position = Vector2(2180, 480)
 states/longbow_Idle/node = SubResource("BowIdle")
 states/longbow_Idle/position = Vector2(180, 620)
 states/longbow_AttackLoad/node = SubResource("BowDraw")
@@ -245,6 +257,8 @@ script = ExtResource("15_43gew")
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
 
 [node name="AnimationPlayer" parent="visual_player" index="1"]
+libraries/fatal_smash = ExtResource("fatal_smash")
+libraries/implosion = ExtResource("implosion")
 libraries/provoke = ExtResource("provoke")
 libraries/staff_cast = ExtResource("staff_cast")
 

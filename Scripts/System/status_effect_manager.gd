@@ -31,8 +31,8 @@ func setup(t: Node3D):
 	
 func _process(delta: float):
 	for effect in active_effects.keys():
-		# Endure and taunt use the same clock as combat and enemy movement.
-		if effect == "endure" or effect == "taunt":
+		# Endure, taunt, and stun use the same physics clock as combat and enemy movement.
+		if effect == "endure" or effect == "taunt" or effect == "stun":
 			continue
 		var data = active_effects[effect]
 		if data.duration > 0:

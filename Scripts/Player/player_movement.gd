@@ -225,17 +225,20 @@ func _physics_process(delta):
 
 
 	
-	# --- FATAL SMASH: gerak karakter ke titik target via smoothstep ---
-	if player.is_smashing:
-		player.smash_elapsed += delta
-		var t = clamp(player.smash_elapsed / player.smash_total_dur, 0.0, 1.0)
-		# Smoothstep: easing in-out natural
-		var s = t * t * (3.0 - 2.0 * t)
-		player.global_position = player.smash_start_pos.lerp(player.smash_target_pos, s)
+	# --- FATAL SMASH / IMPLOSION: gerak lompatan & arc vertikal dihandle oleh PlayerCombat ---
+	if player.is_smashing or player.player_combat.is_fighter_airborne():
+		fall_start_y = player.global_position.y
+		was_on_floor = true
 		player.velocity = Vector3.ZERO
+		return
+
+	if player.is_targeting and player.current_targeting_skill == "fatal_smash":
+		player.velocity.x = 0.0
+		player.velocity.z = 0.0
+		player.velocity.y = current_y_velocity
 		player.move_and_slide()
-		if t >= 1.0:
-			player.is_smashing = false
+		if player.state_machine:
+			player.play_anim("Idle")
 		return
 		
 	if player.player_combat.is_fighter_attack_active():

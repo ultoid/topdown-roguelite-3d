@@ -18,6 +18,8 @@
 
 [ext_resource type="AnimationLibrary" path="res://Assets/Models/Animation/Sword/impact_wave.tres" id="14_impact_wave"]
 [ext_resource type="AnimationLibrary" path="res://Assets/Models/Animation/Sword/endure.tres" id="15_endure"]
+[ext_resource type="AnimationLibrary" path="res://Assets/Models/Animation/Sword/fatal_smash.tres" id="19_fatal_smash"]
+[ext_resource type="AnimationLibrary" path="res://Assets/Models/Animation/Sword/implosion.tres" id="20_implosion"]
 [ext_resource type="ArrayMesh" path="res://Assets/Models/Weapons/SilverSword/silver_sword.res" id="16_silver_sword"]
 [ext_resource type="ArrayMesh" path="res://Assets/Models/Weapons/SilverShield/silver_shield.res" id="17_silver_shield"]
 [ext_resource type="Script" path="res://Scripts/Skills/staff_magic_aura.gd" id="18_magic_aura"]
@@ -145,7 +147,9 @@ libraries/base = ExtResource("2_animations")
 libraries/cyclone = ExtResource("12_cyclone")
 libraries/endure = ExtResource("15_endure")
 libraries/fatal_blow = ExtResource("13_fatal_blow")
+libraries/fatal_smash = ExtResource("19_fatal_smash")
 libraries/impact_wave = ExtResource("14_impact_wave")
+libraries/implosion = ExtResource("20_implosion")
 libraries/staff = ExtResource("9_staff_animations")
 
 [editable path="base_model/GeneralSkeleton/HandAttachment/SwordPivot/Slot_Weapon/Sword"]

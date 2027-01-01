@@ -92,23 +92,25 @@ func _unhandled_input(event):
 	if player.is_targeting:
 		if event is InputEventMouseButton:
 			if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-				player.target_pos = player.get_mouse_3d_pos()
-				if player.current_targeting_skill != "":
-					var skill_db = get_node_or_null("/root/SkillDB")
-					if skill_db:
-						var data = skill_db.get_skill(player.current_targeting_skill)
-						var cur_lvl_r = Global.unlocked_skills.get(player.current_targeting_skill, 0) if get_node_or_null("/root/Global") else 0
-						var max_range = skill_db.get_skill_val(player.current_targeting_skill, "ranges", cur_lvl_r)
-						if max_range <= 0: 
-							if player.current_targeting_skill == "fatal_smash": max_range = 10.0
-							elif player.current_targeting_skill == "fire_bolt": max_range = 8.0
-							elif player.current_targeting_skill == "sonic_boom": max_range = 5.0
-							elif player.current_targeting_skill == "seismic_fissure": max_range = 10.0
-							elif player.current_targeting_skill == "hex": max_range = 5.0
-							else: max_range = 2.5
-						if player.global_position.distance_to(player.target_pos) > max_range:
-							player.target_pos = player.global_position + (player.target_pos - player.global_position).normalized() * max_range
-				
+				if is_instance_valid(player.target_indicator_node) and player.target_indicator_node.has_method("get_resolved_target_pos"):
+					player.target_pos = player.target_indicator_node.get_resolved_target_pos()
+				else:
+					player.target_pos = player.get_mouse_3d_pos()
+					if player.current_targeting_skill != "":
+						var skill_db = get_node_or_null("/root/SkillDB")
+						if skill_db:
+							var cur_lvl_r = Global.unlocked_skills.get(player.current_targeting_skill, 0) if get_node_or_null("/root/Global") else 0
+							var max_range = skill_db.get_skill_val(player.current_targeting_skill, "ranges", cur_lvl_r)
+							if max_range <= 0:
+								if player.current_targeting_skill == "fatal_smash": max_range = 5.0
+								elif player.current_targeting_skill == "fire_bolt": max_range = 8.0
+								elif player.current_targeting_skill == "sonic_boom": max_range = 5.0
+								elif player.current_targeting_skill == "seismic_fissure": max_range = 10.0
+								elif player.current_targeting_skill == "hex": max_range = 5.0
+								else: max_range = 2.5
+							if player.global_position.distance_to(player.target_pos) > max_range:
+								player.target_pos = player.global_position + (player.target_pos - player.global_position).normalized() * max_range
+
 				_end_targeting(true)
 				get_viewport().set_input_as_handled()
 			elif event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
@@ -170,6 +172,11 @@ func _start_basic_attack(weapon_type: String, free_aim: bool) -> void:
 			player.attack(false, free_aim)
 
 
+func cancel_targeting() -> void:
+	if player.is_targeting:
+		_end_targeting(false)
+
+
 func _end_targeting(confirm: bool):
 	Engine.time_scale = 1.0
 	
@@ -220,6 +227,10 @@ func _unhandled_key_input(event):
 				player.spawn_floating_text("Class Lv UP!", Color(1, 0.8, 0.2))
 
 	if event.is_action_pressed("ui_cancel"):
+		if player.is_targeting:
+			cancel_targeting()
+			get_viewport().set_input_as_handled()
+			return
 		player.player_ui_manager.open_main_menu()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("open_inventory"):

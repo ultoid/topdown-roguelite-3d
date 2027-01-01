@@ -195,12 +195,8 @@ var jump_height: float = 15.0
 var base_y_offset: float = 0.0
 var jump_cooldown: float = 0.0
 
-# Fatal Smash state (position dihandle di _physics_process)
+# Fatal Smash state (gerak lompatan dihandle oleh PlayerCombat)
 var is_smashing: bool = false
-var smash_start_pos: Vector3 = Vector3.ZERO
-var smash_target_pos: Vector3 = Vector3.ZERO
-var smash_elapsed: float = 0.0
-var smash_total_dur: float = 0.6
 
 var is_spinning: bool = false
 var spin_timer: float = 0.0
@@ -331,6 +327,10 @@ func swap_hero_visual(hero_id: String, initial_setup: bool = false) -> void:
 	if animation_player:
 		if not animation_player.has_animation_library(&"provoke"):
 			animation_player.add_animation_library(&"provoke", preload("res://Assets/Models/Animation/Sword/provoke.tres"))
+		if not animation_player.has_animation_library(&"fatal_smash"):
+			animation_player.add_animation_library(&"fatal_smash", preload("res://Assets/Models/Animation/Sword/fatal_smash.tres"))
+		if not animation_player.has_animation_library(&"implosion"):
+			animation_player.add_animation_library(&"implosion", preload("res://Assets/Models/Animation/Sword/implosion.tres"))
 		if not animation_player.has_animation_library(&"staff_cast"):
 			animation_player.add_animation_library(&"staff_cast", preload("res://Assets/Models/Player/Luneth/staff_cast_animations.tres"))
 	left_hand_ik = find_child("IK_TanganKiri", true, false)

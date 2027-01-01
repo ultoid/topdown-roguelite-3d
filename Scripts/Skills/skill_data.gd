@@ -38,8 +38,8 @@ class_name SkillData
 @export var damages: Array[int] = [0]
 @export var effect_durations: Array[float] = [0.0]
 @export var crit_chances: Array[float] = [0.0]
-@export var aoe_radiuses: Array[int] = [0]
-@export var ranges: Array[int] = [0]
+@export var aoe_radiuses: Array[float] = [0.0]
+@export var ranges: Array[float] = [0.0]
 
 @export_group("Visuals")
 @export var icon_color: Color = Color(1, 1, 1, 1)

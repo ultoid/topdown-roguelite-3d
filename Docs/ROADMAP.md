@@ -1,5 +1,9 @@
 # Rencana pengembangan Nusvanir
 
+## Checkpoint · 1 Januari 2027
+
+Revamp seluruh tujuh skill aktif Fighter selesai setelah pembaruan **Fatal Smash** (targeting lokasi `5 m` dengan slow-mo `0,25x`, damage berbasis jarak, lontaran musuh, dan VFX hentakan area) serta **Implosion** (tarikan pusaran `5 m` dengan cek dinding, lompat-hentak, damage ringan, dan stun `2,5` detik). Audit [`fatal_smash_audit.gd`](../DevTools/fatal_smash_audit.gd), [`implosion_audit.gd`](../DevTools/implosion_audit.gd), `stage4_combat_audit`, dan `core_loop_audit` lulus.
+
 ## Checkpoint · 31 Desember 2026
 
 Horizontal slice awal untuk **Character Select 3D** (berlatar Kastil Avalerion low-poly) dan **sistem party 2 karakter** ([Hector](../Scenes/Entities/Player/hector_visual.tscn) & [Cassian](../Scenes/Entities/Player/cassian_visual.tscn)) sudah berjalan end-to-end. Pemain dapat memilih hero pembuka, bertukar kontrol secara langsung (`Tab`), dibantu AI follower saat bertarung, mengatur kedua hero lewat Party Menu dengan shared inventory, serta menyimpan dan memuat progres party.

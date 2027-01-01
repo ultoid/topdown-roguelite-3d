@@ -13,9 +13,33 @@ const CYCLONE_HIT_INTERVAL := 0.25
 const FATAL_BLOW_RANGE := 5.0
 const FATAL_BLOW_REACH := 1.25
 const FATAL_BLOW_PUSH_DISTANCE := 2.0
+const FATAL_SMASH_DEFAULT_RADIUS := 4.0
+const FATAL_SMASH_LEAP_DISTANCE := 5.0
+const FATAL_SMASH_TARGET_TIME_SCALE := 0.25
+const FATAL_SMASH_PEAK_HEIGHT := 2.05
+const FATAL_SMASH_IMPACT_OFFSET := 0.85
+const FATAL_SMASH_CORE_RATIO := 0.35
+const FATAL_SMASH_MIN_FALLOFF := 0.45
+const FATAL_SMASH_LAUNCH_MIN_DIST := 2.2
+const FATAL_SMASH_LAUNCH_MAX_DIST := 4.6
+const FATAL_SMASH_LAUNCH_MIN_HEIGHT := 0.70
+const FATAL_SMASH_LAUNCH_MAX_HEIGHT := 1.65
+const FATAL_SMASH_CORE_STUN := 0.80
+const FATAL_SMASH_EDGE_STUN := 0.40
+const FATAL_SMASH_BOSS_PUSH := 1.1
+const IMPLOSION_DEFAULT_RADIUS := 5.0
+const IMPLOSION_SLAM_RADIUS := 3.8
+const IMPLOSION_STOP_RING_RADIUS := 1.35
+const IMPLOSION_PEAK_HEIGHT := 1.45
+const IMPLOSION_DEFAULT_STUN := 2.5
+const IMPLOSION_BOSS_PULL_MAX := 0.8
+const IMPLOSION_BOSS_STUN_RATIO := 0.4
 const MAGIC_PROJECTILE := preload("res://Scenes/Skills/mana_projectile.tscn")
 const WeaponFeedback := preload("res://Scripts/Skills/weapon_feedback.gd")
 const SwordTrail := preload("res://Scripts/Skills/sword_trail.gd")
+const FatalSmashVfx := preload("res://Scripts/Skills/fatal_smash_vfx.gd")
+const FatalSmashTargetIndicator := preload("res://Scripts/Skills/fatal_smash_target_indicator.gd")
+const ImplosionVfx := preload("res://Scripts/Skills/implosion_vfx.gd")
 
 # Sequence counter untuk mencegah timer dari serangan lama mengaktifkan hitbox serangan baru
 var _attack_seq: int = 0
@@ -31,6 +55,27 @@ var _fighter_attack_tween: Tween
 var _provoke_active := false
 var _provoke_radius := 0.0
 var _provoke_duration := 0.0
+var _fatal_smash_active := false
+var _fatal_smash_contacts: Array[CharacterBody3D] = []
+var _fatal_smash_start := Vector3.ZERO
+var _fatal_smash_end := Vector3.ZERO
+var _fatal_smash_dir := Vector3.FORWARD
+var _fatal_smash_base_y := 0.0
+var _fatal_smash_blocked := false
+var _fatal_smash_has_target := false
+var _fatal_smash_target_pos := Vector3.ZERO
+var _fatal_smash_indicator: Node = null
+var _implosion_active := false
+var _implosion_airborne := false
+var _implosion_base_y := 0.0
+var _implosion_pulled: Array[Dictionary] = []
+
+func _exit_tree() -> void:
+	_clear_fatal_smash_contacts()
+	_clear_fatal_smash_indicator()
+	_release_implosion_pulled()
+	if is_instance_valid(player) and player.is_targeting:
+		Engine.time_scale = 1.0
 
 func cancel_attack():
 	if player.bow_combat: player.bow_combat.cancel()
@@ -133,8 +178,13 @@ func level_up():
 
 
 func _use_skill(slot_index: int):
+	if not get_node_or_null("/root/Global"): return
+	if player.is_targeting and Global.quick_skills[slot_index] == player.current_targeting_skill:
+		if player.player_input and player.player_input.has_method("cancel_targeting"):
+			player.player_input.cancel_targeting()
+		return
 	# Hapus player.is_attacking dari blokir agar skill jadi prioritas
-	if player.is_dead or player.is_casting or player.is_dashing or player.is_targeting or player.is_spinning or player.is_animating_skill or not get_node_or_null("/root/Global"): return
+	if player.is_dead or player.is_casting or player.is_dashing or player.is_targeting or player.is_spinning or player.is_animating_skill: return
 	if player.status_manager and not player.status_manager.can_move():
 		var effect_name = player.status_manager.get_movement_restriction_name()
 		player.spawn_floating_text("Terkena " + effect_name + "!", Color(1, 0.2, 0.2))
@@ -214,36 +264,45 @@ func _use_skill(slot_index: int):
 	if type in ["target_aoe", "target_single", "target_cone"]:
 		player.is_targeting = true
 		player.current_targeting_skill = skill_id
-		Engine.time_scale = 0.2
-		
-		var indicator_scene = load("res://Scenes/Skills/target_indicator.tscn")
-		if indicator_scene:
-			player.target_indicator_node = indicator_scene.instantiate()
-			var custom_range = skill_db.get_skill_val(skill_id, "ranges", cur_lvl)
-			var custom_aoe = skill_db.get_skill_val(skill_id, "aoe_radiuses", cur_lvl)
-			
-			if custom_range == 0: 
-				if skill_id == "fatal_smash": custom_range = 10.0
-				elif skill_id == "fire_bolt": custom_range = 8.0
-				elif skill_id == "sonic_boom": custom_range = 5.0
-				elif skill_id == "seismic_fissure": custom_range = 10.0
-				elif skill_id == "hex": custom_range = 5.0
-				else: custom_range = 2.5
-			if custom_aoe == 0: 
-				if skill_id == "fatal_smash": custom_aoe = 3.0
-				elif skill_id == "seismic_fissure": custom_aoe = 2.0
-				else: custom_aoe = 0.6
-			
-			player.target_indicator_node.max_range = float(custom_range)
-			player.target_indicator_node.aoe_radius = float(custom_aoe)
-			player.target_indicator_node.player_node = player
-			if type == "target_single":
-				player.target_indicator_node.indicator_type = "single"
-			elif type == "target_cone":
-				player.target_indicator_node.indicator_type = "cone"
-			else:
-				player.target_indicator_node.indicator_type = "circle"
-			player.add_child(player.target_indicator_node)
+		Engine.time_scale = FATAL_SMASH_TARGET_TIME_SCALE if skill_id == "fatal_smash" else 0.2
+
+		var custom_range = skill_db.get_skill_val(skill_id, "ranges", cur_lvl)
+		var custom_aoe = skill_db.get_skill_val(skill_id, "aoe_radiuses", cur_lvl)
+		if custom_range == 0:
+			if skill_id == "fatal_smash": custom_range = FATAL_SMASH_LEAP_DISTANCE
+			elif skill_id == "fire_bolt": custom_range = 8.0
+			elif skill_id == "sonic_boom": custom_range = 5.0
+			elif skill_id == "seismic_fissure": custom_range = 10.0
+			elif skill_id == "hex": custom_range = 5.0
+			else: custom_range = 2.5
+		if custom_aoe == 0:
+			if skill_id == "fatal_smash": custom_aoe = FATAL_SMASH_DEFAULT_RADIUS
+			elif skill_id == "seismic_fissure": custom_aoe = 2.0
+			else: custom_aoe = 0.6
+
+		if skill_id == "fatal_smash":
+			var fs_indicator := FatalSmashTargetIndicator.new()
+			fs_indicator.max_range = float(custom_range)
+			fs_indicator.aoe_radius = float(custom_aoe)
+			fs_indicator.core_ratio = FATAL_SMASH_CORE_RATIO
+			fs_indicator.player_node = player
+			fs_indicator.indicator_type = "circle"
+			player.target_indicator_node = fs_indicator
+			player.add_child(fs_indicator)
+		else:
+			var indicator_scene = load("res://Scenes/Skills/target_indicator.tscn")
+			if indicator_scene:
+				player.target_indicator_node = indicator_scene.instantiate()
+				player.target_indicator_node.max_range = float(custom_range)
+				player.target_indicator_node.aoe_radius = float(custom_aoe)
+				player.target_indicator_node.player_node = player
+				if type == "target_single":
+					player.target_indicator_node.indicator_type = "single"
+				elif type == "target_cone":
+					player.target_indicator_node.indicator_type = "cone"
+				else:
+					player.target_indicator_node.indicator_type = "circle"
+				player.add_child(player.target_indicator_node)
 	else:
 		player._start_cast_skill(skill_id, data, cost, Vector3.ZERO)
 
@@ -283,7 +342,7 @@ func _start_cast_skill(skill_id: String, data: Dictionary, cost: int, t_pos: Vec
 		var cur_lvl = Global.unlocked_skills.get(skill_id, 0)
 		max_range = skill_db.get_skill_val(skill_id, "ranges", cur_lvl)
 	if max_range == 0.0:
-		if skill_id == "fatal_smash": max_range = 10.0
+		if skill_id == "fatal_smash": max_range = FATAL_SMASH_LEAP_DISTANCE
 		elif skill_id == "fire_bolt": max_range = 8.0
 		elif skill_id == "sonic_boom": max_range = 5.0
 		elif skill_id == "seismic_fissure": max_range = 10.0
@@ -358,7 +417,8 @@ func _start_cast_skill(skill_id: String, data: Dictionary, cost: int, t_pos: Vec
 	if is_instance_valid(player.cast_bar):
 		player.cast_bar.queue_free()
 		
-	if is_instance_valid(indicator):
+	var keep_indicator := skill_id == "fatal_smash" and not cast_cancelled
+	if is_instance_valid(indicator) and not keep_indicator:
 		indicator.queue_free()
 		
 	if is_instance_valid(aqua_ind):
@@ -932,6 +992,659 @@ static func _apply_critical(damage: int, elements: Array, chance: float, multipl
 	return int(damage * multiplier)
 
 
+static func fatal_smash_damage_multiplier(distance: float, radius: float) -> float:
+	if radius <= 0.0:
+		return 1.0
+	var core_radius := radius * FATAL_SMASH_CORE_RATIO
+	if distance <= core_radius:
+		return 1.0
+	if distance >= radius:
+		return FATAL_SMASH_MIN_FALLOFF
+	var t := (distance - core_radius) / maxf(0.001, radius - core_radius)
+	return lerpf(1.0, FATAL_SMASH_MIN_FALLOFF, clampf(t, 0.0, 1.0))
+
+
+func start_fatal_smash(damage: int, radius: float, leap_range: float, roll_critical: Callable, target_pos: Variant = null, indicator: Node = null, aim_override: Vector3 = Vector3.ZERO) -> void:
+	cancel_attack()
+	_clear_fatal_smash_indicator()
+	var start := player.global_position
+	var direction: Vector3 = player.last_direction
+	var distance := leap_range
+	_fatal_smash_has_target = false
+	_fatal_smash_target_pos = Vector3.ZERO
+	_fatal_smash_indicator = indicator
+
+	if not aim_override.is_zero_approx():
+		direction = Vector3(aim_override.x, 0.0, aim_override.z).normalized()
+	elif target_pos is Vector3:
+		var chosen: Vector3 = target_pos
+		var flat_offset := Vector3(chosen.x - start.x, 0.0, chosen.z - start.z)
+		var raw_dist := flat_offset.length()
+		if raw_dist > 0.01:
+			direction = flat_offset / raw_dist
+		var clamped_dist := minf(raw_dist, leap_range)
+		# Land slightly behind the chosen target so the sword tip strikes dead-center on the circle
+		distance = maxf(0.0, clamped_dist - FATAL_SMASH_IMPACT_OFFSET)
+		_fatal_smash_has_target = true
+		_fatal_smash_target_pos = Vector3(start.x + direction.x * clamped_dist, chosen.y, start.z + direction.z * clamped_dist)
+		if not player.target_lock_enabled:
+			player.locked_target = null
+	else:
+		direction = _ground_aim()
+		if player.target_lock_enabled and player.is_live_target(player.locked_target):
+			var offset: Vector3 = player.locked_target.global_position - start
+			offset.y = 0.0
+			if offset.length_squared() > 0.0001:
+				direction = offset.normalized()
+				distance = clampf(offset.length() - FATAL_SMASH_IMPACT_OFFSET, 1.0, leap_range)
+		elif not player.target_lock_enabled:
+			player.locked_target = null
+
+	if direction.is_zero_approx():
+		direction = Vector3.BACK
+	_fatal_smash_active = true
+	_fatal_smash_start = start
+	_fatal_smash_dir = direction
+	_fatal_smash_end = start + direction * distance
+	_fatal_smash_base_y = start.y
+	_fatal_smash_blocked = false
+	player.is_smashing = true
+	player.is_invincible = true
+	_begin_fighter_attack(&"FatalSmash", direction)
+
+	var clip: Animation = player.animation_player.get_animation(&"fatal_smash/slam")
+	var takeoff := clip.get_marker_time(&"takeoff")
+	var apex := clip.get_marker_time(&"apex")
+	var impact := clip.get_marker_time(&"impact")
+	var flight_dur := maxf(0.05, impact - takeoff)
+
+	_fighter_attack_tween.tween_interval(takeoff)
+	_fighter_attack_tween.tween_callback(_on_fatal_smash_takeoff.bind(direction))
+	_fighter_attack_tween.tween_method(_step_fatal_smash_leap, 0.0, 1.0, flight_dur)
+	_fighter_attack_tween.tween_callback(_on_fatal_smash_impact.bind(direction, damage, radius, roll_critical))
+	_fighter_attack_tween.tween_interval(maxf(0.05, clip.length - impact))
+	_fighter_attack_tween.tween_callback(_finish_fatal_smash)
+
+	# Trigger blade apex charge flash synced to the overhead cock marker
+	var apex_timer := get_tree().create_timer(apex)
+	apex_timer.timeout.connect(func():
+		if _fatal_smash_active and not player.is_dead:
+			_spawn_fatal_smash_apex_charge()
+	)
+
+
+func _on_fatal_smash_takeoff(direction: Vector3) -> void:
+	if not _fatal_smash_active or player.is_dead:
+		return
+	_add_fatal_smash_contacts()
+	var scene := get_tree().current_scene
+	if scene:
+		FatalSmashVfx.spawn_takeoff(scene, player.global_position, direction)
+	_start_sword_trail(&"FatalSmash")
+
+
+func _spawn_fatal_smash_apex_charge() -> void:
+	var scene := get_tree().current_scene
+	if not scene:
+		return
+	var origin := player.global_position + Vector3.UP * 1.95
+	var slot_weapon := player.find_child("Slot_Weapon", true, false)
+	if slot_weapon:
+		for child in slot_weapon.get_children():
+			if child is Node3D and child.visible and child.has_node("SwordTrailTip"):
+				origin = (child.get_node("SwordTrailTip") as Node3D).global_position
+				break
+	FatalSmashVfx.spawn_blade_charge(scene, origin)
+
+
+func _step_fatal_smash_leap(u: float) -> void:
+	if not _fatal_smash_active or player.is_dead:
+		return
+	if not _fatal_smash_blocked:
+		var target_xz := _fatal_smash_start.lerp(_fatal_smash_end, u)
+		var motion := Vector3(target_xz.x - player.global_position.x, 0.0, target_xz.z - player.global_position.z)
+		if motion.length_squared() > 0.000001:
+			var col := player.move_and_collide(motion)
+			if col and not (col.get_collider() is CharacterBody3D) and col.get_normal().y < 0.5:
+				_fatal_smash_blocked = true
+
+	var floor_y := _sample_ground_y(player.global_position, _fatal_smash_base_y)
+	_fatal_smash_base_y = lerpf(_fatal_smash_base_y, floor_y, 0.35)
+	var arc_y := 4.0 * FATAL_SMASH_PEAK_HEIGHT * u * (1.0 - u)
+	player.global_position.y = _fatal_smash_base_y + arc_y
+
+
+func _on_fatal_smash_impact(direction: Vector3, base_damage: int, radius: float, roll_critical: Callable) -> void:
+	if not _fatal_smash_active or player.is_dead:
+		return
+	_stop_sword_trail()
+	_clear_fatal_smash_contacts()
+	_clear_fatal_smash_indicator()
+	player.global_position.y = _sample_ground_y(player.global_position, _fatal_smash_base_y)
+	player.velocity = Vector3.ZERO
+
+	# Brief post-impact grace i-frame so landing feels safe
+	get_tree().create_timer(0.12).timeout.connect(func():
+		if not player.is_dead:
+			player.is_invincible = false
+	)
+
+	# Compute sword slam impact epicenter (matches confirmed target center unless blocked by wall)
+	var impact_pos := _resolve_fatal_smash_impact_pos(player.global_position, direction)
+	if _fatal_smash_has_target and not _fatal_smash_blocked:
+		impact_pos = _resolve_fatal_smash_impact_to(player.global_position, _fatal_smash_target_pos)
+	var core_radius := radius * FATAL_SMASH_CORE_RATIO
+	var scene := get_tree().current_scene
+	if scene:
+		FatalSmashVfx.spawn_impact(scene, impact_pos, radius, core_radius, direction)
+	player.apply_camera_shake(18.0, 0.36)
+
+	var enemies := get_tree().get_nodes_in_group("Enemy")
+	for node in enemies:
+		var enemy := node as Node3D
+		if not is_instance_valid(enemy) or enemy.is_queued_for_deletion() or enemy.get("is_dead"):
+			continue
+		var offset := enemy.global_position - impact_pos
+		var flat_dist := Vector2(offset.x, offset.z).length()
+		if flat_dist > radius or absf(offset.y) > 2.4:
+			continue
+		if not _has_clear_blast_line(impact_pos, enemy):
+			continue
+
+		var dmg_mult := fatal_smash_damage_multiplier(flat_dist, radius)
+		var proximity_t := clampf(1.0 - maxf(0.0, flat_dist - core_radius) / maxf(0.001, radius - core_radius), 0.0, 1.0)
+		var scaled_damage := maxi(1, roundi(float(base_damage) * dmg_mult))
+		var elements := ["netral"]
+		var hit_damage: int = roll_critical.call(scaled_damage, elements)
+
+		var hurtbox := enemy.get_node_or_null("Hurtbox") as EnemyHurtbox
+		var hit_landed := false
+		if hurtbox:
+			hit_landed = hurtbox.receive_hit(hit_damage, impact_pos, elements, 0.0)
+		elif enemy.has_method("take_damage"):
+			enemy.take_damage(hit_damage, impact_pos, elements, 0.0)
+			hit_landed = true
+		if not hit_landed:
+			continue
+
+		preload("res://Scripts/Enemy/enemy_detection.gd").alert_from_projectile(enemy)
+		if scene:
+			var contact := enemy.global_position + Vector3.UP * 0.85
+			var away := (contact - impact_pos).normalized()
+			WeaponFeedback.impact(scene, contact, away, WeaponFeedback.STEEL, lerpf(0.95, 1.55, proximity_t), "CRITICAL" in elements, false)
+		if not enemy.get("is_dead") and not enemy.is_queued_for_deletion():
+			_launch_enemy_from_smash(enemy, impact_pos, direction, proximity_t)
+
+
+func _finish_fatal_smash() -> void:
+	_clear_fatal_smash_contacts()
+	_clear_fatal_smash_indicator()
+	_stop_sword_trail()
+	_fatal_smash_active = false
+	_fatal_smash_has_target = false
+	player.is_smashing = false
+	player.is_invincible = false
+	_finish_fighter_attack()
+
+
+func _clear_fatal_smash_indicator() -> void:
+	if is_instance_valid(_fatal_smash_indicator):
+		_fatal_smash_indicator.queue_free()
+	_fatal_smash_indicator = null
+
+
+func _add_fatal_smash_contacts() -> void:
+	_clear_fatal_smash_contacts()
+	for node in get_tree().get_nodes_in_group("Enemy") + get_tree().get_nodes_in_group("Ally"):
+		if node is CharacterBody3D and node != player:
+			var body := node as CharacterBody3D
+			_fatal_smash_contacts.append(body)
+			player.add_collision_exception_with(body)
+			body.add_collision_exception_with(player)
+
+
+func _clear_fatal_smash_contacts() -> void:
+	for body in _fatal_smash_contacts:
+		if is_instance_valid(body) and is_instance_valid(player):
+			player.remove_collision_exception_with(body)
+			body.remove_collision_exception_with(player)
+	_fatal_smash_contacts.clear()
+
+
+func _sample_ground_y(at: Vector3, fallback_y: float) -> float:
+	var excluded: Array[RID] = [player.get_rid()]
+	for body in _fatal_smash_contacts:
+		if is_instance_valid(body):
+			excluded.append(body.get_rid())
+	var ray := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 1.4, at - Vector3.UP * 6.0, 129, excluded)
+	var hit := player.get_world_3d().direct_space_state.intersect_ray(ray)
+	if not hit.is_empty() and not (hit["collider"] is CharacterBody3D):
+		return (hit["position"] as Vector3).y
+	return fallback_y
+
+
+func _resolve_fatal_smash_impact_pos(origin: Vector3, direction: Vector3) -> Vector3:
+	return _resolve_fatal_smash_impact_to(origin, origin + direction * FATAL_SMASH_IMPACT_OFFSET)
+
+
+func _resolve_fatal_smash_impact_to(origin: Vector3, desired_pos: Vector3) -> Vector3:
+	var desired := Vector3(desired_pos.x, origin.y, desired_pos.z)
+	if Vector2(desired.x - origin.x, desired.z - origin.z).length() > 0.05:
+		var excluded: Array[RID] = [player.get_rid()]
+		for node in get_tree().get_nodes_in_group("Enemy") + get_tree().get_nodes_in_group("Ally"):
+			if node is CollisionObject3D:
+				excluded.append(node.get_rid())
+		var wall_ray := PhysicsRayQueryParameters3D.create(
+			origin + Vector3.UP * 0.7,
+			desired + Vector3.UP * 0.7,
+			129,
+			excluded
+		)
+		var hit := player.get_world_3d().direct_space_state.intersect_ray(wall_ray)
+		if not hit.is_empty() and not (hit["collider"] is CharacterBody3D):
+			var wall_pos: Vector3 = hit["position"]
+			desired = origin.lerp(Vector3(wall_pos.x, origin.y, wall_pos.z), 0.7)
+	desired.y = _sample_ground_y(desired, origin.y)
+	return desired
+
+
+func _has_clear_blast_line(impact_pos: Vector3, enemy: Node3D) -> bool:
+	var excluded: Array[RID] = [player.get_rid()]
+	if enemy is CollisionObject3D:
+		excluded.append(enemy.get_rid())
+	var space := player.get_world_3d().direct_space_state
+	var ray := PhysicsRayQueryParameters3D.create(
+		impact_pos + Vector3.UP * 0.75,
+		enemy.global_position + Vector3.UP * 0.75,
+		129,
+		excluded
+	)
+	for _attempt in 8:
+		var hit := space.intersect_ray(ray)
+		if hit.is_empty():
+			return true
+		var col: Variant = hit.get("collider")
+		if col is CharacterBody3D:
+			excluded.append(hit["rid"])
+			ray.exclude = excluded
+			continue
+		return false
+	return true
+
+
+func _launch_enemy_from_smash(enemy: Node3D, impact_pos: Vector3, fallback_dir: Vector3, proximity_t: float) -> void:
+	var body := enemy as CharacterBody3D
+	if not body:
+		return
+	var away := body.global_position - impact_pos
+	away.y = 0.0
+	if away.length_squared() < 0.0025:
+		away = fallback_dir
+	away = away.normalized()
+
+	# Bosses resist full airborne toss: apply heavy grounded shove + stagger
+	if body.is_in_group("Boss"):
+		var boss_push := FATAL_SMASH_BOSS_PUSH * lerpf(0.6, 1.0, proximity_t)
+		var push_start := body.global_position
+		var push_end := push_start + away * boss_push
+		var btw := body.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+		btw.tween_method(func(pos: Vector3) -> void:
+			if is_instance_valid(body) and not body.get("is_dead"):
+				var step := Vector3(pos.x - body.global_position.x, 0.0, pos.z - body.global_position.z)
+				body.move_and_collide(step)
+		, push_start, push_end, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		return
+
+	# Regular enemies: true parabolic airborne launch ("terpental") + backward tumble + landing dust & brief stun
+	var was_processing := body.is_physics_processing()
+	body.set_physics_process(false)
+	body.velocity = Vector3.ZERO
+	if "knockback_velocity" in body:
+		body.knockback_velocity = Vector3.ZERO
+
+	var launch_dist := lerpf(FATAL_SMASH_LAUNCH_MIN_DIST, FATAL_SMASH_LAUNCH_MAX_DIST, proximity_t)
+	var peak_height := lerpf(FATAL_SMASH_LAUNCH_MIN_HEIGHT, FATAL_SMASH_LAUNCH_MAX_HEIGHT, proximity_t)
+	var flight_dur := lerpf(0.36, 0.52, proximity_t)
+	var stun_dur := lerpf(FATAL_SMASH_EDGE_STUN, FATAL_SMASH_CORE_STUN, proximity_t)
+
+	var start_pos := body.global_position
+	var end_pos := start_pos + away * launch_dist
+	var base_y := start_pos.y
+	var visuals := body.get_node_or_null("Visuals") as Node3D
+	var start_vis_rot := visuals.rotation if visuals else Vector3.ZERO
+	var tumble_rad := deg_to_rad(lerpf(28.0, 46.0, proximity_t))
+	var state := {"blocked": false, "floor_y": base_y}
+
+	# Temporarily ignore other bodies during the airborne toss so clustered enemies scatter cleanly
+	var ignored_bodies: Array[CharacterBody3D] = []
+	for other in get_tree().get_nodes_in_group("Enemy") + get_tree().get_nodes_in_group("Player") + get_tree().get_nodes_in_group("Ally"):
+		if other is CharacterBody3D and other != body:
+			var other_body := other as CharacterBody3D
+			ignored_bodies.append(other_body)
+			body.add_collision_exception_with(other_body)
+
+	var clear_ignored := func() -> void:
+		for other_body in ignored_bodies:
+			if is_instance_valid(body) and is_instance_valid(other_body):
+				body.remove_collision_exception_with(other_body)
+		ignored_bodies.clear()
+
+	var ltw := body.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	ltw.tween_method(func(u: float) -> void:
+		if not is_instance_valid(body) or body.get("is_dead"):
+			clear_ignored.call()
+			return
+		var arc := 4.0 * peak_height * u * (1.0 - u)
+		# Lift onto parabolic arc before horizontal test so floor contact never falsely blocks travel
+		body.global_position.y = state["floor_y"] + maxf(arc, 0.08 if u < 0.98 else 0.0)
+		if not state["blocked"]:
+			var target_xz := start_pos.lerp(end_pos, u)
+			var step := Vector3(target_xz.x - body.global_position.x, 0.0, target_xz.z - body.global_position.z)
+			if step.length_squared() > 0.000001:
+				var col := body.move_and_collide(step)
+				if col and not (col.get_collider() is CharacterBody3D) and col.get_normal().y < 0.5:
+					state["blocked"] = true
+		var ray := PhysicsRayQueryParameters3D.create(
+			body.global_position + Vector3.UP * 1.2,
+			body.global_position - Vector3.UP * 5.0,
+			129,
+			[body.get_rid(), player.get_rid()]
+		)
+		var fhit := body.get_world_3d().direct_space_state.intersect_ray(ray)
+		if not fhit.is_empty() and not (fhit["collider"] is CharacterBody3D):
+			state["floor_y"] = (fhit["position"] as Vector3).y
+		body.global_position.y = state["floor_y"] + arc
+		if is_instance_valid(visuals):
+			visuals.rotation.x = start_vis_rot.x - sin(u * PI) * tumble_rad
+	, 0.0, 1.0, flight_dur)
+	ltw.tween_callback(func() -> void:
+		clear_ignored.call()
+		if not is_instance_valid(body) or body.get("is_dead"):
+			return
+		body.global_position.y = state["floor_y"]
+		if is_instance_valid(visuals):
+			visuals.rotation = start_vis_rot
+		body.set_physics_process(was_processing)
+		var scene := get_tree().current_scene
+		if scene:
+			FatalSmashVfx.spawn_enemy_launch_dust(scene, body.global_position)
+		var status: Variant = body.get("status_manager")
+		if is_instance_valid(status) and status.has_method("apply_effect"):
+			status.apply_effect("stun", stun_dur)
+	)
+
+
+func start_implosion(damage: int, pull_radius: float, stun_duration: float, roll_critical: Callable) -> void:
+	cancel_attack()
+	_release_implosion_pulled()
+	_implosion_active = true
+	_implosion_airborne = false
+	_implosion_base_y = player.global_position.y
+	player.is_invincible = true
+
+	var direction: Vector3 = player.last_direction
+	direction.y = 0.0
+	if direction.is_zero_approx():
+		direction = Vector3.BACK
+	else:
+		direction = direction.normalized()
+	_begin_fighter_attack(&"Implosion", direction)
+
+	var clip: Animation = player.animation_player.get_animation(&"implosion/implode")
+	var pull_t := clip.get_marker_time(&"pull")
+	var jump_t := clip.get_marker_time(&"jump")
+	var apex_t := clip.get_marker_time(&"apex")
+	var slam_t := clip.get_marker_time(&"slam")
+	var pull_dur := maxf(0.10, jump_t - pull_t)
+	var jump_dur := maxf(0.10, slam_t - jump_t)
+
+	_fighter_attack_tween.tween_interval(pull_t)
+	_fighter_attack_tween.tween_callback(_begin_implosion_pull.bind(pull_radius, pull_dur))
+	_fighter_attack_tween.tween_method(_step_implosion_pull, 0.0, 1.0, pull_dur)
+	_fighter_attack_tween.tween_callback(_begin_implosion_jump.bind(jump_dur))
+	_fighter_attack_tween.tween_method(_step_implosion_jump, 0.0, 1.0, jump_dur)
+	_fighter_attack_tween.tween_callback(_on_implosion_slam.bind(direction, damage, pull_radius, stun_duration, roll_critical))
+	_fighter_attack_tween.tween_interval(maxf(0.05, clip.length - slam_t))
+	_fighter_attack_tween.tween_callback(_finish_implosion)
+
+	get_tree().create_timer(apex_t).timeout.connect(func() -> void:
+		if _implosion_active and not player.is_dead:
+			_spawn_implosion_apex_flash()
+	)
+
+
+func _begin_implosion_pull(pull_radius: float, pull_dur: float) -> void:
+	if not _implosion_active or player.is_dead:
+		return
+	var origin: Vector3 = player.global_position
+	var scene := get_tree().current_scene
+	if scene:
+		ImplosionVfx.spawn_vortex(scene, origin, pull_radius, pull_dur)
+
+	var all_bodies: Array[CharacterBody3D] = []
+	for node in get_tree().get_nodes_in_group("Enemy") + get_tree().get_nodes_in_group("Player") + get_tree().get_nodes_in_group("Ally"):
+		if node is CharacterBody3D:
+			all_bodies.append(node as CharacterBody3D)
+
+	var enemies := get_tree().get_nodes_in_group("Enemy")
+	for node in enemies:
+		var body := node as CharacterBody3D
+		if not is_instance_valid(body) or body.is_queued_for_deletion() or body.get("is_dead"):
+			continue
+		var offset := body.global_position - origin
+		var flat_dist := Vector2(offset.x, offset.z).length()
+		if flat_dist > pull_radius or absf(offset.y) > 2.4:
+			continue
+		if not _has_clear_blast_line(origin, body):
+			continue
+
+		preload("res://Scripts/Enemy/enemy_detection.gd").alert_from_projectile(body)
+		if scene:
+			ImplosionVfx.spawn_pull_tether(scene, player, body, pull_dur)
+
+		var toward := Vector3(origin.x - body.global_position.x, 0.0, origin.z - body.global_position.z)
+		var dist := toward.length()
+		var dir := toward / dist if dist > 0.01 else Vector3.BACK
+
+		if body.is_in_group("Boss"):
+			var boss_pull := minf(IMPLOSION_BOSS_PULL_MAX, maxf(0.0, dist - IMPLOSION_STOP_RING_RADIUS))
+			_implosion_pulled.append({
+				"body": body,
+				"is_boss": true,
+				"start": body.global_position,
+				"target": body.global_position + dir * boss_pull,
+				"blocked": false,
+				"was_processing": true,
+				"ignored": [],
+			})
+			continue
+
+		var was_processing := body.is_physics_processing()
+		body.set_physics_process(false)
+		body.velocity = Vector3.ZERO
+		if "knockback_velocity" in body:
+			body.knockback_velocity = Vector3.ZERO
+
+		var pull_dist := maxf(0.0, dist - IMPLOSION_STOP_RING_RADIUS)
+		var target_pos := body.global_position + dir * pull_dist
+		var ignored: Array[CharacterBody3D] = []
+		for other in all_bodies:
+			if other != body:
+				ignored.append(other)
+				body.add_collision_exception_with(other)
+
+		_implosion_pulled.append({
+			"body": body,
+			"is_boss": false,
+			"start": body.global_position,
+			"target": target_pos,
+			"blocked": false,
+			"was_processing": was_processing,
+			"ignored": ignored,
+		})
+
+
+func _step_implosion_pull(u: float) -> void:
+	if not _implosion_active or player.is_dead:
+		return
+	var eased := 1.0 - pow(1.0 - u, 2.2)
+	for entry in _implosion_pulled:
+		var body: CharacterBody3D = entry["body"]
+		if not is_instance_valid(body) or body.is_queued_for_deletion() or body.get("is_dead") or entry["blocked"]:
+			continue
+		var start_p: Vector3 = entry["start"]
+		var target_p: Vector3 = entry["target"]
+		var desired := start_p.lerp(target_p, eased)
+		var step := Vector3(desired.x - body.global_position.x, 0.0, desired.z - body.global_position.z)
+		if step.length_squared() > 0.000001:
+			var col := body.move_and_collide(step)
+			if col and not (col.get_collider() is CharacterBody3D) and col.get_normal().y < 0.5:
+				entry["blocked"] = true
+
+
+func _begin_implosion_jump(jump_dur: float) -> void:
+	if not _implosion_active or player.is_dead:
+		return
+	# Release pulled enemies and briefly hold them stunned during the hop so they stay caught for the slam
+	for entry in _implosion_pulled:
+		var body: CharacterBody3D = entry["body"]
+		if is_instance_valid(body) and not body.get("is_dead") and not entry["is_boss"]:
+			var status: Variant = body.get("status_manager")
+			if is_instance_valid(status) and status.has_method("apply_effect"):
+				status.apply_effect("stun", jump_dur + 0.06)
+	_release_implosion_pulled()
+
+	_implosion_airborne = true
+	_implosion_base_y = _sample_ground_y(player.global_position, player.global_position.y)
+	_add_fatal_smash_contacts()
+	_start_sword_trail(&"Implosion")
+
+
+func _step_implosion_jump(u: float) -> void:
+	if not _implosion_active or player.is_dead:
+		return
+	var arc := 4.0 * IMPLOSION_PEAK_HEIGHT * u * (1.0 - u)
+	player.global_position.y = _implosion_base_y + arc
+
+
+func _spawn_implosion_apex_flash() -> void:
+	var scene := get_tree().current_scene
+	if not scene:
+		return
+	var origin := player.global_position + Vector3.UP * 1.95
+	var slot_weapon := player.find_child("Slot_Weapon", true, false)
+	if slot_weapon:
+		for child in slot_weapon.get_children():
+			if child is Node3D and child.visible and child.has_node("SwordTrailTip"):
+				origin = (child.get_node("SwordTrailTip") as Node3D).global_position
+				break
+	ImplosionVfx.spawn_apex_flash(scene, origin)
+
+
+func _on_implosion_slam(direction: Vector3, base_damage: int, pull_radius: float, stun_duration: float, roll_critical: Callable) -> void:
+	if not _implosion_active or player.is_dead:
+		return
+	_implosion_airborne = false
+	_stop_sword_trail()
+	_clear_fatal_smash_contacts()
+	player.global_position.y = _sample_ground_y(player.global_position, _implosion_base_y)
+	player.velocity = Vector3.ZERO
+
+	get_tree().create_timer(0.12).timeout.connect(func() -> void:
+		if not player.is_dead:
+			player.is_invincible = false
+	)
+
+	var slam_radius := clampf(pull_radius * 0.78, IMPLOSION_SLAM_RADIUS, pull_radius)
+	var impact_pos := _resolve_fatal_smash_impact_to(player.global_position, player.global_position + direction * 0.55)
+	var scene := get_tree().current_scene
+	if scene:
+		ImplosionVfx.spawn_slam_impact(scene, impact_pos, slam_radius)
+	player.apply_camera_shake(14.0, 0.28)
+
+	for node in get_tree().get_nodes_in_group("Enemy"):
+		var enemy := node as Node3D
+		if not is_instance_valid(enemy) or enemy.is_queued_for_deletion() or enemy.get("is_dead"):
+			continue
+		var offset := enemy.global_position - player.global_position
+		if Vector2(offset.x, offset.z).length() > slam_radius or absf(offset.y) > 2.4:
+			continue
+		if not _has_clear_blast_line(player.global_position, enemy):
+			continue
+
+		var elements := ["netral"]
+		var hit_damage: int = roll_critical.call(base_damage, elements)
+		var hurtbox := enemy.get_node_or_null("Hurtbox") as EnemyHurtbox
+		var hit_landed := false
+		if hurtbox:
+			hit_landed = hurtbox.receive_hit(hit_damage, impact_pos, elements, 0.0)
+		elif enemy.has_method("take_damage"):
+			enemy.take_damage(hit_damage, impact_pos, elements, 0.0)
+			hit_landed = true
+		if not hit_landed:
+			continue
+
+		preload("res://Scripts/Enemy/enemy_detection.gd").alert_from_projectile(enemy)
+		if scene:
+			var contact := enemy.global_position + Vector3.UP * 0.85
+			WeaponFeedback.impact(scene, contact, Vector3.UP, ImplosionVfx.SKY_CYAN, 1.05, "CRITICAL" in elements, false)
+
+		if not enemy.get("is_dead") and not enemy.is_queued_for_deletion():
+			var is_boss := enemy.is_in_group("Boss")
+			var final_stun := stun_duration * IMPLOSION_BOSS_STUN_RATIO if is_boss else stun_duration
+			var status: Variant = enemy.get("status_manager")
+			if is_instance_valid(status) and status.has_method("apply_effect"):
+				status.apply_effect("stun", final_stun)
+			if not is_boss and enemy is CharacterBody3D:
+				_jolt_enemy_in_place(enemy as CharacterBody3D)
+
+
+func _jolt_enemy_in_place(body: CharacterBody3D) -> void:
+	var floor_y := body.global_position.y
+	var visuals := body.get_node_or_null("Visuals") as Node3D
+	var start_rot := visuals.rotation if visuals else Vector3.ZERO
+	var tw := body.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	tw.tween_method(func(u: float) -> void:
+		if not is_instance_valid(body) or body.get("is_dead"):
+			return
+		body.global_position.y = floor_y + 4.0 * 0.38 * u * (1.0 - u)
+		if is_instance_valid(visuals):
+			visuals.rotation.x = start_rot.x - sin(u * PI) * 0.28
+	, 0.0, 1.0, 0.20)
+	tw.tween_callback(func() -> void:
+		if is_instance_valid(body) and not body.get("is_dead"):
+			body.global_position.y = floor_y
+			if is_instance_valid(visuals):
+				visuals.rotation = start_rot
+	)
+
+
+func _release_implosion_pulled() -> void:
+	for entry in _implosion_pulled:
+		var body: CharacterBody3D = entry["body"]
+		var ignored: Array = entry["ignored"]
+		for other in ignored:
+			if is_instance_valid(body) and is_instance_valid(other):
+				body.remove_collision_exception_with(other)
+		if is_instance_valid(body) and not body.get("is_dead") and not entry["is_boss"]:
+			body.set_physics_process(entry["was_processing"])
+	_implosion_pulled.clear()
+
+
+func _finish_implosion() -> void:
+	_release_implosion_pulled()
+	_clear_fatal_smash_contacts()
+	_stop_sword_trail()
+	_implosion_active = false
+	_implosion_airborne = false
+	player.is_invincible = false
+	_finish_fighter_attack()
+
+
+func is_fighter_airborne() -> bool:
+	return _fatal_smash_active or _implosion_airborne
+
+
 func start_fatal_blow(damage: int, roll_critical: Callable) -> void:
 	var start := player.global_position
 	var direction := _ground_aim()
@@ -1063,7 +1776,7 @@ func _finish_fighter_attack() -> void:
 
 
 func is_fighter_attack_active() -> bool:
-	return _fighter_attack_tween != null or _provoke_active
+	return _fighter_attack_tween != null or _provoke_active or _fatal_smash_active or _implosion_active
 
 
 func _move_fatal_blow_to(position: Vector3) -> void:
@@ -1469,8 +2182,19 @@ func spawn_floating_text(msg: String, color: Color):
 func die():
 	if player.is_dead: return
 	player.is_dead = true
+	if player.is_targeting and player.player_input and player.player_input.has_method("cancel_targeting"):
+		player.player_input.cancel_targeting()
 	_provoke_active = false
 	_provoke_duration = 0.0
+	_fatal_smash_active = false
+	_fatal_smash_has_target = false
+	_implosion_active = false
+	_implosion_airborne = false
+	player.is_smashing = false
+	player.is_invincible = false
+	_release_implosion_pulled()
+	_clear_fatal_smash_contacts()
+	_clear_fatal_smash_indicator()
 	_clear_staff_charge()
 	_stop_sword_trail()
 	if player.status_manager and player.status_manager.has_effect("endure"):
@@ -1541,7 +2265,13 @@ func restore_mp(amount: int):
 
 
 func _process(delta):
-	if player.is_dead: return
+	if player.is_dead:
+		if player.is_targeting and player.player_input and player.player_input.has_method("cancel_targeting"):
+			player.player_input.cancel_targeting()
+		return
+	if player.is_targeting and player.status_manager and not player.status_manager.can_move():
+		if player.player_input and player.player_input.has_method("cancel_targeting"):
+			player.player_input.cancel_targeting()
 	if _provoke_active and player.status_manager and not player.status_manager.can_move():
 		finish_provoke()
 	if is_instance_valid(_staff_charge_glow) and is_instance_valid(_staff_charge_tip):
