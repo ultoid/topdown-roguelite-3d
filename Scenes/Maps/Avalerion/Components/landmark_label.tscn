@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[node name="LandmarkLabel" type="Label3D"]
+billboard = 1
+modulate = Color(1, 0.96, 0.82, 1)
+outline_modulate = Color(0.08, 0.09, 0.12, 0.95)
+text = "Landmark"
+font_size = 64
+outline_size = 14
+pixel_size = 0.015

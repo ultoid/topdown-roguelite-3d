@@ -1,0 +1,79 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://Scripts/World/Avalerion/Interiors/perpustakaan_kristal_map.gd" id="1_map"]
+[ext_resource type="Shader" path="res://Scripts/World/small_town_sky.gdshader" id="2_sky"]
+[ext_resource type="PackedScene" path="res://Scenes/Entities/Player/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://Scenes/Maps/Avalerion/Components/portal_trigger.tscn" id="4_portal"]
+
+[sub_resource type="ShaderMaterial" id="SkyMat"]
+shader = ExtResource("2_sky")
+shader_parameter/zenith = Color(0.22, 0.44, 0.72, 1)
+shader_parameter/horizon = Color(0.82, 0.90, 0.96, 1)
+shader_parameter/below_horizon = Color(0.70, 0.80, 0.88, 1)
+shader_parameter/cloud_light = Color(0.96, 0.98, 1, 1)
+shader_parameter/cloud_shade = Color(0.72, 0.80, 0.88, 1)
+
+[sub_resource type="Sky" id="InteriorSky"]
+sky_material = SubResource("SkyMat")
+
+[sub_resource type="Environment" id="InteriorEnv"]
+background_mode = 2
+sky = SubResource("InteriorSky")
+ambient_light_source = 2
+ambient_light_color = Color(0.90, 0.95, 1, 1)
+ambient_light_energy = 0.56
+
+[node name="PerpustakaanKristal" type="Node3D"]
+script = ExtResource("1_map")
+map_id = "perpustakaan_kristal"
+map_title = "Perpustakaan Berkubah Kristal"
+default_spawn_id = "from_quadrant_east"
+grid_size = Vector2i(24, 24)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("InteriorEnv")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 22, 0)
+light_color = Color(0.96, 0.98, 1, 1)
+light_energy = 1.15
+shadow_enabled = true
+
+[node name="Geometry" type="Node3D" parent="."]
+
+[node name="Ground" type="Node3D" parent="Geometry"]
+
+[node name="WaterAndCliffs" type="Node3D" parent="Geometry"]
+
+[node name="Structures" type="Node3D" parent="Geometry"]
+
+[node name="Landmarks" type="Node3D" parent="."]
+
+[node name="Portals" type="Node3D" parent="."]
+
+[node name="to_quadrant_east" parent="Portals" instance=ExtResource("4_portal")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 16.2)
+portal_id = "to_quadrant_east"
+target_scene = "res://Scenes/Maps/Avalerion/quadrant_east.tscn"
+target_spawn_id = "from_perpustakaan_kristal"
+display_label = "Keluar ke Kuadran Timur ↓"
+trigger_size = Vector3(6.5, 3.0, 2.0)
+
+[node name="Spawns" type="Node3D" parent="."]
+
+[node name="from_quadrant_east" type="Marker3D" parent="Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 12.2)
+
+[node name="FutureInteriors" type="Node3D" parent="."]
+
+[node name="Bounds" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 12.2)
+
+[node name="Camera3D" type="Camera3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 0.589788, 0.8075581, 0, -0.8075581, 0.589788, 0, 10, 7.4)
+current = true
+fov = 56.0

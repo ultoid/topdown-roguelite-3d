@@ -4,6 +4,14 @@ Action RPG 3D dengan kamera top-down, dibuat dengan Godot. Pilih **Hector** atau
 
 ![Layar Character Select dengan Cassian, Hector, dan Kastil Avalerion 3D](media/screenshots/character-select.png)
 
+## Checkpoint Avalerion · 1 Januari 2027
+
+**Greybox 3D Avalerion** mencakup 9 peta eksterior dan 11 interior. Empat kuadran kota terhubung lewat jalan melingkar dan empat jembatan menuju Arx Lucis. Pemain bisa menjelajahi keempat bastion, kompleks kastil, dan tujuh bangunan distrik.
+
+Untuk playtest, buka [Bastion Petra](Scenes/Maps/Avalerion/bastion_petra.tscn) di Godot dan tekan **F6**. Gunakan **F3** untuk HUD navigasi, **F4** untuk mengaktifkan izin kastil, dan **Q** untuk berinteraksi dengan pintu. Jalur masuk dari Desa Rimbun masih dalam rencana.
+
+[Catatan Avalerion dan hasil pengujian](Change%20Log/2027-01-01.md#avalerion) · [Scene audit navigasi](Scenes/DevTools/avalerion_navigation_audit.tscn)
+
 ## Checkpoint Revamp Skill Fighter · 1 Januari 2027
 
 Seluruh tujuh skill aktif Fighter (`cyclone_sweep`, `fatal_blow`, `impact_wave`, `endure`, `provoke`, `fatal_smash`, dan `implosion`) kini selesai direvamp dengan animasi penuh untuk Hector dan Cassian, VFX 3D, serta audit otomatis.

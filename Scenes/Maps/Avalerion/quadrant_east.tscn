@@ -1,0 +1,149 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://Scripts/World/Avalerion/quadrant_east_map.gd" id="1_map"]
+[ext_resource type="Shader" path="res://Scripts/World/small_town_sky.gdshader" id="2_sky"]
+[ext_resource type="PackedScene" path="res://Scenes/Entities/Player/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://Scenes/Maps/Avalerion/Components/portal_trigger.tscn" id="4_portal"]
+[ext_resource type="PackedScene" path="res://Scenes/Maps/Avalerion/Components/interior_stub.tscn" id="5_stub"]
+
+[sub_resource type="ShaderMaterial" id="SkyMat"]
+shader = ExtResource("2_sky")
+shader_parameter/zenith = Color(0.24, 0.46, 0.72, 1)
+shader_parameter/horizon = Color(0.78, 0.85, 0.88, 1)
+shader_parameter/below_horizon = Color(0.68, 0.76, 0.80, 1)
+shader_parameter/cloud_light = Color(0.96, 0.96, 0.94, 1)
+shader_parameter/cloud_shade = Color(0.70, 0.77, 0.84, 1)
+
+[sub_resource type="Sky" id="AvalerionSky"]
+sky_material = SubResource("SkyMat")
+
+[sub_resource type="Environment" id="AvalerionEnv"]
+background_mode = 2
+sky = SubResource("AvalerionSky")
+ambient_light_source = 2
+ambient_light_color = Color(0.84, 0.88, 0.96, 1)
+ambient_light_energy = 0.42
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.76, 0.82, 0.86, 1)
+fog_density = 0.55
+fog_sky_affect = 0.0
+fog_depth_begin = 60.0
+fog_depth_end = 280.0
+
+[node name="QuadrantEast" type="Node3D"]
+script = ExtResource("1_map")
+map_id = "quadrant_east"
+map_title = "Kuadran Timur + Pons Ventus"
+default_spawn_id = "from_bastion_ventus"
+grid_size = Vector2i(56, 72)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("AvalerionEnv")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 32, 0)
+light_color = Color(1, 0.96, 0.88, 1)
+light_energy = 1.15
+shadow_enabled = true
+
+[node name="Geometry" type="Node3D" parent="."]
+
+[node name="Ground" type="Node3D" parent="Geometry"]
+
+[node name="WaterAndCliffs" type="Node3D" parent="Geometry"]
+
+[node name="Structures" type="Node3D" parent="Geometry"]
+
+[node name="Landmarks" type="Node3D" parent="."]
+
+[node name="Portals" type="Node3D" parent="."]
+
+[node name="to_bastion_ventus" parent="Portals" instance=ExtResource("4_portal")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.5, 0, 0)
+portal_id = "to_bastion_ventus"
+target_scene = "res://Scenes/Maps/Avalerion/bastion_ventus.tscn"
+target_spawn_id = "from_quadrant_east"
+display_label = "Bastion Ventus →"
+trigger_size = Vector3(2.2, 3.5, 9.5)
+
+[node name="to_arx_east" parent="Portals" instance=ExtResource("4_portal")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.8, 0.9, 0)
+portal_id = "to_arx_east"
+target_scene = "res://Scenes/Maps/Avalerion/arx_lucis_hub.tscn"
+target_spawn_id = "from_pons_ventus"
+lock_flag = "has_castle_permit"
+display_label = "← Arx Lucis (Pons Ventus)"
+trigger_size = Vector3(2.2, 3.5, 10.5)
+
+[node name="to_quadrant_south" parent="Portals" instance=ExtResource("4_portal")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.0, 0, 52.5)
+portal_id = "to_quadrant_south"
+target_scene = "res://Scenes/Maps/Avalerion/quadrant_south.tscn"
+target_spawn_id = "from_quadrant_east"
+display_label = "Kuadran Selatan ↓"
+trigger_size = Vector3(9.0, 3.5, 2.2)
+
+[node name="to_quadrant_north" parent="Portals" instance=ExtResource("4_portal")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.0, 0, -52.5)
+portal_id = "to_quadrant_north"
+target_scene = "res://Scenes/Maps/Avalerion/quadrant_north.tscn"
+target_spawn_id = "from_quadrant_east"
+display_label = "Kuadran Utara ↑"
+trigger_size = Vector3(9.0, 3.5, 2.2)
+
+[node name="Spawns" type="Node3D" parent="."]
+
+[node name="from_bastion_ventus" type="Marker3D" parent="Spawns"]
+transform = Transform3D(-4.37114e-08, 0, 1, 0, 1, 0, -1, 0, -4.37114e-08, 32.5, 0.1, 0)
+
+[node name="from_arx_east" type="Marker3D" parent="Spawns"]
+transform = Transform3D(-4.37114e-08, 0, -1, 0, 1, 0, 1, 0, -4.37114e-08, -36.5, 0.9, 0)
+
+[node name="from_quadrant_south" type="Marker3D" parent="Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.0, 0.1, 47.5)
+
+[node name="from_quadrant_north" type="Marker3D" parent="Spawns"]
+transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, -10.0, 0.1, -47.5)
+
+[node name="from_arcanum_sanctum" type="Marker3D" parent="Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0.1, 6.8)
+
+[node name="from_perpustakaan_kristal" type="Marker3D" parent="Spawns"]
+transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, 3.5, 0.1, -28.8)
+
+[node name="FutureInteriors" type="Node3D" parent="."]
+
+[node name="stub_arcanum_sanctum_hall" parent="FutureInteriors" instance=ExtResource("5_stub")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, 10.0)
+stub_id = "stub_arcanum_sanctum_hall"
+display_name = "Arcanum Sanctum (Pawiyatan Prabha Suci)"
+target_scene = "res://Scenes/Maps/Avalerion/Interiors/arcanum_sanctum_hall.tscn"
+target_spawn_id = "from_quadrant_east"
+trigger_size = Vector3(3.8, 2.8, 2.2)
+
+[node name="stub_perpustakaan_kristal" parent="FutureInteriors" instance=ExtResource("5_stub")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, -31.8)
+stub_id = "stub_perpustakaan_kristal"
+display_name = "Perpustakaan Berkubah Kristal"
+target_scene = "res://Scenes/Maps/Avalerion/Interiors/perpustakaan_kristal.tscn"
+target_spawn_id = "from_quadrant_east"
+trigger_size = Vector3(3.6, 2.8, 2.2)
+
+[node name="stub_asrama_murid_luar" parent="FutureInteriors" instance=ExtResource("5_stub")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.5, 0, 8.4)
+stub_id = "stub_asrama_murid_luar"
+display_name = "Asrama Murid Luar"
+trigger_size = Vector3(3.4, 2.6, 2.2)
+
+[node name="Bounds" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.5, 0.1, 0)
+
+[node name="Camera3D" type="Camera3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 0.589788, 0.8075581, 0, -0.8075581, 0.589788, 0, 10, 7.4)
+current = true
+fov = 56.0

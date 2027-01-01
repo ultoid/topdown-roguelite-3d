@@ -1,0 +1,90 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://Scripts/World/Avalerion/Interiors/inner_sanctum_courtyard_map.gd" id="1_map"]
+[ext_resource type="Shader" path="res://Scripts/World/small_town_sky.gdshader" id="2_sky"]
+[ext_resource type="PackedScene" path="res://Scenes/Entities/Player/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://Scenes/Maps/Avalerion/Components/portal_trigger.tscn" id="4_portal"]
+
+[sub_resource type="ShaderMaterial" id="SkyMat"]
+shader = ExtResource("2_sky")
+shader_parameter/zenith = Color(0.24, 0.46, 0.72, 1)
+shader_parameter/horizon = Color(0.82, 0.88, 0.90, 1)
+shader_parameter/below_horizon = Color(0.70, 0.78, 0.82, 1)
+shader_parameter/cloud_light = Color(0.98, 0.97, 0.92, 1)
+shader_parameter/cloud_shade = Color(0.72, 0.78, 0.85, 1)
+
+[sub_resource type="Sky" id="InteriorSky"]
+sky_material = SubResource("SkyMat")
+
+[sub_resource type="Environment" id="InteriorEnv"]
+background_mode = 2
+sky = SubResource("InteriorSky")
+ambient_light_source = 2
+ambient_light_color = Color(0.88, 0.92, 0.98, 1)
+ambient_light_energy = 0.52
+
+[node name="InnerSanctumCourtyard" type="Node3D"]
+script = ExtResource("1_map")
+map_id = "inner_sanctum_courtyard"
+map_title = "Inner Sanctum Courtyard (Taman Cermin)"
+default_spawn_id = "from_arx_exterior"
+grid_size = Vector2i(26, 26)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("InteriorEnv")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 26, 0)
+light_color = Color(1, 0.96, 0.88, 1)
+light_energy = 1.2
+shadow_enabled = true
+
+[node name="Geometry" type="Node3D" parent="."]
+
+[node name="Ground" type="Node3D" parent="Geometry"]
+
+[node name="WaterAndCliffs" type="Node3D" parent="Geometry"]
+
+[node name="Structures" type="Node3D" parent="Geometry"]
+
+[node name="Landmarks" type="Node3D" parent="."]
+
+[node name="Portals" type="Node3D" parent="."]
+
+[node name="to_arx_exterior" parent="Portals" instance=ExtResource("4_portal")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, -17.6)
+portal_id = "to_arx_exterior"
+target_scene = "res://Scenes/Maps/Avalerion/arx_lucis_hub.tscn"
+target_spawn_id = "from_inner_courtyard"
+display_label = "Keluar ke Pulau Arx Lucis ↑"
+trigger_size = Vector3(6.5, 3.2, 2.0)
+
+[node name="to_atrium_lucis" parent="Portals" instance=ExtResource("4_portal")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 17.6)
+portal_id = "to_atrium_lucis"
+target_scene = "res://Scenes/Maps/Avalerion/Interiors/atrium_lucis.tscn"
+target_spawn_id = "from_inner_courtyard"
+display_label = "Masuk ke Atrium Lucis ↓"
+trigger_size = Vector3(6.5, 3.2, 2.0)
+
+[node name="Spawns" type="Node3D" parent="."]
+
+[node name="from_arx_exterior" type="Marker3D" parent="Spawns"]
+transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, 0, 2.5, -13.8)
+
+[node name="from_atrium_lucis" type="Marker3D" parent="Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 13.0)
+
+[node name="FutureInteriors" type="Node3D" parent="."]
+
+[node name="Bounds" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -13.8)
+
+[node name="Camera3D" type="Camera3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 0.589788, 0.8075581, 0, -0.8075581, 0.589788, 0, 10, 7.4)
+current = true
+fov = 56.0

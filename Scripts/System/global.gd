@@ -40,6 +40,10 @@ var character_save_path := CharacterSave.PATH
 var dungeon_checkpoint_checked := false
 var loaded_checkpoint := CharacterSave.CHECKPOINT_GATE
 var new_game_defaults := {}
+var pending_spawn_id: String = ""
+var avalerion_flags: Dictionary = {
+	"has_castle_permit": false,
+}
 
 # Class Job System
 var current_class: String = "fighter"
@@ -147,6 +151,16 @@ func start_new_game() -> void:
 	craft_timer = 0.0
 	craft_duration = 0.0
 	craft_recipe_id = ""
+	pending_spawn_id = ""
+	avalerion_flags = {
+		"has_castle_permit": false,
+	}
+
+func get_avalerion_flag(flag_name: String, default_value: bool = false) -> bool:
+	return bool(avalerion_flags.get(flag_name, default_value))
+
+func set_avalerion_flag(flag_name: String, value: bool) -> void:
+	avalerion_flags[flag_name] = value
 
 func get_hero_name(hero_id: String = "") -> String:
 	var key := selected_hero if hero_id.is_empty() else hero_id
