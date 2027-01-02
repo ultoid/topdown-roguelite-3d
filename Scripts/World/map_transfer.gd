@@ -20,6 +20,7 @@ const AVALERION_INT_ATRIUM := "res://Scenes/Maps/Avalerion/Interiors/atrium_luci
 const AVALERION_INT_COUNCIL := "res://Scenes/Maps/Avalerion/Interiors/council_chamber.tscn"
 const AVALERION_INT_TURRIS := "res://Scenes/Maps/Avalerion/Interiors/turris_lucis_interior.tscn"
 const AVALERION_INT_COURTYARD := "res://Scenes/Maps/Avalerion/Interiors/inner_sanctum_courtyard.tscn"
+const AVALERION_INT_PRISON := "res://Scenes/Maps/Avalerion/Interiors/arx_prison.tscn"
 const AVALERION_INT_WISMA := "res://Scenes/Maps/Avalerion/Interiors/wisma_diplomasi.tscn"
 const AVALERION_INT_REFECTORIUM := "res://Scenes/Maps/Avalerion/Interiors/refectorium.tscn"
 const AVALERION_INT_ARCANUM := "res://Scenes/Maps/Avalerion/Interiors/arcanum_sanctum_hall.tscn"

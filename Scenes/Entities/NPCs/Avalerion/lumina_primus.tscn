@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/NPC/avalerion_npc_visual.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/NPC/Aria/n561.fbx" id="2_model"]
+[ext_resource type="Texture2D" path="res://Assets/Models/NPC/Avalerion/lumina_primus/body.png" id="3_body"]
+[ext_resource type="Texture2D" path="res://Assets/Models/NPC/Avalerion/lumina_primus/eye.png" id="5_eye"]
+[ext_resource type="Texture2D" path="res://Assets/Models/NPC/Avalerion/lumina_primus/mouth.png" id="6_mouth"]
+
+[sub_resource type="CapsuleShape3D" id="NpcCapsule"]
+radius = 0.42
+height = 1.7
+
+[node name="LuminaPrimus" type="Node3D"]
+script = ExtResource("1_script")
+npc_display_name = "Lumina Primus"
+npc_role = "Pendeta Agung"
+body_texture = ExtResource("3_body")
+model_scale = 13.0
+eye_texture = ExtResource("5_eye")
+mouth_texture = ExtResource("6_mouth")
+accessory_preset = "lumina_primus"
+lumina_mode = true
+lumina_color = Color(1, 0.94, 0.72, 1)
+
+[node name="CollisionBody" type="StaticBody3D" parent="."]
+collision_layer = 128
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CollisionBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("NpcCapsule")
+
+[node name="Visuals" type="Node3D" parent="."]
+
+[node name="Model" parent="Visuals" instance=ExtResource("2_model")]
+transform = Transform3D(13.0, 0, 0, 0, 13.0, 0, 0, 0, 13.0, 0, 0, 0)

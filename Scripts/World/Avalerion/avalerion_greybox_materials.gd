@@ -427,3 +427,203 @@ static func add_barrier_dome(parent: Node3D, node_name: String, center: Vector3,
 	mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(mesh_instance)
 	return mesh_instance
+
+
+# ==============================================================================
+# Industry-standard out-of-bounds visual buffers & distant vista proxies
+# (all non-colliding so portal triggers stay at the exact playable perimeter)
+# ==============================================================================
+
+static func add_bridge_buffer(
+	parent: Node3D,
+	node_name: String,
+	start_pos: Vector3,
+	dir_vec: Vector3,
+	length: float = 34.0,
+	width: float = 12.0,
+	gold_width: float = 4.0,
+	end_y_offset: float = 0.0
+) -> Node3D:
+	var root := Node3D.new()
+	root.name = node_name
+	var flat_dir := Vector3(dir_vec.x, 0.0, dir_vec.z).normalized()
+	if flat_dir.length_squared() < 0.001:
+		flat_dir = Vector3.FORWARD
+	var side := Vector3(-flat_dir.z, 0.0, flat_dir.x)
+	var end_pos := start_pos + flat_dir * length + Vector3(0.0, end_y_offset, 0.0)
+	var rail_off := width * 0.5 - 0.35
+
+	add_ramp(root, "Deck", start_pos, end_pos, width, "bridge", 0.95, false)
+	if gold_width > 0.1:
+		add_ramp(root, "Gold", start_pos + Vector3(0.0, 0.04, 0.0), end_pos + Vector3(0.0, 0.04, 0.0), gold_width, "ceremonial", 0.04, false)
+	add_ramp(root, "RailL", start_pos + side * rail_off + Vector3(0.0, 1.15, 0.0), end_pos + side * rail_off + Vector3(0.0, 1.15, 0.0), 0.7, "road", 1.3, false)
+	add_ramp(root, "RailR", start_pos - side * rail_off + Vector3(0.0, 1.15, 0.0), end_pos - side * rail_off + Vector3(0.0, 1.15, 0.0), 0.7, "road", 1.3, false)
+
+	for frac in [0.28, 0.68]:
+		var t: float = float(frac)
+		var p := start_pos.lerp(end_pos, t)
+		add_box(root, "PierL_%d" % int(t * 100.0), Vector3(p.x, -1.2, p.z) + side * (rail_off - 0.5), Vector3(2.0, 3.2, 2.0), "wall", false)
+		add_box(root, "PierR_%d" % int(t * 100.0), Vector3(p.x, -1.2, p.z) - side * (rail_off - 0.5), Vector3(2.0, 3.2, 2.0), "wall", false)
+		add_crystal_lantern(root, "LanternL_%d" % int(t * 100.0), p + side * (rail_off - 0.25))
+		add_crystal_lantern(root, "LanternR_%d" % int(t * 100.0), p - side * (rail_off - 0.25))
+
+	parent.add_child(root)
+	return root
+
+
+static func add_road_buffer(
+	parent: Node3D,
+	node_name: String,
+	start_pos: Vector3,
+	dir_vec: Vector3,
+	length: float = 38.0,
+	road_width: float = 11.0,
+	gold_width: float = 3.6,
+	flanking_mat: String = "grass",
+	flanking_span: float = 84.0
+) -> Node3D:
+	var root := Node3D.new()
+	root.name = node_name
+	root.position = start_pos
+	var flat_dir := Vector3(dir_vec.x, 0.0, dir_vec.z).normalized()
+	if flat_dir.length_squared() < 0.001:
+		flat_dir = Vector3.FORWARD
+	root.rotation.y = atan2(flat_dir.x, flat_dir.z)
+
+	var half_l := length * 0.5
+	add_box(root, "FlankGround", Vector3(0.0, -0.5, half_l), Vector3(flanking_span, 1.0, length), flanking_mat, false)
+	if flanking_mat != "road":
+		add_box(root, "RoadDeck", Vector3(0.0, 0.02, half_l), Vector3(road_width, 0.04, length), "road", false)
+	if gold_width > 0.1:
+		add_box(root, "GoldStrip", Vector3(0.0, 0.06, half_l), Vector3(gold_width, 0.04, length), "ceremonial", false)
+
+	for dz_raw in [10.0, 24.0]:
+		var dz: float = float(dz_raw)
+		if dz < length - 2.0:
+			add_crystal_lantern(root, "LanternL_%d" % int(dz), Vector3(-road_width * 0.5 - 0.6, 0.0, dz))
+			add_crystal_lantern(root, "LanternR_%d" % int(dz), Vector3(road_width * 0.5 + 0.6, 0.0, dz))
+			if flanking_mat == "grass":
+				add_cypress_tree(root, "CypressL_%d" % int(dz), Vector3(-road_width * 0.5 - 5.5, 0.0, dz + 2.0), 1.15, false)
+				add_cypress_tree(root, "CypressR_%d" % int(dz), Vector3(road_width * 0.5 + 5.5, 0.0, dz + 2.0), 1.15, false)
+
+	parent.add_child(root)
+	return root
+
+
+static func add_arx_distant_vista(parent: Node3D, node_name: String, center: Vector3) -> Node3D:
+	var root := Node3D.new()
+	root.name = node_name
+	root.position = center
+
+	# Low-poly cliff island + terrace + citadel + Turris Lucis spire + golden barrier dome
+	add_cylinder(root, "IslandCliff", Vector3(0.0, -0.76, 0.0), 31.6, 34.8, 4.0, "cliff", false, 20)
+	add_cylinder(root, "IslandGrass", Vector3(0.0, 1.32, 0.0), 31.0, 31.0, 0.36, "grass", false, 24)
+	add_cylinder(root, "CitadelTerrace", Vector3(0.0, 2.5, 0.0), 20.5, 20.5, 2.0, "road", false, 24)
+	add_box(root, "LowerKeep", Vector3(0.0, 9.0, 0.0), Vector3(22.0, 11.0, 17.0), "landmark", false)
+	add_box(root, "UpperKeep", Vector3(0.0, 16.5, 0.0), Vector3(14.5, 6.5, 12.5), "roof", false)
+	for sx in [-9.5, 9.5]:
+		for sz in [-7.5, 6.5]:
+			add_cylinder(root, "Spire_%d_%d" % [int(sx), int(sz)], Vector3(sx, 14.5, sz), 1.6, 2.0, 14.0, "road", false, 10)
+			add_cylinder(root, "Cap_%d_%d" % [int(sx), int(sz)], Vector3(sx, 23.0, sz), 0.15, 1.8, 3.6, "ceremonial", false, 10)
+	add_cylinder(root, "TurrisShaft", Vector3(0.0, 20.0, 0.0), 3.0, 3.8, 25.0, "road", false, 8)
+	add_cylinder(root, "TurrisBalcony", Vector3(0.0, 29.5, 0.0), 4.8, 4.2, 1.2, "ceremonial", false, 10)
+	add_box(root, "TurrisWingW", Vector3(-2.4, 33.8, 0.0), Vector3(1.1, 6.2, 1.6), "ceremonial", false)
+	add_box(root, "TurrisWingE", Vector3(2.4, 33.8, 0.0), Vector3(1.1, 6.2, 1.6), "ceremonial", false)
+	add_cylinder(root, "TurrisOrb", Vector3(0.0, 33.5, 0.0), 1.35, 1.35, 2.4, "crystal", false, 12)
+	add_barrier_dome(root, "BarrierDome", Vector3(0.0, 1.5, 0.0), 40.5)
+
+	parent.add_child(root)
+	return root
+
+
+static func add_quadrant_distant_vista(parent: Node3D, node_name: String, center: Vector3, yaw: float = 0.0) -> Node3D:
+	var root := Node3D.new()
+	root.name = node_name
+	root.position = center
+	root.rotation.y = yaw
+
+	# City terrace deck + quay + ivory-marble skyline cluster + glowing crystal dome (starts cleanly at local Z = 0)
+	add_box(root, "CityDeck", Vector3(0.0, -0.5, 19.0), Vector3(92.0, 1.0, 38.0), "road", false)
+	add_box(root, "QuayFace", Vector3(0.0, -1.15, -0.8), Vector3(92.0, 2.2, 1.6), "cliff", false)
+	add_box(root, "CentralAisle", Vector3(0.0, 0.03, 19.0), Vector3(4.6, 0.05, 38.0), "ceremonial", false)
+	# Flanking monumental halls
+	add_box(root, "HallL", Vector3(-18.0, 5.5, 16.0), Vector3(14.0, 11.0, 12.0), "landmark", false)
+	add_box(root, "HallLRoof", Vector3(-18.0, 11.6, 16.0), Vector3(14.8, 1.2, 12.8), "roof", false)
+	add_box(root, "HallR", Vector3(18.0, 5.5, 16.0), Vector3(14.0, 11.0, 12.0), "landmark", false)
+	add_cylinder(root, "HallRDome", Vector3(18.0, 13.0, 16.0), 1.0, 5.2, 4.5, "crystal", false, 14)
+	# Outer houses & curtain skyline
+	for hx_raw in [-34.0, -28.0, 28.0, 34.0]:
+		var hx: float = float(hx_raw)
+		add_box(root, "House_%d" % int(hx), Vector3(hx, 3.8, 22.0), Vector3(9.0, 7.6, 8.5), "house", false)
+	add_box(root, "DistantCurtainL", Vector3(-26.0, 4.5, 35.0), Vector3(38.0, 9.0, 3.2), "wall", false)
+	add_box(root, "DistantCurtainR", Vector3(26.0, 4.5, 35.0), Vector3(38.0, 9.0, 3.2), "wall", false)
+	add_cypress_tree(root, "CypressL", Vector3(-8.5, 0.0, 8.0), 1.2, false)
+	add_cypress_tree(root, "CypressR", Vector3(8.5, 0.0, 8.0), 1.2, false)
+
+	parent.add_child(root)
+	return root
+
+
+static func add_bastion_distant_vista(parent: Node3D, node_name: String, center: Vector3, yaw: float = 0.0, sea_bastion: bool = false) -> Node3D:
+	var root := Node3D.new()
+	root.name = node_name
+	root.position = center
+	root.rotation.y = yaw
+
+	if sea_bastion:
+		add_box(root, "IslandRock", Vector3(0.0, -1.5, 18.0), Vector3(38.0, 2.2, 36.0), "cliff", false)
+		add_box(root, "IslandDeck", Vector3(0.0, -0.5, 17.0), Vector3(36.0, 1.0, 34.0), "road", false)
+	else:
+		add_box(root, "BastionDeck", Vector3(0.0, -0.5, 18.0), Vector3(68.0, 1.0, 36.0), "road", false)
+
+	# Fortified gatehouse + twin towers + crystal beacons
+	add_box(root, "WallL", Vector3(-18.0, 4.5, 4.0), Vector3(24.0, 9.0, 3.6), "wall", false)
+	add_box(root, "WallR", Vector3(18.0, 4.5, 4.0), Vector3(24.0, 9.0, 3.6), "wall", false)
+	add_box(root, "GateLintel", Vector3(0.0, 8.0, 4.0), Vector3(12.0, 3.0, 3.8), "wall", false)
+	add_box(root, "TowerL", Vector3(-7.6, 7.0, 4.0), Vector3(5.2, 14.0, 5.2), "wall", false)
+	add_box(root, "TowerR", Vector3(7.6, 7.0, 4.0), Vector3(5.2, 14.0, 5.2), "wall", false)
+	add_box(root, "BeaconL", Vector3(-7.6, 14.8, 4.0), Vector3(1.5, 1.6, 1.5), "crystal", false)
+	add_box(root, "BeaconR", Vector3(7.6, 14.8, 4.0), Vector3(1.5, 1.6, 1.5), "crystal", false)
+	add_box(root, "KeepHall", Vector3(0.0, 5.5, 20.0), Vector3(16.0, 11.0, 11.0), "landmark", false)
+
+	parent.add_child(root)
+	return root
+
+
+static func add_world_horizon_vista(parent: Node3D, node_name: String, center: Vector3, yaw: float, theme: String) -> Node3D:
+	var root := Node3D.new()
+	root.name = node_name
+	root.position = center
+	root.rotation.y = yaw
+
+	match theme:
+		"arkananta":
+			add_box(root, "RangeBase", Vector3(0.0, -0.5, 35.0), Vector3(160.0, 1.0, 70.0), "cliff", false)
+			add_box(root, "PeakL", Vector3(-34.0, 12.0, 26.0), Vector3(36.0, 24.0, 24.0), "cliff", false)
+			add_box(root, "PeakC", Vector3(4.0, 16.0, 38.0), Vector3(46.0, 32.0, 26.0), "cliff", false)
+			add_box(root, "PeakR", Vector3(38.0, 11.0, 22.0), Vector3(34.0, 22.0, 24.0), "cliff", false)
+		"astradipa":
+			add_box(root, "ForestBase", Vector3(0.0, -0.5, 35.0), Vector3(160.0, 1.0, 70.0), "grass", false)
+			for i in range(9):
+				var fx := -40.0 + float(i) * 10.0
+				var fz := 10.0 + float((i * 7) % 18)
+				add_garden_tree(root, "Canopy_%d" % i, Vector3(fx, 0.0, fz), 1.7 + float(i % 3) * 0.35, false)
+		"mandala":
+			add_box(root, "PlainsBase", Vector3(0.0, -0.5, 35.0), Vector3(160.0, 1.0, 70.0), "grass", false)
+			add_box(root, "DistantRoad", Vector3(0.0, 0.02, 35.0), Vector3(10.0, 0.04, 70.0), "road", false)
+			add_box(root, "HillL", Vector3(-36.0, 2.5, 26.0), Vector3(36.0, 5.0, 28.0), "grass", false)
+			add_box(root, "HillR", Vector3(36.0, 3.0, 30.0), Vector3(40.0, 6.0, 28.0), "grass", false)
+			add_cypress_tree(root, "WayCypressL", Vector3(-11.0, 0.0, 14.0), 1.4, false)
+			add_cypress_tree(root, "WayCypressR", Vector3(11.0, 0.0, 14.0), 1.4, false)
+		"western_sea":
+			# Distant rocky sea stacks & horizon light-sail fleet
+			add_cylinder(root, "SeaStackL", Vector3(-28.0, 3.0, 22.0), 4.5, 9.0, 10.0, "cliff", false, 10)
+			add_cylinder(root, "SeaStackR", Vector3(32.0, 4.0, 30.0), 5.0, 11.0, 12.0, "cliff", false, 10)
+			for s_idx in range(2):
+				var sx := -14.0 + float(s_idx) * 28.0
+				var sz := 16.0 + float(s_idx) * 10.0
+				add_box(root, "HorizonHull_%d" % s_idx, Vector3(sx, -1.3, sz), Vector3(3.4, 1.5, 10.0), "house", false)
+				add_box(root, "HorizonSail_%d" % s_idx, Vector3(sx, 2.4, sz), Vector3(3.8, 4.2, 0.3), "crystal", false)
+
+	parent.add_child(root)
+	return root

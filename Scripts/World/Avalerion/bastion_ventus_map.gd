@@ -13,6 +13,14 @@ func _build_greybox() -> void:
 	Greybox.add_box(ground, "BastionCourtyard", Vector3(-10.5, -0.5, 0.0), Vector3(33.0, 1.0, 66.0), "road", true)
 	Greybox.add_box(ground, "AstradipaEdge", Vector3(16.5, -0.5, 0.0), Vector3(21.0, 1.0, 66.0), "grass", true)
 
+	# Out-of-bounds terrain skirts & distant vistas (North/South meadows, West Quadrant East, East Astradipa forest)
+	Greybox.add_box(landmarks, "OuterSkirtNorth", Vector3(0.0, -0.5, -68.0), Vector3(130.0, 1.0, 70.0), "grass", false)
+	Greybox.add_box(landmarks, "OuterSkirtSouth", Vector3(0.0, -0.5, 68.0), Vector3(130.0, 1.0, 70.0), "grass", false)
+	Greybox.add_road_buffer(landmarks, "VistaRoadWest", Vector3(-27.0, 0.0, 0.0), Vector3(-1.0, 0.0, 0.0), 34.0, 11.0, 3.4, "road", 120.0)
+	Greybox.add_quadrant_distant_vista(landmarks, "VistaQuadrantEast", Vector3(-61.0, 0.0, 0.0), -PI * 0.5)
+	Greybox.add_road_buffer(landmarks, "VistaRoadEast", Vector3(27.0, 0.0, 0.0), Vector3(1.0, 0.0, 0.0), 34.0, 11.0, 3.2, "grass", 140.0)
+	Greybox.add_world_horizon_vista(landmarks, "VistaAstradipa", Vector3(61.0, 0.0, 0.0), PI * 0.5, "astradipa")
+
 	# East-West ceremonial approach road from Astradipa straight to Quadrant East (4 cm layering)
 	Greybox.add_box(ground, "ApproachRoad", Vector3(16.5, 0.02, 0.0), Vector3(21.0, 0.04, 11.0), "road", false)
 	Greybox.add_box(ground, "CeremonialStrip", Vector3(0.0, 0.06, 0.0), Vector3(53.0, 0.04, 3.2), "ceremonial", false)
@@ -38,7 +46,7 @@ func _build_greybox() -> void:
 	Greybox.add_box(structures, "WestWallSouth", Vector3(-24.0, 4.25, 19.5), Vector3(3.2, 8.5, 27.0), "wall", true)
 	Greybox.add_overhead_box(structures, "WestGateLintel", Vector3(-24.0, 7.8, 0.0), Vector3(3.4, 2.8, 12.0), "wall")
 
-	# North Courtyard: Octagonal Griffin Landing Pad (vertical cylinder + smooth flush ramp)
+	# North Courtyard: Octagonal Griffin Landing Pad
 	Greybox.add_cylinder(ground, "GriffinPadBase", Vector3(-10.0, 0.3, -17.5), 8.2, 8.2, 0.6, "bridge", true, 8)
 	Greybox.add_cylinder(ground, "GriffinPadRing", Vector3(-10.0, 0.625, -17.5), 6.2, 6.2, 0.05, "ceremonial", false, 8)
 	Greybox.add_ramp(ground, "GriffinPadRamp", Vector3(-10.0, 0.0, -6.3), Vector3(-10.0, 0.62, -9.3), 5.0, "road", 0.5)
@@ -68,7 +76,6 @@ func _build_greybox() -> void:
 		else:
 			Greybox.add_cypress_tree(structures, "AstradipaCypress_%d" % i, tp, 1.25, true)
 
-	# Prabha Crystal lanterns along East-West road
 	for x_pos in [-18.0, -10.0, -2.0, 11.0, 18.0]:
 		Greybox.add_crystal_lantern(landmarks, "LanternN_%d" % int(x_pos), Vector3(x_pos, 0.0, -5.8))
 		Greybox.add_crystal_lantern(landmarks, "LanternS_%d" % int(x_pos), Vector3(x_pos, 0.0, 5.8))

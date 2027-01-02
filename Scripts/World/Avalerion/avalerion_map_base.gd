@@ -4,6 +4,7 @@ class_name AvalerionMapBase
 
 const Follower := preload("res://Scripts/Player/companion_follower.gd")
 const Greybox := preload("res://Scripts/World/Avalerion/avalerion_greybox_materials.gd")
+const MapTransfer := preload("res://Scripts/World/map_transfer.gd")
 
 @export var map_id: String = ""
 @export var map_title: String = "Avalerion Greybox"
@@ -19,6 +20,7 @@ var _toast_panel: PanelContainer = null
 var _toast_label: Label = null
 var _toast_timer: float = 0.0
 var _player_ref: CharacterBody3D = null
+var _is_transitioning: bool = false
 
 
 func _ready() -> void:
@@ -201,6 +203,33 @@ func _play_fade_in() -> void:
 	var tween := create_tween()
 	tween.tween_property(fade, "color:a", 0.0, 0.22)
 	tween.tween_callback(fade.queue_free)
+
+
+func transition_to_spawn(target_scene: String, target_spawn_id: String, lock_flag: String = "") -> Error:
+	var global_node := get_node_or_null("/root/Global")
+	if not lock_flag.is_empty() and global_node and global_node.has_method("get_avalerion_flag"):
+		if not global_node.get_avalerion_flag(lock_flag):
+			return ERR_UNAUTHORIZED
+	if not ResourceLoader.exists(target_scene):
+		return ERR_FILE_NOT_FOUND
+	if _is_transitioning:
+		return OK
+
+	_is_transitioning = true
+	if is_instance_valid(_debug_layer):
+		var fade := ColorRect.new()
+		fade.color = Color(0.03, 0.04, 0.06, 0.0)
+		fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+		fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_debug_layer.add_child(fade)
+		var tween := create_tween()
+		tween.tween_property(fade, "color:a", 1.0, 0.18)
+		tween.tween_callback(func() -> void:
+			MapTransfer.go_to_spawn(get_tree(), target_scene, target_spawn_id, lock_flag)
+		)
+	else:
+		MapTransfer.go_to_spawn(get_tree(), target_scene, target_spawn_id, lock_flag)
+	return OK
 
 
 func _process(delta: float) -> void:

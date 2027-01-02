@@ -1,17 +1,17 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene format=3 uid="uid://b7tnmtdceur1a"]
 
-[ext_resource type="Script" path="res://Scripts/World/Avalerion/Interiors/turris_lucis_interior_map.gd" id="1_map"]
-[ext_resource type="Shader" path="res://Scripts/World/small_town_sky.gdshader" id="2_sky"]
-[ext_resource type="PackedScene" path="res://Scenes/Entities/Player/player.tscn" id="3_player"]
+[ext_resource type="Script" uid="uid://cly6fdamlcgel" path="res://Scripts/World/Avalerion/Interiors/turris_lucis_interior_map.gd" id="1_map"]
+[ext_resource type="Shader" uid="uid://bcdabjyyjt5jv" path="res://Scripts/World/small_town_sky.gdshader" id="2_sky"]
+[ext_resource type="PackedScene" uid="uid://bcvt2bjn0ien8" path="res://Scenes/Entities/Player/player.tscn" id="3_player"]
 [ext_resource type="PackedScene" path="res://Scenes/Maps/Avalerion/Components/portal_trigger.tscn" id="4_portal"]
 
 [sub_resource type="ShaderMaterial" id="SkyMat"]
 shader = ExtResource("2_sky")
 shader_parameter/zenith = Color(0.24, 0.48, 0.76, 1)
-shader_parameter/horizon = Color(0.86, 0.90, 0.92, 1)
+shader_parameter/horizon = Color(0.86, 0.9, 0.92, 1)
 shader_parameter/below_horizon = Color(0.74, 0.82, 0.88, 1)
 shader_parameter/cloud_light = Color(1, 0.98, 0.92, 1)
-shader_parameter/cloud_shade = Color(0.74, 0.80, 0.88, 1)
+shader_parameter/cloud_shade = Color(0.74, 0.8, 0.88, 1)
 
 [sub_resource type="Sky" id="InteriorSky"]
 sky_material = SubResource("SkyMat")
@@ -22,69 +22,66 @@ sky = SubResource("InteriorSky")
 ambient_light_source = 2
 ambient_light_color = Color(0.92, 0.95, 1, 1)
 ambient_light_energy = 0.56
+tonemap_mode = 3
+tonemap_exposure = 0.86
+glow_enabled = true
+glow_normalized = true
+glow_intensity = 0.26
+glow_strength = 0.75
+glow_bloom = 0.04
+glow_blend_mode = 2
+glow_hdr_threshold = 1.25
 
-[node name="TurrisLucisInterior" type="Node3D"]
+[node name="TurrisLucisInterior" type="Node3D" unique_id=1409262352]
 script = ExtResource("1_map")
 map_id = "turris_lucis_interior"
 map_title = "Sanctum Puncak Turris Lucis"
-default_spawn_id = "from_arx_exterior"
+default_spawn_id = "from_council_chamber"
 grid_size = Vector2i(24, 24)
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=229523750]
 environment = SubResource("InteriorEnv")
 
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1850655820]
 transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 26, 0)
 light_color = Color(1, 0.97, 0.88, 1)
 light_energy = 1.25
 shadow_enabled = true
 
-[node name="Geometry" type="Node3D" parent="."]
+[node name="Geometry" type="Node3D" parent="." unique_id=914969645]
 
-[node name="Ground" type="Node3D" parent="Geometry"]
+[node name="Ground" type="Node3D" parent="Geometry" unique_id=1762806337]
 
-[node name="WaterAndCliffs" type="Node3D" parent="Geometry"]
+[node name="WaterAndCliffs" type="Node3D" parent="Geometry" unique_id=1607043428]
 
-[node name="Structures" type="Node3D" parent="Geometry"]
+[node name="Structures" type="Node3D" parent="Geometry" unique_id=632872639]
 
-[node name="Landmarks" type="Node3D" parent="."]
+[node name="Landmarks" type="Node3D" parent="." unique_id=308668668]
 
-[node name="Portals" type="Node3D" parent="."]
+[node name="Portals" type="Node3D" parent="." unique_id=1680291914]
 
-[node name="to_arx_exterior" parent="Portals" instance=ExtResource("4_portal")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 13.8)
-portal_id = "to_arx_exterior"
-target_scene = "res://Scenes/Maps/Avalerion/arx_lucis_hub.tscn"
-target_spawn_id = "from_turris_interior"
-display_label = "Keluar ke Pelataran Kastil ↓"
-trigger_size = Vector3(5.5, 3.2, 2.0)
-
-[node name="to_atrium_lucis" parent="Portals" instance=ExtResource("4_portal")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.8, 0, 0)
-portal_id = "to_atrium_lucis"
-target_scene = "res://Scenes/Maps/Avalerion/Interiors/atrium_lucis.tscn"
+[node name="to_council_chamber" parent="Portals" unique_id=2128353089 instance=ExtResource("4_portal")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 14.2)
+portal_id = "to_council_chamber"
+target_scene = "res://Scenes/Maps/Avalerion/Interiors/council_chamber.tscn"
 target_spawn_id = "from_turris_lucis"
-display_label = "← Turun ke Atrium Lucis"
-trigger_size = Vector3(2.0, 3.2, 5.5)
+display_label = "Tangga Turun → Ruang Dewan (2F) ↓"
+trigger_size = Vector3(5.5, 3.2, 2)
 
-[node name="Spawns" type="Node3D" parent="."]
+[node name="Spawns" type="Node3D" parent="." unique_id=410976753]
 
-[node name="from_arx_exterior" type="Marker3D" parent="Spawns"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 9.6)
+[node name="from_council_chamber" type="Marker3D" parent="Spawns" unique_id=294223720]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 10)
 
-[node name="from_atrium_lucis" type="Marker3D" parent="Spawns"]
-transform = Transform3D(-4.37114e-08, 0, -1, 0, 1, 0, 1, 0, -4.37114e-08, -9.6, 0.1, 0)
+[node name="FutureInteriors" type="Node3D" parent="." unique_id=477734330]
 
-[node name="FutureInteriors" type="Node3D" parent="."]
-
-[node name="Bounds" type="StaticBody3D" parent="."]
-collision_layer = 1
+[node name="Bounds" type="StaticBody3D" parent="." unique_id=462555175]
 collision_mask = 0
 
-[node name="Player" parent="." instance=ExtResource("3_player")]
+[node name="Player" parent="." unique_id=183786876 instance=ExtResource("3_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 9.6)
 
-[node name="Camera3D" type="Camera3D" parent="Player"]
+[node name="Camera3D" type="Camera3D" parent="Player" unique_id=446684336]
 transform = Transform3D(1, 0, 0, 0, 0.589788, 0.8075581, 0, -0.8075581, 0.589788, 0, 10, 7.4)
 current = true
 fov = 56.0

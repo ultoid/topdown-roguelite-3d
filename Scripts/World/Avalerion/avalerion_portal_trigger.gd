@@ -73,12 +73,16 @@ func _on_body_entered(body: Node3D) -> void:
 
 
 func _enter_portal() -> void:
-	var result := MapTransfer.go_to_spawn(get_tree(), target_scene, target_spawn_id, lock_flag)
+	var map_root := get_tree().current_scene
+	var result: Error
+	if map_root and map_root.has_method("transition_to_spawn"):
+		result = map_root.transition_to_spawn(target_scene, target_spawn_id, lock_flag)
+	else:
+		result = MapTransfer.go_to_spawn(get_tree(), target_scene, target_spawn_id, lock_flag)
 	if result == OK:
 		return
 
 	_triggered = false
-	var map_root := get_tree().current_scene
 	if result == ERR_UNAUTHORIZED:
 		if map_root and map_root.has_method("show_toast"):
 			map_root.show_toast(locked_message)

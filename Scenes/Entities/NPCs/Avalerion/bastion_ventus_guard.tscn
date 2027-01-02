@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/NPC/avalerion_npc_visual.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/NPC/Avalerion/bastion_ventus_guard/knight_ds.glb" id="2_model"]
+[ext_resource type="Texture2D" path="res://Assets/Models/NPC/Avalerion/bastion_ventus_guard/body.png" id="3_body"]
+[ext_resource type="Texture2D" path="res://Assets/Models/NPC/Avalerion/bastion_ventus_guard/eye.png" id="5_eye"]
+
+[sub_resource type="CapsuleShape3D" id="NpcCapsule"]
+radius = 0.42
+height = 1.7
+
+[node name="BastionVentusGuard" type="Node3D"]
+script = ExtResource("1_script")
+npc_display_name = "Kavaleri Bastion Ventus"
+npc_role = "Outpost Bayu"
+body_texture = ExtResource("3_body")
+model_scale = 12.8
+eye_texture = ExtResource("5_eye")
+accessory_preset = "bastion_ventus"
+
+[node name="CollisionBody" type="StaticBody3D" parent="."]
+collision_layer = 128
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CollisionBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("NpcCapsule")
+
+[node name="Visuals" type="Node3D" parent="."]
+
+[node name="Model" parent="Visuals" instance=ExtResource("2_model")]
+transform = Transform3D(12.8, 0, 0, 0, 12.8, 0, 0, 0, 12.8, 0, 0, 0)

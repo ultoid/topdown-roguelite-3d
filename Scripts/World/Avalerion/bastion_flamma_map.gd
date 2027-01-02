@@ -14,6 +14,14 @@ func _build_greybox() -> void:
 	Greybox.add_box(ground, "BastionCourtyard", Vector3(0.0, -0.5, 10.5), Vector3(66.0, 1.0, 33.0), "road", true)
 	Greybox.add_box(ground, "ArkanantaPass", Vector3(0.0, -0.5, -16.5), Vector3(66.0, 1.0, 21.0), "cliff", true)
 
+	# Out-of-bounds terrain skirts & distant vistas (West/East rocky slopes, South Quadrant North, North Arkananta peaks)
+	Greybox.add_box(landmarks, "OuterSkirtWest", Vector3(-68.0, -0.5, 0.0), Vector3(70.0, 1.0, 130.0), "cliff", false)
+	Greybox.add_box(landmarks, "OuterSkirtEast", Vector3(68.0, -0.5, 0.0), Vector3(70.0, 1.0, 130.0), "cliff", false)
+	Greybox.add_road_buffer(landmarks, "VistaRoadSouth", Vector3(0.0, 0.0, 27.0), Vector3(0.0, 0.0, 1.0), 34.0, 11.0, 3.4, "road", 120.0)
+	Greybox.add_quadrant_distant_vista(landmarks, "VistaQuadrantNorth", Vector3(0.0, 0.0, 61.0), 0.0)
+	Greybox.add_road_buffer(landmarks, "VistaRoadNorth", Vector3(0.0, 0.0, -27.0), Vector3(0.0, 0.0, -1.0), 34.0, 11.0, 3.2, "cliff", 140.0)
+	Greybox.add_world_horizon_vista(landmarks, "VistaArkananta", Vector3(0.0, 0.0, -61.0), PI, "arkananta")
+
 	# North-South frontline approach road (clean 4 cm layering)
 	Greybox.add_box(ground, "ApproachRoad", Vector3(0.0, 0.02, -16.5), Vector3(11.0, 0.04, 21.0), "road", false)
 	Greybox.add_box(ground, "CeremonialStrip", Vector3(0.0, 0.06, 0.0), Vector3(3.2, 0.04, 53.0), "ceremonial", false)

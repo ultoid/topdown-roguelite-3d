@@ -21,12 +21,11 @@ func _build_greybox() -> void:
 	Greybox.add_box(landmarks, "GoldenWingFrameE", Vector3(2.6, 10.0, 0.0), Vector3(0.9, 12.0, 1.6), "ceremonial", false)
 	Greybox.add_landmark_label(landmarks, "LabelConduit", "Inti Kubah Cahaya (Turris Lucis)", Vector3(0.0, 14.5, 0.0), Color("#D9F4FF"))
 
-	# Perimeter open-air arched parapet ring (16 segments with safe height 1.5 m)
+	# Perimeter open-air arched parapet ring (16 segments, leaving only South stair opening i == 4 open)
 	var segs := 16
 	var ring_r := 15.6
 	for i in range(segs):
-		# Keep the south and west portal approaches open.
-		if i == 4 or i == 8:
+		if i == 4:
 			continue
 		var ang := TAU * float(i) / float(segs)
 		var pos := Vector3(cos(ang) * ring_r, 0.85, sin(ang) * ring_r)
@@ -36,6 +35,10 @@ func _build_greybox() -> void:
 			var col_pos := Vector3(cos(ang) * (ring_r - 0.8), 4.5, sin(ang) * (ring_r - 0.8))
 			Greybox.add_cylinder(structures, "TowerColumn_%d" % i, col_pos, 0.55, 0.65, 9.0, "road", false, 10)
 			Greybox.add_crystal_lantern(landmarks, "TowerCrystal_%d" % i, Vector3(cos(ang) * (ring_r - 2.2), 0.0, sin(ang) * (ring_r - 2.2)))
+
+	# South stair framing down to Ruang Dewan (2F)
+	Greybox.add_box(structures, "StairFrameW", Vector3(-3.2, 1.2, 14.2), Vector3(0.8, 2.4, 3.2), "ceremonial", true)
+	Greybox.add_box(structures, "StairFrameE", Vector3(3.2, 1.2, 14.2), Vector3(0.8, 2.4, 3.2), "ceremonial", true)
 
 	# Four Arcane Barrier Resonance Plinths around the conduit
 	for ang_raw in [PI * 0.25, PI * 0.75, PI * 1.25, PI * 1.75]:

@@ -10,15 +10,26 @@ func _build_greybox() -> void:
 	if not ground or not water_cliffs or not structures or not landmarks:
 		return
 
-	# Lower sunken courtyard base (39 x 39 m) + elevated mirror pool rim (zero Z-fighting)
-	Greybox.add_box(ground, "LowerCourtyardDeck", Vector3(0.0, -0.5, 2.0), Vector3(39.0, 1.0, 35.0), "marble_floor", true)
+	# Non-overlapping sunken courtyard base (leaving South center cutout X=-3.2..+3.2, Z=+11.5..+19.5 for descending Prison stair)
+	Greybox.add_box(ground, "LowerCourtyardMain", Vector3(0.0, -0.5, -2.0), Vector3(39.0, 1.0, 27.0), "marble_floor", true)
+	Greybox.add_box(ground, "LowerCourtyardSouthW", Vector3(-11.35, -0.5, 15.5), Vector3(16.3, 1.0, 8.0), "marble_floor", true)
+	Greybox.add_box(ground, "LowerCourtyardSouthE", Vector3(11.35, -0.5, 15.5), Vector3(16.3, 1.0, 8.0), "marble_floor", true)
+
+	# Descending stone stair in South center leading down to Penjara (B2)
+	Greybox.add_ramp(ground, "PrisonStairDown", Vector3(0.0, 0.0, 11.5), Vector3(0.0, -1.82, 16.0), 5.4, "bridge", 0.6)
+	Greybox.add_box(ground, "PrisonLowerLanding", Vector3(0.0, -2.3, 17.8), Vector3(6.4, 1.0, 3.8), "cliff", true)
+	Greybox.add_box(structures, "PrisonStairRailW", Vector3(-3.0, 0.5, 15.4), Vector3(0.6, 1.0, 7.6), "wall", true)
+	Greybox.add_box(structures, "PrisonStairRailE", Vector3(3.0, 0.5, 15.4), Vector3(0.6, 1.0, 7.6), "wall", true)
+	Greybox.add_landmark_label(landmarks, "LabelStairPrison", "Tangga Turun: Penjara (B2)", Vector3(0.0, 2.2, 16.2), Color("#E2C98A"))
+
+	# Elevated mirror pool rim & water
 	Greybox.add_cylinder(water_cliffs, "MirrorPoolRim", Vector3(0.0, 0.04, -1.0), 8.5, 8.5, 0.08, "road", false, 24)
 	Greybox.add_cylinder(water_cliffs, "MirrorPoolWater", Vector3(0.0, 0.10, -1.0), 8.1, 8.1, 0.06, "pavilion", false, 24)
 	# Central domed pavilion gazebo (accessible via south stone causeway)
 	Greybox.add_ramp(ground, "GazeboCauseway", Vector3(0.0, 0.0, 10.0), Vector3(0.0, 0.66, 2.45), 3.8, "road", 0.4)
 	Greybox.add_resonantia_pavilion(landmarks, "SanctumGazebo", Vector3(0.0, 0.0, -1.0), 4.6, true)
 
-	# Upper Colonnaded Gallery (Y = +2.4 m, cleanly butt-jointed with zero coplanar overlap)
+	# Upper Colonnaded Gallery (Y = +2.4 m, leading North up to Atrium Lucis 1F)
 	Greybox.add_box(ground, "UpperGalleryNorth", Vector3(0.0, 1.2, -15.5), Vector3(39.0, 2.4, 8.0), "marble_floor", true)
 	Greybox.add_box(ground, "UpperGalleryWest", Vector3(-16.0, 1.2, 0.5), Vector3(7.0, 2.4, 24.0), "marble_floor", true)
 	Greybox.add_box(ground, "UpperGalleryEast", Vector3(16.0, 1.2, 0.5), Vector3(7.0, 2.4, 24.0), "marble_floor", true)

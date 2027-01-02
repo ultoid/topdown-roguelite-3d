@@ -19,6 +19,7 @@ const INTERIOR_MAPS := {
 	"council_chamber": MapTransfer.AVALERION_INT_COUNCIL,
 	"turris_lucis_interior": MapTransfer.AVALERION_INT_TURRIS,
 	"inner_sanctum_courtyard": MapTransfer.AVALERION_INT_COURTYARD,
+	"arx_prison": MapTransfer.AVALERION_INT_PRISON,
 	"wisma_diplomasi": MapTransfer.AVALERION_INT_WISMA,
 	"refectorium": MapTransfer.AVALERION_INT_REFECTORIUM,
 	"arcanum_sanctum_hall": MapTransfer.AVALERION_INT_ARCANUM,
@@ -71,11 +72,12 @@ const PORTAL_CONTRACT := [
 	["arx_lucis_hub", "to_pons_maris", "quadrant_west", "from_arx_west"],
 ]
 
-# Phase 2 connected doors inside exterior FutureInteriors/
+# Connected exterior -> interior doors inside exterior FutureInteriors/
 const CONNECTED_INTERIOR_DOORS := [
-	["arx_lucis_hub", "stub_porta_lucis_atrium", "atrium_lucis", "from_arx_exterior"],
-	["arx_lucis_hub", "stub_turris_lucis", "turris_lucis_interior", "from_arx_exterior"],
-	["arx_lucis_hub", "stub_inner_courtyard", "inner_sanctum_courtyard", "from_arx_exterior"],
+	["arx_lucis_hub", "stub_atrium_south", "atrium_lucis", "from_arx_south"],
+	["arx_lucis_hub", "stub_atrium_north", "atrium_lucis", "from_arx_north"],
+	["arx_lucis_hub", "stub_atrium_east", "atrium_lucis", "from_arx_east"],
+	["arx_lucis_hub", "stub_atrium_west", "atrium_lucis", "from_arx_west"],
 	["quadrant_south", "stub_wisma_diplomasi", "wisma_diplomasi", "from_quadrant_south"],
 	["quadrant_south", "stub_refectorium", "refectorium", "from_quadrant_south"],
 	["quadrant_east", "stub_arcanum_sanctum_hall", "arcanum_sanctum_hall", "from_quadrant_east"],
@@ -83,6 +85,22 @@ const CONNECTED_INTERIOR_DOORS := [
 	["quadrant_north", "stub_legio_aegis_hq", "legio_aegis_hq", "from_quadrant_north"],
 	["quadrant_north", "stub_balai_tempa_suci", "balai_tempa_suci", "from_quadrant_north"],
 	["quadrant_west", "stub_galangan_kapal", "galangan_kapal", "from_quadrant_west"],
+]
+
+# Vertical Arx Lucis interior stack contract (3F Turris <-> 2F Council <-> 1F Atrium <-> B1 Courtyard <-> B2 Prison)
+const ARX_INTERIOR_CONTRACT := [
+	["atrium_lucis", "to_arx_south", "arx_lucis_hub", "from_atrium_south"],
+	["atrium_lucis", "to_arx_north", "arx_lucis_hub", "from_atrium_north"],
+	["atrium_lucis", "to_arx_east", "arx_lucis_hub", "from_atrium_east"],
+	["atrium_lucis", "to_arx_west", "arx_lucis_hub", "from_atrium_west"],
+	["atrium_lucis", "to_council_chamber", "council_chamber", "from_atrium_lucis"],
+	["atrium_lucis", "to_inner_courtyard", "inner_sanctum_courtyard", "from_atrium_lucis"],
+	["council_chamber", "to_atrium_lucis", "atrium_lucis", "from_council_chamber"],
+	["council_chamber", "to_turris_lucis", "turris_lucis_interior", "from_council_chamber"],
+	["turris_lucis_interior", "to_council_chamber", "council_chamber", "from_turris_lucis"],
+	["inner_sanctum_courtyard", "to_atrium_lucis", "atrium_lucis", "from_inner_courtyard"],
+	["inner_sanctum_courtyard", "to_arx_prison", "arx_prison", "from_inner_courtyard"],
+	["arx_prison", "to_inner_courtyard", "inner_sanctum_courtyard", "from_arx_prison"],
 ]
 
 const REQUIRED_WORLD_STUBS := [
@@ -108,7 +126,7 @@ func _run_audit() -> void:
 	var instances: Dictionary = {}
 	var path_to_id: Dictionary = {}
 
-	# 1. Load & instantiate all 20 scenes (9 exterior + 11 interior)
+	# 1. Load & instantiate all 21 scenes (9 exterior + 12 interior)
 	for map_id in all_maps.keys():
 		var path: String = all_maps[map_id]
 		path_to_id[path] = map_id
@@ -160,7 +178,7 @@ func _run_audit() -> void:
 		else:
 			verified_ext_portals += 1
 
-	# 3. Verify all 10 connected exterior -> interior doors
+	# 3. Verify all 11 connected exterior -> interior doors
 	var verified_doors := 0
 	for door_entry in CONNECTED_INTERIOR_DOORS:
 		var src_id: String = door_entry[0]
@@ -183,7 +201,29 @@ func _run_audit() -> void:
 		else:
 			verified_doors += 1
 
-	# 4. Verify every PortalTrigger inside all 11 interiors resolves to a valid scene & Marker3D spawn
+	# 3b. Verify exact 12-direction Arx Lucis interior vertical stack contract
+	var verified_arx_links := 0
+	for link in ARX_INTERIOR_CONTRACT:
+		var src_id: String = link[0]
+		var portal_name: String = link[1]
+		var dst_id: String = link[2]
+		var spawn_name: String = link[3]
+		if not instances.has(src_id) or not instances.has(dst_id):
+			continue
+		var portal: Node = instances[src_id].get_node_or_null("Portals/%s" % portal_name)
+		if portal == null:
+			errors.append("%s: missing Arx interior portal '%s'" % [src_id, portal_name])
+			continue
+		if str(portal.get("target_scene")) != all_maps[dst_id]:
+			errors.append("%s/%s: target_scene mismatch" % [src_id, portal_name])
+		if str(portal.get("target_spawn_id")) != spawn_name:
+			errors.append("%s/%s: target_spawn_id mismatch" % [src_id, portal_name])
+		if not (instances[dst_id].get_node_or_null("Spawns/%s" % spawn_name) is Marker3D):
+			errors.append("%s: missing spawn '%s' for %s/%s" % [dst_id, spawn_name, src_id, portal_name])
+		else:
+			verified_arx_links += 1
+
+	# 4. Verify every PortalTrigger inside all 12 interiors resolves to a valid scene & Marker3D spawn
 	var verified_int_portals := 0
 	for int_id in INTERIOR_MAPS.keys():
 		if not instances.has(int_id):
@@ -235,8 +275,8 @@ func _run_audit() -> void:
 			inst.free()
 
 	if errors.is_empty():
-		print("AVALERION_FULL_AUDIT_PASS: 9/9 exteriors, 11/11 interiors, %d/24 ext portals, %d/10 ext->int doors, %d int portals, gate flag OK." % [
-			verified_ext_portals, verified_doors, verified_int_portals
+		print("AVALERION_FULL_AUDIT_PASS: 9/9 exteriors, 12/12 interiors, %d/24 ext portals, %d/11 ext->int doors, %d/12 Arx stack links, %d int portals, gate flag OK." % [
+			verified_ext_portals, verified_doors, verified_arx_links, verified_int_portals
 		])
 		get_tree().quit(0)
 	else:

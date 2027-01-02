@@ -1,0 +1,76 @@
+[gd_scene format=3 uid="uid://b4w6ix7h05ucv"]
+
+[ext_resource type="Script" uid="uid://brjdny2xb4a77" path="res://Scripts/World/Avalerion/Interiors/arx_prison_map.gd" id="1_nsfkm"]
+[ext_resource type="PackedScene" path="res://Scenes/Maps/Avalerion/Components/portal_trigger.tscn" id="2_cta2u"]
+[ext_resource type="PackedScene" path="res://Scenes/Maps/Avalerion/Components/interior_stub.tscn" id="3_igug6"]
+[ext_resource type="PackedScene" uid="uid://bcvt2bjn0ien8" path="res://Scenes/Entities/Player/player.tscn" id="4_7jw28"]
+
+[sub_resource type="Environment" id="Environment_ty1fm"]
+background_mode = 1
+background_color = Color(0.06666667, 0.08627451, 0.11764706, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.47843137, 0.5529412, 0.6392157, 1)
+ambient_light_energy = 0.65
+
+[node name="ArxPrison" type="Node3D" unique_id=518443873]
+script = ExtResource("1_nsfkm")
+map_id = "arx_prison"
+map_title = "Penjara Bawah Arx Lucis (B2)"
+default_spawn_id = "from_inner_courtyard"
+grid_size = Vector2i(24, 24)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1865688380]
+environment = SubResource("Environment_ty1fm")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=336366411]
+transform = Transform3D(0.8660254, -0.35355338, 0.35355338, 0, 0.70710677, 0.70710677, -0.5, -0.6123724, 0.6123724, 0, 20, 0)
+light_color = Color(0.7882353, 0.8509804, 0.92156863, 1)
+light_energy = 0.85
+shadow_enabled = true
+
+[node name="Geometry" type="Node3D" parent="." unique_id=768712800]
+
+[node name="Ground" type="Node3D" parent="Geometry" unique_id=448369995]
+
+[node name="WaterAndCliffs" type="Node3D" parent="Geometry" unique_id=253740624]
+
+[node name="Structures" type="Node3D" parent="Geometry" unique_id=845767196]
+
+[node name="Landmarks" type="Node3D" parent="." unique_id=504670354]
+
+[node name="Portals" type="Node3D" parent="." unique_id=80370948]
+
+[node name="to_inner_courtyard" parent="Portals" unique_id=1253256440 instance=ExtResource("2_cta2u")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -16.6)
+portal_id = "to_inner_courtyard"
+target_scene = "res://Scenes/Maps/Avalerion/Interiors/inner_sanctum_courtyard.tscn"
+target_spawn_id = "from_arx_prison"
+display_label = "Tangga Naik → Inner Courtyard (B1) ↑"
+trigger_size = Vector3(5.2, 3.2, 2)
+
+[node name="Spawns" type="Node3D" parent="." unique_id=584083100]
+
+[node name="from_inner_courtyard" type="Marker3D" parent="Spawns" unique_id=570872350]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 2.1, -13.6)
+
+[node name="FutureInteriors" type="Node3D" parent="." unique_id=1519574082]
+
+[node name="stub_secret_tunnel" parent="FutureInteriors" unique_id=1433865738 instance=ExtResource("3_igug6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 15.6)
+visible = false
+monitoring = false
+stub_id = "stub_secret_tunnel"
+display_name = "Terowongan Rahasia ke Tebing Arx Lucis"
+active = false
+trigger_size = Vector3(3.6, 2.8, 2)
+
+[node name="Bounds" type="StaticBody3D" parent="." unique_id=1882425455]
+collision_mask = 0
+
+[node name="Player" parent="." unique_id=241310391 instance=ExtResource("4_7jw28")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, -13.6)
+
+[node name="Camera3D" type="Camera3D" parent="Player" unique_id=941875082]
+transform = Transform3D(1, 0, 0, 0, 0.58990127, 0.8074754, 0, -0.8074754, 0.58990127, 0, 10, 7.4)
+current = true
+fov = 56.0
