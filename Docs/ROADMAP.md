@@ -1,5 +1,15 @@
 # Rencana pengembangan Nusvanir
 
+## Checkpoint · 2 Januari 2027
+
+Greybox [24 NPC Avalerion](../Scenes/DevTools/avalerion_npc_showcase.tscn) sudah disesuaikan dengan concept art Busana 01–05 dan lembar karakter. Proporsi chibi, rig dan tekstur piksel mengikuti gaya FFIII. Mata Avesari berwarna emas. Anak perempuan dan Lumina Warden memakai adaptasi busana kelompoknya.
+
+- Warga mendapat tunik, jubah, gaun berlapis, kepang dan ikat pinggang kain. Penempa Suci mendapat kulit terang, rambut pendek, celemek bertali, sarung tangan dan sabuk perkakas.
+- Perajin Cahaya membawa lentera bersayap. Pemusik memakai selendang dan membawa lira. Diplomat memakai mantel panjang, celana putih dan sepatu bot emas.
+- Paladin dan empat Bastion memakai medali bahu bundar tanpa kalung. Senjata tiap pasukan dibedakan, termasuk kapak Maris. Darius mendapat pedang dan pelindung bahu bersayap.
+- Pendeta membawa tongkat matahari dan kitab. Sage Luna memakai aksen biru tua. Lumina mendapat jubah, halo dan sayap berlapis untuk Invictus.
+- Kamera, pencahayaan, jarak baris dan tinggi label showcase disesuaikan. Semua 24 NPC diperiksa di Godot 4.8. Sambungan tangan enam model diperbaiki dan diuji dengan rotasi pergelangan. Pemeriksaan dilakukan di showcase sebelum integrasi swarm.
+
 ## Checkpoint · 1 Januari 2027
 
 Revamp seluruh tujuh skill aktif Fighter selesai setelah pembaruan **Fatal Smash** (targeting lokasi `5 m` dengan slow-mo `0,25x`, damage berbasis jarak, lontaran musuh, dan VFX hentakan area) serta **Implosion** (tarikan pusaran `5 m` dengan cek dinding, lompat-hentak, damage ringan, dan stun `2,5` detik). Audit [`fatal_smash_audit.gd`](../DevTools/fatal_smash_audit.gd), [`implosion_audit.gd`](../DevTools/implosion_audit.gd), `stage4_combat_audit`, dan `core_loop_audit` lulus.
