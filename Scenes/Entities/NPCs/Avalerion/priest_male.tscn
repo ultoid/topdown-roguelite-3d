@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Scripts/NPC/avalerion_npc_visual.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://Assets/Models/NPC/Model FFIII/04-WhiteMage-Arc/j205.fbx" id="2_model"]
+[ext_resource type="PackedScene" path="res://Assets/Models/NPC/Avalerion/priest_male/Base/j205.fbx" id="2_model"]
 [ext_resource type="Texture2D" path="res://Assets/Models/NPC/Avalerion/priest_male/body.png" id="3_body"]
 [ext_resource type="Texture2D" path="res://Assets/Models/NPC/Avalerion/priest_male/eye.png" id="5_eye"]
 [ext_resource type="Texture2D" path="res://Assets/Models/NPC/Avalerion/priest_male/mouth.png" id="6_mouth"]

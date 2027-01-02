@@ -2,10 +2,33 @@
 extends Node3D
 class_name AvalerionNpcVisual
 
-const PROP_DIR := "res://Assets/Models/NPC/Avalerion/Props/"
-const DS_KNIGHT_ATLAS := preload("res://Assets/Models/NPC/Avalerion/Props/ds_knight_atlas.png")
+const ASSET_ROOT := "res://Assets/Models/NPC/Avalerion/"
+const DS_KNIGHT_ATLAS := preload("res://Assets/Models/NPC/Avalerion/Shared/ds_knight_atlas.png")
 const DS_LUNA_ATLAS := preload("res://Assets/Models/NPC/Avalerion/sage_luna/ds_luna_atlas.png")
 const DS_DARIUS_ATLAS := preload("res://Assets/Models/NPC/Avalerion/commander_darius/ds_darius_atlas.png")
+
+const PROP_OWNERS := {
+	"commander_wings": "commander_darius",
+	"diplomat_scroll": "diplomat",
+	"elder_robe": "civilian_elder",
+	"girl_sash": "civilian_child_girl",
+	"golden_lyre": "musician",
+	"lumina_halo": "lumina_primus",
+	"lumina_rune_ring_azure": "lumina_warden",
+	"lumina_rune_ring_gold": "lumina_arcana",
+	"luna_sash": "sage_luna",
+	"maris_halberd": "bastion_maris_guard",
+	"priest_hood": "priest_male",
+	"scholar_stole": "scholar",
+	"scripture_book_leather": "scholar",
+	"scripture_book_luna": "sage_luna",
+	"smith_hammer": "sacred_smith",
+	"warden_mantle": "lumina_warden",
+	"weapon_greatsword": "bastion_flamma_guard",
+	"weapon_spear": "bastion_ventus_guard",
+	"wing_feathers": "lumina_invictus",
+	"wing_lantern": "light_artisan",
+}
 
 static var _prop_cache: Dictionary = {}
 
@@ -261,7 +284,8 @@ func _bone_slot(skel: Skeleton3D, bone_name: String, slot_name: String) -> Node3
 
 
 func _attach_glb(parent: Node3D, node_name: String, glb_file: String, pos: Vector3 = Vector3.ZERO) -> Node3D:
-	var full_path := PROP_DIR + glb_file
+	var owner: String = PROP_OWNERS.get(glb_file.trim_prefix("prop_").trim_suffix(".glb"), "Shared")
+	var full_path := ASSET_ROOT.path_join(owner).path_join(glb_file)
 	var packed: PackedScene = _prop_cache.get(full_path, null) as PackedScene
 	if packed == null:
 		packed = load(full_path) as PackedScene
