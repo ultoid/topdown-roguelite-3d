@@ -12,6 +12,7 @@ height = 1.7
 [node name="CivilianElder" type="Node3D"]
 script = ExtResource("1_script")
 npc_display_name = "Sesepuh Avesari"
+accessory_preset = "civilian_elder"
 npc_role = "Sipil Matang"
 body_texture = ExtResource("3_body")
 model_scale = 12.5

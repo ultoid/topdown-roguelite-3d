@@ -11,6 +11,7 @@ height = 1.7
 [node name="CivilianChildGirl" type="Node3D"]
 script = ExtResource("1_script")
 npc_display_name = "Anak Avesari (P)"
+accessory_preset = "civilian_child_girl"
 npc_role = "Generasi Muda"
 body_texture = ExtResource("3_body")
 model_scale = 9.6

@@ -1,10 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Scripts/NPC/avalerion_npc_visual.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://Assets/Models/NPC/Model FFIII/08-Knight-Ingus/j409.fbx" id="2_model"]
-[ext_resource type="Texture2D" path="res://Assets/Models/NPC/Avalerion/lumina_invictus/body.png" id="3_body"]
-[ext_resource type="Texture2D" path="res://Assets/Models/NPC/Avalerion/lumina_invictus/eye.png" id="5_eye"]
-[ext_resource type="Texture2D" path="res://Assets/Models/NPC/Avalerion/lumina_invictus/mouth.png" id="6_mouth"]
+[ext_resource type="PackedScene" path="res://Assets/Models/NPC/Avalerion/lumina_invictus/invictus.glb" id="2_model"]
+[ext_resource type="Texture2D" path="res://Assets/Models/NPC/Avalerion/lumina_invictus/face.png" id="3_body"]
 
 [sub_resource type="CapsuleShape3D" id="NpcCapsule"]
 radius = 0.42
@@ -16,8 +14,6 @@ npc_display_name = "Lumina Invictus"
 npc_role = "Pendeta Agung"
 body_texture = ExtResource("3_body")
 model_scale = 13.2
-eye_texture = ExtResource("5_eye")
-mouth_texture = ExtResource("6_mouth")
 accessory_preset = "lumina_invictus"
 lumina_mode = true
 lumina_color = Color(1, 0.90, 0.60, 1)

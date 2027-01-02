@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Scripts/NPC/avalerion_npc_visual.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://Assets/Models/NPC/Model FFIII/Villager-Maiden/n022.fbx" id="2_model"]
+[ext_resource type="PackedScene" path="res://Assets/Models/NPC/Avalerion/civilian_young_woman/maiden.glb" id="2_model"]
 [ext_resource type="Texture2D" path="res://Assets/Models/NPC/Avalerion/civilian_young_woman/body.png" id="3_body"]
 
 [sub_resource type="CapsuleShape3D" id="NpcCapsule"]
@@ -11,6 +11,7 @@ height = 1.7
 [node name="CivilianYoungWoman" type="Node3D"]
 script = ExtResource("1_script")
 npc_display_name = "Warga Avesari (Wanita)"
+accessory_preset = "civilian_young_woman"
 npc_role = "Sipil Muda"
 body_texture = ExtResource("3_body")
 model_scale = 12.3

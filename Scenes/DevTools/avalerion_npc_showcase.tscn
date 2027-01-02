@@ -30,10 +30,11 @@ background_mode = 1
 background_color = Color(0.14, 0.17, 0.22, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.95, 0.94, 0.9, 1)
-ambient_light_energy = 0.75
-tonemap_mode = 2
+ambient_light_energy = 0.45
+tonemap_mode = 3
+tonemap_exposure = 0.73
 glow_enabled = true
-glow_intensity = 0.35
+glow_intensity = 0.15
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_048oi"]
 albedo_color = Color(0.32156864, 0.34509805, 0.4, 1)
@@ -51,7 +52,7 @@ environment = SubResource("ShowcaseEnv")
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1545299821]
 transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 16, 8)
 light_color = Color(1, 0.96, 0.88, 1)
-light_energy = 1.25
+light_energy = 0.65
 shadow_enabled = true
 
 [node name="Stage" type="MeshInstance3D" parent="." unique_id=1895176713]
@@ -59,148 +60,149 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
 mesh = SubResource("BoxMesh_51siv")
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=101827721]
-transform = Transform3D(1, 0, 0, 0, 0.82, 0.57, 0, -0.57, 0.82, 0, 8.2, 12.6)
+transform = Transform3D(1, 0, 0, 0, 0.819648, 0.572867, 0, -0.572867, 0.819648, 0, 12.2, 15.8)
 current = true
-fov = 50.0
+projection = 1
+size = 12.6
 
 [node name="Lineup" type="Node3D" parent="." unique_id=1374801470]
 
 [node name="CivilianYoungMan" parent="Lineup" unique_id=206733138 instance=ExtResource("npc_0")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.4, 0, -4.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0, -7.68)
 lumina_color = Color(1, 0.92, 0.65, 1)
 show_nameplate = true
 dialogue_lines = PackedStringArray()
 
 [node name="CivilianYoungWoman" parent="Lineup" unique_id=1593967425 instance=ExtResource("npc_1")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -4.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 0, -7.68)
 lumina_color = Color(1, 0.92, 0.65, 1)
 show_nameplate = true
 dialogue_lines = PackedStringArray()
 
 [node name="CivilianChildBoy" parent="Lineup" unique_id=1245638835 instance=ExtResource("npc_2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 0, -4.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -7.68)
 lumina_color = Color(1, 0.92, 0.65, 1)
 show_nameplate = true
 dialogue_lines = PackedStringArray()
 
 [node name="CivilianChildGirl" parent="Lineup" unique_id=1656703707 instance=ExtResource("npc_3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0, -4.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0, -7.68)
 lumina_color = Color(1, 0.92, 0.65, 1)
 show_nameplate = true
 dialogue_lines = PackedStringArray()
 
 [node name="CivilianElder" parent="Lineup" unique_id=720154772 instance=ExtResource("npc_4")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, -4.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0, -7.68)
 lumina_color = Color(1, 0.92, 0.65, 1)
 show_nameplate = true
 dialogue_lines = PackedStringArray()
 
 [node name="PaladinMale" parent="Lineup" unique_id=932772086 instance=ExtResource("npc_5")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.4, 0, -1.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.4, 0, -2.56)
 lumina_color = Color(1, 0.92, 0.65, 1)
 show_nameplate = true
 dialogue_lines = PackedStringArray()
 
 [node name="PaladinFemale" parent="Lineup" unique_id=1189774175 instance=ExtResource("npc_6")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -1.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -2.56)
 lumina_color = Color(1, 0.92, 0.65, 1)
 show_nameplate = true
 dialogue_lines = PackedStringArray()
 
 [node name="BastionFlammaGuard" parent="Lineup" unique_id=1772038126 instance=ExtResource("npc_7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 0, -1.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 0, -2.56)
 lumina_color = Color(1, 0.92, 0.65, 1)
 show_nameplate = true
 dialogue_lines = PackedStringArray()
 
 [node name="BastionVentusGuard" parent="Lineup" unique_id=1433216400 instance=ExtResource("npc_8")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0, -1.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0, -2.56)
 lumina_color = Color(1, 0.92, 0.65, 1)
 show_nameplate = true
 dialogue_lines = PackedStringArray()
 
 [node name="BastionPetraGuard" parent="Lineup" unique_id=408321389 instance=ExtResource("npc_9")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, -1.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, -2.56)
 lumina_color = Color(1, 0.92, 0.65, 1)
 show_nameplate = true
 dialogue_lines = PackedStringArray()
 
 [node name="BastionMarisGuard" parent="Lineup" unique_id=970766007 instance=ExtResource("npc_10")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0, -1.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0, -2.56)
 lumina_color = Color(1, 0.92, 0.65, 1)
 show_nameplate = true
 dialogue_lines = PackedStringArray()
 
 [node name="CommanderDarius" parent="Lineup" unique_id=1403104165 instance=ExtResource("npc_11")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -1.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -2.56)
 lumina_color = Color(1, 0.92, 0.65, 1)
 show_nameplate = true
 dialogue_lines = PackedStringArray()
 
 [node name="PriestMale" parent="Lineup" unique_id=100373687 instance=ExtResource("npc_12")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.4, 0, 1.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.4, 0, 2.56)
 lumina_color = Color(1, 0.92, 0.65, 1)
 show_nameplate = true
 dialogue_lines = PackedStringArray()
 
 [node name="PriestFemale" parent="Lineup" unique_id=1626476816 instance=ExtResource("npc_13")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 1.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 2.56)
 lumina_color = Color(1, 0.92, 0.65, 1)
 show_nameplate = true
 dialogue_lines = PackedStringArray()
 
 [node name="Scholar" parent="Lineup" unique_id=1733042369 instance=ExtResource("npc_14")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 0, 1.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 0, 2.56)
 lumina_color = Color(1, 0.92, 0.65, 1)
 show_nameplate = true
 dialogue_lines = PackedStringArray()
 
 [node name="LightArtisan" parent="Lineup" unique_id=587465716 instance=ExtResource("npc_15")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0, 1.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0, 2.56)
 lumina_color = Color(1, 0.92, 0.65, 1)
 show_nameplate = true
 dialogue_lines = PackedStringArray()
 
 [node name="SacredSmith" parent="Lineup" unique_id=562813139 instance=ExtResource("npc_16")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, 1.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, 2.56)
 lumina_color = Color(1, 0.92, 0.65, 1)
 show_nameplate = true
 dialogue_lines = PackedStringArray()
 
 [node name="Musician" parent="Lineup" unique_id=985969580 instance=ExtResource("npc_17")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0, 1.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0, 2.56)
 lumina_color = Color(1, 0.92, 0.65, 1)
 show_nameplate = true
 dialogue_lines = PackedStringArray()
 
 [node name="Diplomat" parent="Lineup" unique_id=753824633 instance=ExtResource("npc_18")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 1.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 2.56)
 lumina_color = Color(1, 0.92, 0.65, 1)
 show_nameplate = true
 dialogue_lines = PackedStringArray()
 
 [node name="SageLuna" parent="Lineup" unique_id=1031250525 instance=ExtResource("npc_19")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.4, 0, 1.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.4, 0, 2.56)
 lumina_color = Color(1, 0.92, 0.65, 1)
 show_nameplate = true
 dialogue_lines = PackedStringArray()
 
 [node name="LuminaPrimus" parent="Lineup" unique_id=628294027 instance=ExtResource("npc_20")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 4.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 0, 7.68)
 show_nameplate = true
 dialogue_lines = PackedStringArray()
 
 [node name="LuminaArcana" parent="Lineup" unique_id=1823044434 instance=ExtResource("npc_21")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 0, 4.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0, 7.68)
 show_nameplate = true
 dialogue_lines = PackedStringArray()
 
 [node name="LuminaInvictus" parent="Lineup" unique_id=1529902404 instance=ExtResource("npc_22")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0, 4.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, 7.68)
 show_nameplate = true
 dialogue_lines = PackedStringArray()
 
 [node name="LuminaWarden" parent="Lineup" unique_id=1520675632 instance=ExtResource("npc_23")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, 4.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0, 7.68)
 show_nameplate = true
 dialogue_lines = PackedStringArray()

@@ -1,10 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Scripts/NPC/avalerion_npc_visual.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://Assets/Models/NPC/Avalerion/diplomat/model.glb" id="2_model"]
-[ext_resource type="Texture2D" path="res://Assets/Models/NPC/Avalerion/diplomat/body.png" id="3_body"]
-[ext_resource type="Texture2D" path="res://Assets/Models/NPC/Avalerion/diplomat/eye.png" id="5_eye"]
-[ext_resource type="Texture2D" path="res://Assets/Models/NPC/Avalerion/diplomat/mouth.png" id="6_mouth"]
+[ext_resource type="PackedScene" path="res://Assets/Models/NPC/Avalerion/diplomat/diplomat.glb" id="2_model"]
+[ext_resource type="Texture2D" path="res://Assets/Models/NPC/Avalerion/diplomat/face.png" id="3_body"]
 
 [sub_resource type="CapsuleShape3D" id="NpcCapsule"]
 radius = 0.42
@@ -16,8 +14,6 @@ npc_display_name = "Utusan Diplomasi"
 npc_role = "Wisma Diplomasi"
 body_texture = ExtResource("3_body")
 model_scale = 12.5
-eye_texture = ExtResource("5_eye")
-mouth_texture = ExtResource("6_mouth")
 accessory_preset = "diplomat_scroll"
 
 [node name="CollisionBody" type="StaticBody3D" parent="."]

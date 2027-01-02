@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Scripts/NPC/avalerion_npc_visual.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://Assets/Models/NPC/Model FFIII/Smith-Tan/n051.fbx" id="2_model"]
+[ext_resource type="PackedScene" path="res://Assets/Models/NPC/Avalerion/sacred_smith/smith.glb" id="2_model"]
 [ext_resource type="Texture2D" path="res://Assets/Models/NPC/Avalerion/sacred_smith/body.png" id="3_body"]
 
 [sub_resource type="CapsuleShape3D" id="NpcCapsule"]

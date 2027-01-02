@@ -19,6 +19,7 @@ model_scale = 12.3
 eye_texture = ExtResource("5_eye")
 mouth_texture = ExtResource("6_mouth")
 accessory_preset = "priest_staff"
+has_hood = true
 
 [node name="CollisionBody" type="StaticBody3D" parent="."]
 collision_layer = 128

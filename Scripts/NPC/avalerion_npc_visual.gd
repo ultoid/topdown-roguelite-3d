@@ -2,12 +2,9 @@
 extends Node3D
 class_name AvalerionNpcVisual
 
-const SILVER_SWORD_MESH := preload("res://Assets/Models/Weapons/SilverSword/silver_sword.res")
-const SILVER_SHIELD_MESH := preload("res://Assets/Models/Weapons/SilverShield/silver_shield.res")
-const CASSIAN_STAFF_SCENE := preload("res://Assets/Models/Player/Cassian/cassian_staff.tscn")
-
 const PROP_DIR := "res://Assets/Models/NPC/Avalerion/Props/"
 const DS_KNIGHT_ATLAS := preload("res://Assets/Models/NPC/Avalerion/Props/ds_knight_atlas.png")
+const DS_LUNA_ATLAS := preload("res://Assets/Models/NPC/Avalerion/sage_luna/ds_luna_atlas.png")
 const DS_DARIUS_ATLAS := preload("res://Assets/Models/NPC/Avalerion/commander_darius/ds_darius_atlas.png")
 
 static var _prop_cache: Dictionary = {}
@@ -20,6 +17,7 @@ static var _prop_cache: Dictionary = {}
 @export var mouth_texture: Texture2D
 @export var model_scale: float = 12.5
 @export var accessory_preset: String = ""
+@export var has_hood: bool = false
 @export var lumina_mode: bool = false
 @export var lumina_color: Color = Color(1.0, 0.88, 0.52, 1.0)
 @export var lumina_hover_height: float = 0.28
@@ -59,6 +57,12 @@ func _apply_relaxed_pose() -> void:
 	var l_arm_z := -0.78 if lumina_mode else -1.16
 	var r_arm_z := 0.78 if lumina_mode else 1.16
 	var arm_pitch := 0.22 if lumina_mode else 0.08
+	if accessory_preset in ["bastion_maris", "bastion_ventus", "priest_staff"]:
+		r_arm_z = 0.93
+	if accessory_preset == "light_artisan":
+		r_arm_z = 0.69
+	if accessory_preset == "musician_lyre":
+		l_arm_z = -0.94
 	_pose_bone_euler(skel, "L_kata", Vector3(arm_pitch, 0.0, l_arm_z))
 	_pose_bone_euler(skel, "R_kata", Vector3(arm_pitch, 0.0, r_arm_z))
 	_pose_bone_euler(skel, "L_ude", Vector3(0.28 if lumina_mode else 0.16, 0.0, -0.10))
@@ -88,24 +92,15 @@ func _apply_materials_and_scale() -> void:
 			continue
 		if mi.has_meta("avalerion_accessory"):
 			continue
+		if mi.name == "DS_BackCape":
+			mi.visible = accessory_preset not in ["paladin_standard", "bastion_petra"]
 		var surf_count := mi.mesh.get_surface_count()
 		for si in range(surf_count):
 			var orig_mat := mi.mesh.surface_get_material(si)
 			var mat_name := orig_mat.resource_name.to_lower() if orig_mat else ""
-			# Preserve Blender-sculpted Avalerion hair, veil, gold trim, circlet, and DS pixel-art knight atlas materials
+			# Sculpted pieces have their own materials and atlas UVs.
 			if mat_name.begins_with("aval_"):
-				if orig_mat is BaseMaterial3D:
-					var bm := orig_mat as BaseMaterial3D
-					bm.cull_mode = BaseMaterial3D.CULL_DISABLED
-					if mat_name.contains("ds_"):
-						bm.albedo_color = Color.WHITE
-						bm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-						bm.roughness = 0.88
-						bm.metallic = 0.0
-						if mat_name.contains("knight_atlas"):
-							bm.albedo_texture = DS_KNIGHT_ATLAS
-						elif mat_name.contains("darius_atlas"):
-							bm.albedo_texture = DS_DARIUS_ATLAS
+				_apply_sculpted_material(mi, si, orig_mat)
 				continue
 
 			var tex: Texture2D = null
@@ -126,21 +121,47 @@ func _apply_materials_and_scale() -> void:
 
 			var mat := StandardMaterial3D.new()
 			mat.albedo_texture = tex
+			mat.albedo_color = Color(0.84, 0.84, 0.84) if is_face_decal else Color(0.76, 0.76, 0.76)
 			mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 			mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 			mat.roughness = 0.85
 			if is_face_decal:
 				mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 				mat.alpha_scissor_threshold = 0.5
-			if lumina_mode:
+			if lumina_mode and not is_face_decal:
 				mat.emission_enabled = true
 				mat.emission = lumina_color
-				mat.emission_energy_multiplier = 0.16 if not is_face_decal else 0.10
-				if not is_face_decal:
-					mat.rim_enabled = true
-					mat.rim = 0.65
-					mat.rim_tint = 0.75
+				mat.emission_energy_multiplier = 0.035
+				mat.rim_enabled = true
+				mat.rim = 0.24
+				mat.rim_tint = 0.75
 			mi.set_surface_override_material(si, mat)
+
+
+func _apply_sculpted_material(mi: MeshInstance3D, surface: int, original: Material) -> void:
+	if not original is BaseMaterial3D:
+		return
+	var mat := original.duplicate() as BaseMaterial3D
+	var material_name := original.resource_name.to_lower()
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.roughness = 0.88
+	mat.metallic = 0.0
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	if material_name.contains("knight_atlas"):
+		mat.albedo_texture = DS_KNIGHT_ATLAS
+	elif material_name.contains("darius_atlas"):
+		mat.albedo_texture = DS_DARIUS_ATLAS
+	elif material_name.contains("luna_atlas"):
+		mat.albedo_texture = DS_LUNA_ATLAS
+	if material_name.contains("emblem"):
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		mat.alpha_scissor_threshold = 0.5
+	if material_name == "aval_diplomat_hair":
+		mat.albedo_color = Color("79523d")
+	if not material_name.contains("rune_glow"):
+		mat.albedo_color *= Color(0.86, 0.86, 0.86)
+		mat.emission_energy_multiplier = minf(mat.emission_energy_multiplier, 0.06)
+	mi.set_surface_override_material(surface, mat)
 
 
 func _clear_accessories() -> void:
@@ -163,67 +184,59 @@ func _rebuild_accessories() -> void:
 		return
 
 	match accessory_preset:
-		"asymmetric_cape":
-			var chest := _bone_slot(skel, "mune", "AvalAcc_Chest")
-			_attach_glb(chest, "CapeAsym", "prop_cape_asymmetric.glb")
-		"paladin_standard":
+		"civilian_child_girl":
+			_wear(skel, "girl_sash")
+		"civilian_elder":
+			_wear(skel, "elder_robe")
+		"paladin_standard", "bastion_petra":
+			_wear(skel, "plate_armour")
+			_wear(skel, "knight_mantle")
 			_attach_sword(skel, 1.0)
-			_attach_shield(skel, 1.0)
+			_attach_shield(skel, 1.18 if accessory_preset == "bastion_petra" else 1.0)
 		"bastion_flamma":
-			var rhand := _bone_slot(skel, "R_te", "AvalAcc_Greatsword")
-			_attach_glb(rhand, "SolarGreatsword", "prop_weapon_greatsword.glb", Vector3(-0.004, 0.0, 0.006), Vector3(0.32, 0.0, -1.16))
-		"bastion_ventus":
-			var rhand := _bone_slot(skel, "R_te", "AvalAcc_Spear")
-			_attach_glb(rhand, "WingedSpear", "prop_weapon_spear.glb", Vector3(-0.004, 0.006, 0.006), Vector3(0.18, 0.0, -1.18))
-		"bastion_petra":
-			_attach_sword(skel, 0.98)
-			_attach_shield(skel, 1.18)
-		"bastion_maris":
-			var rhand := _bone_slot(skel, "R_te", "AvalAcc_Halberd")
-			_attach_glb(rhand, "MaritimeHalberd", "prop_weapon_halberd.glb", Vector3(-0.004, 0.006, 0.006), Vector3(0.16, 0.0, -1.18))
+			_wear(skel, "plate_armour")
+			_wear(skel, "knight_mantle")
+			_hold(skel, "weapon_greatsword", "R_te", Vector3(-0.002, 0.0, 0.004), Vector3(-0.99, 0.0, 2.74), 0.74)
+		"bastion_ventus", "bastion_maris":
+			_wear(skel, "plate_armour")
+			var weapon := "weapon_spear" if accessory_preset == "bastion_ventus" else "maris_halberd"
+			_hold(skel, weapon, "R_te", Vector3(-0.006, 0.007, 0.002), Vector3(0, 0, 0.07), 0.79)
 		"commander_darius":
-			var rhand := _bone_slot(skel, "R_te", "AvalAcc_Greatsword")
-			_attach_glb(rhand, "DariusHolySword", "prop_weapon_greatsword.glb", Vector3(-0.004, 0.0, 0.006), Vector3(0.32, 0.0, -1.16), Vector3.ONE * 0.92)
+			_wear(skel, "commander_wings")
+			_attach_sword(skel, 1.06, -0.87)
 			_attach_shield(skel, 1.12)
 		"priest_staff":
-			_attach_staff(skel)
-			var lhand := _bone_slot(skel, "L_te", "AvalAcc_Book")
-			_attach_glb(lhand, "ScriptureBook", "prop_scripture_book_ivory.glb", Vector3(0.006, 0.0, 0.008), Vector3(0.20, -0.35, 1.18))
+			_wear(skel, "priest_stole")
+			if not has_hood:
+				_wear(skel, "priest_hood", "atama")
+			_hold(skel, "sun_staff", "R_te", Vector3(-0.005, 0.003, 0.005), Vector3(0, 0, 0.06), 1.04)
+			_hold(skel, "scripture_book_ivory", "L_te", Vector3(0.004, 0.0, 0.009), Vector3(0.0, 0.2, -0.12))
 		"sage_luna":
-			var lhand := _bone_slot(skel, "L_te", "AvalAcc_Book")
-			var relic := _attach_glb(lhand, "LunaScriptureRelic", "prop_scripture_book_luna.glb", Vector3(0.006, -0.004, 0.012), Vector3.ZERO, Vector3.ONE)
-			if relic:
-				var bidx := skel.find_bone("L_te")
-				if bidx != -1:
-					var bone_basis := skel.get_bone_global_pose(bidx).basis.orthonormalized()
-					relic.basis = bone_basis.inverse() * Basis.from_euler(Vector3(0.18, -0.45, 0.0))
+			_wear(skel, "luna_sash")
+			_hold(skel, "scripture_book_luna", "L_te", Vector3(0.008, 0.004, 0.012), Vector3(0.18, -0.45, 0.0), 0.86)
 		"scholar_book":
-			var lhand := _bone_slot(skel, "L_te", "AvalAcc_Book")
-			_attach_glb(lhand, "ScholarTome", "prop_scripture_book_leather.glb", Vector3(0.006, 0.0, 0.008), Vector3(0.20, -0.35, 1.18))
+			_wear(skel, "scholar_stole")
+			_hold(skel, "scripture_book_leather", "L_te", Vector3(0.005, 0.0, 0.009), Vector3(0.0, 0.25, -0.12))
 		"light_artisan":
-			var rhand := _bone_slot(skel, "R_te", "AvalAcc_Lantern")
-			_attach_glb(rhand, "PrabhaCrystalLantern", "prop_crystal_lantern.glb", Vector3(-0.002, -0.004, 0.008), Vector3(0.0, 0.0, -1.20))
+			_hold(skel, "wing_lantern", "R_te", Vector3(-0.008, -0.015, 0.012), Vector3.ZERO, 1.21)
 		"sacred_smith":
-			var rhand := _bone_slot(skel, "R_te", "AvalAcc_Hammer")
-			_attach_glb(rhand, "SacredHammer", "prop_smith_hammer.glb", Vector3(-0.004, 0.0, 0.008), Vector3(0.35, 0.0, -1.16))
+			_hold(skel, "smith_hammer", "R_te", Vector3(-0.002, -0.003, 0.005), Vector3(-0.18, 0.0, 2.24), 0.92)
 		"musician_lyre":
-			var lhand := _bone_slot(skel, "L_te", "AvalAcc_Lyre")
-			_attach_glb(lhand, "GoldenLyre", "prop_golden_lyre.glb", Vector3(0.008, -0.002, 0.012), Vector3(0.15, -0.35, 1.18))
+			_hold(skel, "golden_lyre", "L_te", Vector3(0.003, -0.003, 0.017), Vector3(0.0, -0.22, 0.12), 1.12)
 		"diplomat_scroll":
-			var rhand := _bone_slot(skel, "R_te", "AvalAcc_ScrollHand")
-			_attach_glb(rhand, "DiplomatScroll", "prop_diplomat_scroll.glb", Vector3(-0.004, 0.0, 0.008), Vector3(0.35, 0.0, -1.15))
+			_hold(skel, "diplomat_scroll", "R_te", Vector3(0.0, 0.0, 0.008), Vector3(0.0, 0.0, 0.76))
 		"lumina_primus":
+			_wear(skel, "lumina_robe")
 			var head := _bone_slot(skel, "atama", "AvalAcc_LuminaHalo")
-			_spin_ring = _attach_glb(head, "SunburstHalo", "prop_lumina_halo.glb", Vector3(0.0, 0.028, -0.024))
-		"lumina_arcana":
+			_spin_ring = _attach_glb(head, "SunburstHalo", "prop_lumina_halo.glb", Vector3(0.0, 0.026, -0.024))
+		"lumina_arcana", "lumina_warden":
+			var is_warden := accessory_preset == "lumina_warden"
+			_wear(skel, "warden_mantle" if is_warden else "lumina_robe")
 			var chest := _bone_slot(skel, "mune", "AvalAcc_LuminaRing")
-			_spin_ring = _attach_glb(chest, "ArcanaRuneRing", "prop_lumina_rune_ring_gold.glb", Vector3(0.0, 0.016, -0.030))
+			var ring := "prop_lumina_rune_ring_azure.glb" if is_warden else "prop_lumina_rune_ring_gold.glb"
+			_spin_ring = _attach_glb(chest, "RuneRing", ring, Vector3(0.0, 0.028, -0.035))
 		"lumina_invictus":
-			var chest := _bone_slot(skel, "mune", "AvalAcc_LuminaWings")
-			_attach_glb(chest, "InvictusLightWings", "prop_lumina_wings.glb")
-		"lumina_warden":
-			var chest := _bone_slot(skel, "mune", "AvalAcc_LuminaRing")
-			_spin_ring = _attach_glb(chest, "WardenRuneRing", "prop_lumina_rune_ring_azure.glb", Vector3(0.0, 0.016, -0.030))
+			_wear(skel, "wing_feathers")
 
 
 func _find_skeleton() -> Skeleton3D:
@@ -247,7 +260,7 @@ func _bone_slot(skel: Skeleton3D, bone_name: String, slot_name: String) -> Node3
 	return att
 
 
-func _attach_glb(parent: Node3D, node_name: String, glb_file: String, pos: Vector3 = Vector3.ZERO, rot: Vector3 = Vector3.ZERO, scl: Vector3 = Vector3.ONE) -> Node3D:
+func _attach_glb(parent: Node3D, node_name: String, glb_file: String, pos: Vector3 = Vector3.ZERO) -> Node3D:
 	var full_path := PROP_DIR + glb_file
 	var packed: PackedScene = _prop_cache.get(full_path, null) as PackedScene
 	if packed == null:
@@ -262,8 +275,6 @@ func _attach_glb(parent: Node3D, node_name: String, glb_file: String, pos: Vecto
 		return null
 	inst.name = node_name
 	inst.position = pos
-	inst.rotation = rot
-	inst.scale = scl
 	parent.add_child(inst)
 	for child in inst.find_children("*", "MeshInstance3D", true, false):
 		var mi := child as MeshInstance3D
@@ -271,57 +282,33 @@ func _attach_glb(parent: Node3D, node_name: String, glb_file: String, pos: Vecto
 			mi.set_meta("avalerion_accessory", true)
 			if mi.mesh:
 				for si in range(mi.mesh.get_surface_count()):
-					var smat := mi.mesh.surface_get_material(si)
-					if smat is BaseMaterial3D:
-						var bm := smat as BaseMaterial3D
-						bm.cull_mode = BaseMaterial3D.CULL_DISABLED
-						if bm.resource_name.to_lower().contains("ds_"):
-							bm.albedo_color = Color.WHITE
-							bm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-							bm.roughness = 0.88
-							bm.metallic = 0.0
-							if bm.resource_name.to_lower().contains("knight_atlas"):
-								bm.albedo_texture = DS_KNIGHT_ATLAS
-							elif bm.resource_name.to_lower().contains("darius_atlas"):
-								bm.albedo_texture = DS_DARIUS_ATLAS
-							if bm.resource_name.to_lower().contains("emblem"):
-								bm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-								bm.alpha_scissor_threshold = 0.5
+					_apply_sculpted_material(mi, si, mi.mesh.surface_get_material(si))
 	return inst
 
 
-func _attach_sword(skel: Skeleton3D, s: float) -> void:
-	var rhand := _bone_slot(skel, "R_te", "AvalAcc_Sword")
-	var mi := MeshInstance3D.new()
-	mi.name = "SilverSword"
-	mi.mesh = SILVER_SWORD_MESH
-	mi.scale = Vector3.ONE * (0.092 * s)
-	mi.position = Vector3(-0.006, -0.002, 0.006)
-	mi.rotation = Vector3(0.0, 0.0, -0.85)
-	mi.set_meta("avalerion_accessory", true)
-	rhand.add_child(mi)
+func _wear(skel: Skeleton3D, asset: String, bone: String = "mune") -> void:
+	var slot := _bone_slot(skel, bone, "AvalAcc_" + asset)
+	_attach_glb(slot, asset, "prop_" + asset + ".glb")
 
 
-func _attach_shield(skel: Skeleton3D, s: float) -> void:
-	var lhand := _bone_slot(skel, "L_te", "AvalAcc_Shield")
-	var inst := _attach_glb(lhand, "AvalerionKiteShield", "prop_shield_avalerion.glb", Vector3(0.004, -0.004, 0.014), Vector3.ZERO, Vector3.ONE * s)
-	if inst:
-		var bidx := skel.find_bone("L_te")
-		if bidx != -1:
-			var bone_basis := skel.get_bone_global_pose(bidx).basis.orthonormalized()
-			var desired_basis := Basis.from_euler(Vector3(0.0, 0.45, 0.0))
-			inst.basis = (bone_basis.inverse() * desired_basis).scaled(Vector3.ONE * s)
+func _hold(skel: Skeleton3D, asset: String, bone: String, offset: Vector3, angles: Vector3, size: float = 1.0) -> void:
+	var slot := _bone_slot(skel, bone, "AvalAcc_" + asset)
+	var prop := _attach_glb(slot, asset, "prop_" + asset + ".glb")
+	var index := skel.find_bone(bone)
+	if not prop or index < 0:
+		return
+	# Align in model space, then keep the grip attached as the hand moves.
+	var inverse := skel.get_bone_global_pose(index).basis.orthonormalized().inverse()
+	prop.position = inverse * offset
+	prop.basis = (inverse * Basis.from_euler(angles)).scaled(Vector3.ONE * size)
 
 
-func _attach_staff(skel: Skeleton3D) -> void:
-	var rhand := _bone_slot(skel, "R_te", "AvalAcc_Staff")
-	var staff := CASSIAN_STAFF_SCENE.instantiate() as Node3D
-	if staff:
-		staff.name = "AksuaraStaff"
-		staff.position = Vector3(-0.005, -0.002, 0.004)
-		staff.rotation = Vector3(0.15, 0.0, -0.82)
-		staff.scale = Vector3.ONE * 0.92
-		rhand.add_child(staff)
+func _attach_sword(skel: Skeleton3D, size: float, pitch: float = -0.73) -> void:
+	_hold(skel, "holy_blade", "R_te", Vector3(-0.002, 0.0, 0.005), Vector3(pitch, 0.0, 2.84), 0.84 * size)
+
+
+func _attach_shield(skel: Skeleton3D, size: float) -> void:
+	_hold(skel, "shield_avalerion", "L_te", Vector3(0.007, 0.0, 0.018), Vector3(0.0, 0.45, 0.0), size)
 
 
 func _sync_nameplate() -> void:
@@ -340,7 +327,18 @@ func _sync_nameplate() -> void:
 		add_child(label)
 	label.visible = true
 	label.text = npc_display_name if npc_role.is_empty() else "%s\n[%s]" % [npc_display_name, npc_role]
-	label.position = Vector3(0.0, 2.35 if not lumina_mode else 2.65, 0.0)
+	var height := 2.32
+	if lumina_mode:
+		height = 3.0
+	elif accessory_preset in ["priest_staff", "commander_darius"]:
+		height = 2.71
+	elif accessory_preset in ["civilian_child_boy", "civilian_child_girl"]:
+		height = 1.78
+	elif accessory_preset in ["asymmetric_cape", "civilian_young_woman", "civilian_elder"]:
+		height = 2.13
+	elif accessory_preset in ["paladin_standard", "bastion_flamma", "bastion_petra", "bastion_maris", "bastion_ventus"]:
+		height = 2.4
+	label.position = Vector3(0.0, height, -0.05)
 
 
 func on_interact(_player: Node) -> void:

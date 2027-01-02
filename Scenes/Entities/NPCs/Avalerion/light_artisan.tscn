@@ -1,10 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Scripts/NPC/avalerion_npc_visual.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://Assets/Models/NPC/Model FFIII/10-Scholar-Arc/j211.fbx" id="2_model"]
+[ext_resource type="PackedScene" path="res://Assets/Models/NPC/Avalerion/light_artisan/artisan.glb" id="2_model"]
 [ext_resource type="Texture2D" path="res://Assets/Models/NPC/Avalerion/light_artisan/body.png" id="3_body"]
-[ext_resource type="Texture2D" path="res://Assets/Models/NPC/Avalerion/light_artisan/eye.png" id="5_eye"]
-[ext_resource type="Texture2D" path="res://Assets/Models/NPC/Avalerion/light_artisan/mouth.png" id="6_mouth"]
 
 [sub_resource type="CapsuleShape3D" id="NpcCapsule"]
 radius = 0.42
@@ -16,8 +14,6 @@ npc_display_name = "Perajin Cahaya"
 npc_role = "Balai Tempa Suci"
 body_texture = ExtResource("3_body")
 model_scale = 12.4
-eye_texture = ExtResource("5_eye")
-mouth_texture = ExtResource("6_mouth")
 accessory_preset = "light_artisan"
 
 [node name="CollisionBody" type="StaticBody3D" parent="."]
